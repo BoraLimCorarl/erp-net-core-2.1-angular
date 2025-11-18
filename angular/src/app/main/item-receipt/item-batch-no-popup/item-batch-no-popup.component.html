@@ -1,0 +1,137 @@
+<div [busyIf]="primengTableHelper.isLoading">
+
+    <div class="modal-header">
+        <h4 class="modal-title">
+            <span>{{l("ItemBatchNo")}}</span><span *ngIf="serialEnable">/{{l("SerialNo")}}</span>
+        </h4>
+        <button type="button" class="close" (click)="close()" [attr.aria-label]="l('Close')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="email" class="form-control-label">
+                        {{l("ItemCode")}}
+                    </label>
+                    <div class="form-control disabled">
+                        {{model.item.itemCode}}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="email" class="form-control-label">
+                        {{l("ItemName")}}
+                    </label>
+                    <div class="form-control disabled">
+                        {{model.item.itemName}}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="name" class="form-control-label">
+                        {{l("Qty")}}
+                    </label>
+                    <input type="text" name="qty" class="form-control" [(ngModel)]="model.qty" [disabled]="model.autoBatchNo" />
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-sm m--visible-mobile mb-3" (click)="addItemBatchNo()"><i class="icon-plus2"></i></button>
+
+        <div class="align-items-center primeng-datatable-container">
+            <div class="primeng-datatable-container table-responsive">
+                <p-table #dataTable
+                         [value]="itemBatchNos"
+                         [scrollHeight]="innerHeight+'px'"
+                         [paginator]="false"
+                         [scrollable]="true"
+                         [responsive]="primengTableHelper.isResponsive">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th [style.width]="tableWidth.no">
+                                {{l('No')}}
+                            </th>
+                            <th [style.width]="tableWidth.batchNumber">
+                                {{l('BatchNo')}} <span *ngIf="serialEnable">/{{l('SerialNo')}}</span>
+                            </th>
+                            <th [style.width]="tableWidth.expiration" *ngIf="selectedModel.trackExpiration">
+                                {{l('Expiration')}}
+                            </th>
+                            <th [style.width]="tableWidth.qty">
+                                {{l('Qty')}}
+                            </th>
+                            <th [style.width]="tableWidth.action" *ngIf="!model.autoBatchNo">
+                                <button type="button" class="btn btn-primary btn-sm" (click)="addItemBatchNo()"><i class="icon-plus2"></i></button>
+                            </th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                        <tr>
+                            <td [style.width]="tableWidth.no">
+                                <span class="ui-column-title">{{l('No')}}</span>
+                                <div class="form-control">{{i + 1 + indexPage}}</div>
+                            </td>
+                            <td [style.width]="tableWidth.batchNumber">
+                                <span class="ui-column-title">{{l('BatchNo')}}</span>
+                                <input type="text"
+                                       name="itemBatchNo_{{i}}"
+                                       class="form-control"
+                                       [(ngModel)]="record.batchNumber"
+                                       [disabled]="model.autoBatchNo || (!model.trackSerial && !model.useBatchNo)" />
+                            </td>
+                            <td [style.width]="tableWidth.expiration" *ngIf="selectedModel.trackExpiration">
+                                <span class="ui-column-title">{{l('Expiration')}}</span>
+                                <div class="m-input-icon  m-input-icon--right">
+                                    <corarl-date-picker [(date)]="record.expiration"
+                                                        (dateChange)="onDateChanged(record, $event)"
+                                                        [placeholder]="l('ExpirationDate')"
+                                                        [name]="'expirationDate_'+i"></corarl-date-picker>
+                                    <span class="m-input-icon__icon m-input-icon__icon--right">
+                                        <span><i class="flaticon-calendar"></i></span>
+                                    </span>
+                                </div>
+                            </td>
+                            <td [style.width]="tableWidth.qty">
+                                <span class="ui-column-title">{{l('Qty')}}</span>
+                                <input type="text" name="qty_{{i}}" class="form-control" [(ngModel)]="record.qty" (ngModelChange)="qtyChange($event)" />
+                            </td>
+                            <td [style.width]="tableWidth.action" *ngIf="!model.autoBatchNo">
+                                <span class="ui-column-title">{{l('Action')}}</span>
+                                <a href="javascript:;" (click)="removeItemBatchNo(record, i)" class="d-inline-block mt-2">
+                                    <i class="icon-trash red"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    </ng-template>
+
+                    <ng-template pTemplate="emptymessage" let-columns>
+                        <tr class="tr-color">
+                            <td style="text-align:center"
+                                [attr.colspan]="model.autoBatchNo? 3 : 4">
+                                {{l("NoData")}}
+                            </td>
+                        </tr>
+                    </ng-template>
+
+                </p-table>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary pull-right" (click)="save()">
+            <i class="fas fa-save"></i>
+            {{l('Save')}}
+        </button>
+        <button type="button" class="btn btn-primary pull-right" (click)="close()">
+            <i class="icon-close2"></i>
+            {{l('Close')}}
+        </button>
+    </div>
+
+</div>

@@ -1,0 +1,279 @@
+<div [@routerTransition]>
+    <div class="m-subheader">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("ViewOnDetail")}} {{l("ItemIssue")}} ({{model.transactionTypeName}}) </span>
+                </h3>
+            </div>
+            <div class="text-right">
+                <button *ngIf="canEdit" class="btn btn-primary"
+                        [routerLink]="['/app/main/item-issue-adjustments/edit', model.id]">
+                    <i class="icon-note"></i>
+                    {{l('Edit')}}
+                </button>
+                <button *ngIf="canDelete" class="btn btn-danger"
+                        (click)="delete(model)">
+                    <i class="icon-trash"></i>
+                    {{l('Delete')}}
+                </button>
+                <button class="btn btn-primary" (click)="backToPrevious()">
+                    <i class="icon-action-undo"></i>
+                    {{l('Back')}}
+                </button>
+            </div>
+        </div>
+    </div>
+    <form #itemIssueAdjustmentForm="ngForm" autocomplete="off" class="form form-validation m-content" role="form" novalidate [busyIf]="loading">
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption portlet-custom-header">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l('ItemIssueInfo')}}
+                        <journal-color-status [statusCode]="model.statusCode"></journal-color-status>
+                    </h5>
+                </div>
+                <div class="margin-top-20">
+                    <a href="javascript:;" *ngIf="!moreSetting" (click)="moreSetting = !moreSetting">
+                        <i class="icon-settings"></i>
+                        {{l('MoreSettings')}}
+                    </a>
+                    <a href="javascript:;" *ngIf="moreSetting" (click)="moreSetting = !moreSetting">
+                        <i class="icon-settings"></i>
+                        {{l('LessSettings')}}
+                    </a>
+                </div>
+            </div>
+
+            <div class="m-portlet__body">
+                <div class="">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Location")}}:
+                                </label>
+                                {{model.location?.locationName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="canViewAccount">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Account")}}:
+                                </label>
+                                {{model.clearanceAccount?.accountName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="hasClassFeature">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Class")}}:
+                                </label>
+                                {{model.class?.className}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Currency")}}:
+                                </label>
+                                {{currency}}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("IssueNo")}}:
+                                </label>
+                                {{model.receiveNo}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Reference")}}:
+                                </label>
+                                {{model.reference}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("IssueDate")}}:
+                                </label>
+                                {{date | date: formatDate}}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="billing-shpping" *ngIf="moreSetting">
+                        <hr />
+                        <div class="form-group row">
+                            <div class="col-lg-6 form-group row">
+                                <label class="col-md-12 bold">
+                                    {{l('BillingAddress')}}
+                                </label>
+                                <div class="col-md-12">
+                                    {{model.billingAddress.street}},
+                                    {{model.billingAddress.cityTown}},
+                                    {{model.billingAddress.province}},
+                                    {{model.billingAddress.postalCode}},
+                                    {{model.billingAddress.country}}
+                                </div>
+                            </div>
+                            <div class="col-lg-6 form-group row no-padding-rigth">
+                                <div class="col-md-12 bold">
+                                    {{l('ShippingAddress')}}
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        {{model.shippingAddress.street}},
+                                        {{model.shippingAddress.cityTown}},
+                                        {{model.shippingAddress.province}},
+                                        {{model.shippingAddress.postalCode}},
+                                        {{model.shippingAddress.country}}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <!-- Item Info -->
+                <div class="modal-header margin-bottom-15 portlet-title row">
+                    <h5 class="color-primary">
+                        <span>{{l('ItemInfo')}}</span>
+                    </h5>
+                </div>
+                <div class="">
+                    <!-- Item List -->
+                    <div class="alert alert-warning" *ngIf="!model.itemIssueItemAdjustments || model.itemIssueItemAdjustments.length == 0">
+                        <span>{{l("NoData")}}</span>
+                    </div>
+                    <div *ngFor="let v of model.itemIssueItemAdjustments; let i = index; let first = first;let last = last;"
+                         class="form-group m-form__group row padding-bottom-0">
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Item')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Item')}}
+                                </label>
+                                <div>{{v.item?.itemCode + ' - ' + v.item?.itemName}}</div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Lot')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Lot')}}
+                                </label>
+                                <div>{{v.lotDetial?.lotName}}</div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Description')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Description')}}
+                                </label>
+                                <div>{{v.description}}</div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-3" *ngIf="canViewAccount">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Account')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Account')}}
+                                </label>
+                                <div>{{v.inventoryAccount?.accountName}}</div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Qty')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Qty')}}
+                                </label>
+                                <div>{{v.qty | number}}</div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1" *ngIf="canSeePrice || canSeePriceInventoryTransaction">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('UnitCost')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('UnitCost')}}
+                                </label>
+                                <div>{{v.unitCost | costFormat}}</div>
+                            </div>
+                        </div>
+
+                        <div class="no-padding-rigth col-md-2" *ngIf="canSeePrice || canSeePriceInventoryTransaction">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Total')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Total')}}
+                                </label>
+                                <div>{{v.total | numberFilter}}</div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('BatchNo')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('BatchNo')}}
+                                </label>
+                                <div>
+                                    <a href="javascript:;" (click)="viewItemBatchNos(v)" *ngIf="v.itemBatchNos && v.itemBatchNos.length">
+                                        <i class="icon-Batch-No"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <hr class="m--visible-mobile" *ngIf="!last" />
+                    </div>
+                    <div class="clearfix"></div>
+                    <!-- Sub total item -->
+                    <div class="form-group m-form__group row border-top-1-p10" *ngIf="canSeePrice || canSeePriceInventoryTransaction">
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Total')}}
+                        </div>
+                        <div class="col-md-3 total col-xs-6">
+                            {{model.total | numberFilter : true}}
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                    <!-- Memo -->
+                    <div class="form-group m-form__group row col-md-12">
+                        <b>{{l('Memo')}}</b>: <span [innerHtml]="model.memo ? model.memo : 'N/A'"></span>
+                    </div>
+                    <div class="form-group m-form__group row">
+                        <div class="col-md-12 margin-bottom-15">
+                            <footer-save [isCreate]="false"
+                                         (cancel)="close(itemIssueAdjustmentForm)"></footer-save>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm($event)"></confirm-popup>
+<confirm-password-popup #confirmPasswordPopupModal (onSubmit)="confirmPassword($event)"></confirm-password-popup>

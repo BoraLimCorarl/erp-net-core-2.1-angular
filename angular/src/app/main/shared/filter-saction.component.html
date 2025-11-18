@@ -1,0 +1,1818 @@
+<!-- Filter Saction For in Paybill info -->
+<div *ngIf="displayAdvanceFilterForPayBill">
+    <div class="m-portlet__head">
+        <div class="m-portlet__head-caption portlet-custom-header">
+            <!--<h5 class="m-portlet__head-text m--font-brand">
+                {{l('BillInfo')}}
+            </h5>-->
+        </div>
+        <div class="margin-top-20">
+            <a href="javascript:;" *ngIf="!advanceFilter" (click)="advanceFilter = !advanceFilter; advanceFilterChange.emit(advanceFilter)">
+                <i class="icon-chevron-up"></i>
+                {{l('AdvanceFilter')}}
+            </a>
+            <a href="javascript:;" *ngIf="advanceFilter" (click)="advanceFilter = !advanceFilter; advanceFilterChange.emit(advanceFilter)">
+                <i class="icon-chevron-down"></i>
+                {{l('AdvanceFilter')}}
+            </a>
+        </div>
+    </div>
+    <div class="margin-top-15 col-md-12" *ngIf="advanceFilter">
+        <div class="col-md-12">
+            <div class="form-group m-form__group row m-form__group row">
+                <label for="name" class="control-label col-md-12 text-left">
+                    {{l("DateRange")}}
+                </label>
+                <div class="col-md-3">
+                    <ng-select [items]="dateLists"
+                               [disabled]="disableDateRageSelected"
+                               (change)="selectDate($event)"
+                               bindLabel="label"
+                               [clearable]="false"
+                               bindValue="value"
+                               placeholder="{{l('SelectDate')}}"
+                               [(ngModel)]="selectDefaultDateName">
+                    </ng-select>
+                </div>
+                <div class="col-md-3">
+                    <div class="">
+                        <input type="text"
+                               class="form-control"
+                               disabled
+                               [style.display]="selectDefaultDateName=='asOfToday' ? 'block' : 'none'"
+                               [value]="l('AsOfToday')" />
+                        <input type="text"
+                               class="form-control"
+                               disabled
+                               [style.display]="selectDefaultDateName=='asOf' ? 'block' : 'none'"
+                               [value]="l('AsOf')" />
+                        <div class="m-input-icon  m-input-icon--right"
+                             [style.display]="selectDefaultDateName!='asOfToday' && selectDefaultDateName!='asOf' ? 'block' : 'none'">
+                            <corarl-date-picker [(date)]="model.fromDate"
+                                                [disabled]="selectDefaultDateName == 'custom'?false:true"
+                                                (dateChange)="compareFromDate($event)"
+                                                [placeholder]="l('FromDate')"></corarl-date-picker>
+                            <span class="m-input-icon__icon m-input-icon__icon--right">
+                                <span><i class="flaticon-calendar"></i></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="">
+                        <div class="m-input-icon  m-input-icon--right">
+                            <corarl-date-picker [(date)]="model.toDate"
+                                                [disabled]="selectDefaultDateName == 'custom' || selectDefaultDateName == 'asOf'?false:true"
+                                                (dateChange)="compareToDate($event)"
+                                                [placeholder]="l('ToDate')"></corarl-date-picker>
+                            <span class="m-input-icon__icon m-input-icon__icon--right">
+                                <span><i class="flaticon-calendar"></i></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 margin-bottom-15">
+                <div class="form-group m-form__group row">
+                    <label for="name" class="control-label col-md-12 text-left">
+                        {{l('Vendor')}}
+                    </label>
+                    <div class="col-md-3">
+                        <vendor-combo [(vendorTypes)]="model.vendorTypes"
+                                      [(selectedVendor)]="model.vendorList"
+                                      [isActive]="undefined"
+                                      [isMultiSelect]="true"
+                                      [locations]="model.locations ? model.locations : []"
+                                      (selectedVendorChange)="selectedVendorChange($event)"></vendor-combo>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 margin-bottom-15">
+                <div class="form-group m-form__group row">
+                    <label for="name" class="control-label col-md-12 text-left">
+                        {{l('Location')}}
+                    </label>
+                    <div class="col-md-3">
+                        <location-combo [isActive]="undefined"
+                                        [(selectedLocation)]="model.locations"
+                                        [isMultiSelect]="true"
+                                        (selectedLocationChange)="getLocation($event)"></location-combo>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="clearfix border-top-filter"></div>
+        <div class="col-md-12 margin-bottom-15 row">
+            <div class="col-md-12">
+                <button class="btn btn-outline-primary" (click)="filterSubmit(true)">
+                    <i class="fa fa-search"></i>
+                    {{l('Search')}}
+                </button>
+            </div>
+        </div>
+        <div class="border-bottom margin-bottom-15 row"></div>
+    </div>
+</div>
+
+<!-- Filter Saction For in  receive payment info -->
+<div *ngIf="displayAdvanceFilterReceivePayment">
+    <div class="m-portlet__head">
+        <div class="m-portlet__head-caption portlet-custom-header">
+            <!--<h5 class="m-portlet__head-text m--font-brand">
+                {{l('InvoiceInfo')}}
+            </h5>-->
+        </div>
+        <div class="margin-top-20">
+            <a href="javascript:;" *ngIf="!advanceFilter" (click)="advanceFilter = !advanceFilter; advanceFilterChange.emit(advanceFilter)">
+                <i class="icon-chevron-up"></i>
+                {{l('AdvanceFilter')}}
+            </a>
+            <a href="javascript:;" *ngIf="advanceFilter" (click)="advanceFilter = !advanceFilter; advanceFilterChange.emit(advanceFilter)">
+                <i class="icon-chevron-down"></i>
+                {{l('AdvanceFilter')}}
+            </a>
+        </div>
+    </div>
+    <div class="portlet-title row" *ngIf="advanceFilter">
+        <div class="margin-top-15 col-md-12" *ngIf="advanceFilter">
+
+            <div class="col-md-12 margin-bottom-15">
+                <div class="form-group m-form__group row m-form__group row">
+                    <label for="name" class="control-label col-md-12 text-left">
+                        {{l("DateRange")}}
+                    </label>
+                    <div class="col-md-3">
+                        <ng-select [items]="dateLists"
+                                   bindLabel="label"
+                                   [clearable]="false"
+                                   bindValue="value"
+                                   [disabled]="disableDateRageSelected"
+                                   (change)="selectDate($event)"
+                                   placeholder="{{l('SelectDate')}}"
+                                   [(ngModel)]="selectDefaultDateName">
+                        </ng-select>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="">
+                            <input type="text"
+                                   class="form-control"
+                                   disabled
+                                   [style.display]="selectDefaultDateName=='asOfToday' ? 'block' : 'none'"
+                                   [value]="l('AsOfToday')" />
+                            <input type="text"
+                                   class="form-control"
+                                   disabled
+                                   [style.display]="selectDefaultDateName=='asOf' ? 'block' : 'none'"
+                                   [value]="l('AsOf')" />
+                            <div class="m-input-icon  m-input-icon--right"
+                                 [style.display]="selectDefaultDateName!='asOfToday' && selectDefaultDateName!='asOf' ? 'block' : 'none'">
+                                <corarl-date-picker [(date)]="model.fromDate"
+                                                    [disabled]="selectDefaultDateName =='custom'?false:true"
+                                                    (dateChange)="compareFromDate($event)"
+                                                    [placeholder]="l('FromDate')"></corarl-date-picker>
+                                <span class="m-input-icon__icon m-input-icon__icon--right">
+                                    <span><i class="flaticon-calendar"></i></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="">
+                            <div class="m-input-icon  m-input-icon--right">
+                                <corarl-date-picker [(date)]="model.toDate"
+                                                    [disabled]="selectDefaultDateName =='custom'|| selectDefaultDateName == 'asOf'?false:true"
+                                                    (dateChange)="compareToDate($event)"
+                                                    [placeholder]="l('ToDate')"></corarl-date-picker>
+                                <span class="m-input-icon__icon m-input-icon__icon--right">
+                                    <span><i class="flaticon-calendar"></i></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 margin-bottom-15">
+                <div class="form-group m-form__group row">
+                    <label for="name" class="control-label col-md-12 text-left">
+                        {{l('Customer')}}
+                    </label>
+                    <div class="col-md-3">
+                        <customer-combo
+                                        [(customerTypes)] ="model.customerTypes"
+                                        [(selectedCustomer)]="model.customerList"
+                                        [isActive]="undefined"
+                                        [isMultiSelect]="true"
+                                        [locations]="model.locations ? model.locations : []"
+                                        (selectedCustomerChange)="selectedCustomerChangeCombo($event)"></customer-combo>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12">
+                <div class="form-group m-form__group row">
+                    <label for="name" class="control-label col-md-12 text-left">
+                        {{l('Location')}}
+                    </label>
+                    <div class="col-md-3">
+                        <location-combo [isActive]="undefined" [(selectedLocation)]="model.locations" [isMultiSelect]="true" (selectedLocationChange)="getLocation($event)"></location-combo>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="clearfix border-top-filter"></div>
+            <div class="col-md-12 margin-bottom-15 row">
+                <div class="col-md-12">
+                    <button class="btn btn-outline-primary" (click)="filterSubmit(true)">
+                        <i class="fa fa-search"></i>
+                        {{l('Search')}}
+                    </button>
+                </div>
+            </div>
+            <div class="border-bottom margin-bottom-15 row"></div>
+        </div>
+    </div>
+</div>
+
+
+<p-sidebar [(visible)]="display" (visibleChange)="displayChange.emit($event)" position="right" styleClass="sidebar-custom"
+           [style]="{'max-width': 450+'px', 'max-height': screenHeight+'px', 'overflow-x': 'hidden' }"
+           autoZIndex="true" baseZIndex="99999" >
+
+    <!-- General Filter Seaction Mostly in Search List Page -->
+    <form #filterSactionForm="ngForm" autocomplete="off">
+        <div *ngIf="displayAdvanceFilterGeneral">
+            <div class="row menu-header">
+                <div class="col-md-12">
+                    <div class="m-portlet__head-caption portlet-custom-header" style="padding-right: 15px; padding-left: 15px;">
+                        <div class="m-portlet__head-title">
+                            <h3 class="m-portlet__head-text m--font-brand">
+                                <span>{{l('Filter')}}</span>
+                                <span class="pull-right font-10 margin-top-10">
+                                    <a href="javascript:;" class="m-portlet__nav-link m-portlet__nav-link--icon"
+                                       *ngIf="!moreSetting" (click)="moreSetting = !moreSetting">
+                                        <i class="icon-settings"></i>
+                                        {{l('MoreSettings')}}
+                                    </a>
+                                    <a href="javascript:;" class="m-portlet__nav-link m-portlet__nav-link--icon"
+                                       *ngIf="moreSetting" (click)="moreSetting = !moreSetting">
+                                        <i class="icon-settings"></i>
+                                        {{l('LessSettings')}}
+                                    </a>
+                                </span>
+                            </h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row menu-body">
+                <div class="col-md-12">
+                    <div class="portlet-title row" *ngIf="displayFilter">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("Search")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <input class="form-control"
+                                           type="text"
+                                           name="filter"
+                                           [(ngModel)]="model.filter"
+                                           [placeholder]="l('Search')">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" [hidden]="!moreSetting">
+                        <div class="col-md-12" [hidden]="!displayDateFilter">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("DateRange")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <ng-select [items]="dateLists"
+                                                   bindLabel="label"
+                                                   name="dateRange"
+                                                   bindValue="value"
+                                                   [clearable]="false"
+                                                   (change)="selectDate($event)"
+                                                   placeholder="{{l('SelectDate')}}"
+                                                   [(ngModel)]="selectDefaultDateName">
+                                        </ng-select>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <input type="text"
+                                               class="form-control"
+                                               name="asOfToday"
+                                               disabled
+                                               [style.display]="selectDefaultDateName=='asOfToday' ? 'block' : 'none'"
+                                               [value]="l('AsOfToday')" />
+                                        <input type="text"
+                                               class="form-control"
+                                               name="asOf"
+                                               disabled
+                                               [style.display]="selectDefaultDateName=='asOf' ? 'block' : 'none'"
+                                               [value]="l('AsOf')" />
+                                        <div class="m-input-icon  m-input-icon--right"
+                                             [style.display]="selectDefaultDateName!='asOfToday' && selectDefaultDateName!='asOf' ? 'block' : 'none'">
+                                            <corarl-date-picker [(date)]="model.fromDate"
+                                                                [disabled]="selectDefaultDateName == 'custom' ? false:true"
+                                                                (dateChange)="compareFromDate($event)"
+                                                                [placeholder]="l('FromDate')"></corarl-date-picker>
+                                            <span class="m-input-icon__icon m-input-icon__icon--right">
+                                                <span><i class="flaticon-calendar"></i></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <div class="m-input-icon  m-input-icon--right">
+                                            <corarl-date-picker [(date)]="model.toDate"
+                                                                [disabled]="selectDefaultDateName == 'custom' || selectDefaultDateName == 'asOf'?false:true"
+                                                                (dateChange)="compareToDate($event)"
+                                                                [placeholder]="l('ToDate')"></corarl-date-picker>
+                                            <span class="m-input-icon__icon m-input-icon__icon--right">
+                                                <span><i class="flaticon-calendar"></i></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayDeliveryStatus && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("DeliveryStatus")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <ng-select [items]="[{value:4, label:l('DeliveryPending')}, {value:5, label:l('DeliveryPartial')}, {value:6, label:l('DeliveryAll')}]"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [placeholder]="l('DeliveryStatus')"
+                                               name="deliveryStatus"
+                                               [(ngModel)]="model.deliveryStatuses"
+                                               [multiple]="true">
+                                    </ng-select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayLabTestStatusFilter && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("LabTestStatus")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <ng-select [items]="[{value:0, label:l('Pending')}, {value: 1, label:l('Sent')}, {value:2, label:l('Received')}]"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [placeholder]="l('LabTestStatus')"
+                                               name="labTestStatus"
+                                               [(ngModel)]="model.labTestStatus"
+                                               [multiple]="true">
+                                    </ng-select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayPassFailFilter && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("PassFail")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <ng-select [items]="[{value:true, label:l('Pass')}, {value: false, label:l('Fail')}]"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [placeholder]="l('PassFail')"
+                                               name="passFail"
+                                               [(ngModel)]="model.passFail">
+                                    </ng-select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayProductionPlan && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("ProductionPlan")}}
+                                    <label class="m-radio-inline">
+                                        <label for="hasProductionPlan" class="m-radio pb-0">
+                                            <input id="hasProductionPlan" name="noProductionPlan" [(ngModel)]="model.noProductionPlan" [value]="false" type="radio">
+                                            {{l("Yes")}}
+                                            <span></span>
+                                        </label>
+                                        <label for="noProductionPlan" class="m-radio pb-0">
+                                            <input id="noProductionPlan" name="noProductionPlan" [(ngModel)]="model.noProductionPlan" [value]="true" type="radio">
+                                            {{l("No")}}
+                                            <span></span>
+                                        </label>
+                                    </label>
+                                </label>
+                                <div class="col-md-12" *ngIf="!model.noProductionPlan">
+                                    <production-plan-combo [(selectedModel)]="model.productionPlans" [isMultiple]="true" [clearable]="true"></production-plan-combo>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayProductionPlanStatus && !model.noProductionPlan && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("ProductionPlanState")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <ng-select [items]="[{value:1, label:l('Open')}, {value:2, label:l('Close')}]"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [placeholder]="l('Status')"
+                                               name="productionPlanStatus"
+                                               [(ngModel)]="model.productionPlanStatus"
+                                               [multiple]="true">
+                                    </ng-select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="portlet-title row" *ngIf="displayProductionLine && !model.noProductionPlan && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("ProductionLine")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <production-line-combo [(selectedModel)]="model.productionLines" [isMultiple]="true" [clearable]="true"></production-line-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayProductionProcess && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("ProductionProcess")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <production-process-combo [(selectedProductionProcess)]="model.productionProcess" [isMultiple]="true"></production-process-combo>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayProductionProcessType && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("ProductionProcessType")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <ng-select [items]="[{value:0, label:l('Both')}, {value:1, label:l('Receipt')}, {value:2, label:l('Issue')}]"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               name="productionProcessType"
+                                               [(ngModel)]="model.productionProcessTypes"
+                                               [multiple]="true">
+                                    </ng-select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="!displayJournalStatus && isShowActiveStatus && displayStatus && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("Status")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <select class="form-control" name="status" [(ngModel)]="model.isActive">
+                                        <option [ngValue]="undefined">{{l('All')}}</option>
+                                        <option [ngValue]="true">{{l('Active')}}</option>
+                                        <option [ngValue]="false">{{l('Inactive')}}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayScheduleStatus && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("ScheduleStatus")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <ng-select [items]="[{value:2, label:l('Queue')}, {value:1, label:l('Success')}, {value:0, label:l('Fail')}]"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               name="scheduleStatus"
+                                               [(ngModel)]="model.scheduleStatus"
+                                               [multiple]="true">
+                                    </ng-select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="portlet-title row" *ngIf="displayCardStatus && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("Status")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <ng-select [items]="[{value:1, label:l('Enable')}, {value:2, label:l('Disable')}, {value:3, label:l('Deactivate')}]"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [placeholder]="l('SelectStatus')"
+                                               name="cardStatus"
+                                               [(ngModel)]="model.cardStatus"
+                                               [multiple]="true">
+                                    </ng-select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="portlet-title row" *ngIf="displayShowCalculationState && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <div class="col-md-12">
+                                    <label class="m-checkbox mt-2" for="showCalculationState">
+                                        <input type="checkbox"
+                                               name="showCalculationState"
+                                               [(ngModel)]="showCalculationState"
+                                               (ngModelChange)="showCalculationStateChange.emit($event)"
+                                               class="filled-in"
+                                               id="showCalculationState" />
+                                        <span></span>
+                                        {{l("ShowCalculationState")}}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayCalculationState && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("CalculationState")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <ng-select [items]="[{value:0, label:l('NotSync')}, {value:1, label:l('Synced')},{value:2, label:l('Calculated')}, {value:3, label:l('CalculateErr')}, {value:3, label:l('CalculateAdj')} ]"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [placeholder]="l('CalculationState')"
+                                               name="calculationState"
+                                               [(ngModel)]="model.calculationStates"
+                                               [multiple]="true">
+                                    </ng-select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayClass && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("Class")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <class-combo [(selectedClass)]="model.classes"
+                                                 [isMultiple]="true"
+                                                 (selectedClassChange)="classSelectedChange($event)"></class-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayCustomerType && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("CustomerType")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <customer-type-combo [(selectedCustomerType)]="model.customerTypes"
+                                                         [isMultiple]="true"
+                                                         (selectedCustomerTypeChange)="customerSelectedTypeChange($event)"></customer-type-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayVendorType && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("VendorType")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <vendor-type-combo [(selectedVendorType)]="model.vendorTypes"
+                                                       [isMultiple]="true"
+                                                       (selectedVendorTypeChange)="vendorSelectedTypeChange($event)"></vendor-type-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayTransactionSaleType && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("SaleType")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <transaction-sale-type-combo [(selectedTransactionSaleType)]="model.transactionSaleTypes"
+                                                                 [isMultiple]="true"
+                                                                 (selectedTransactionSaleTypeChange)="transactionSaleTypeSelectedTypeChange($event)"></transaction-sale-type-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayJournalType && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("Type")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <journal-type-combo [listForInvoice]="displayListForInvoice"
+                                                        [listForBill]="displayListForBill"
+                                                        [listForInventory]="displayListForInventory"
+                                                        [listForItemReceipt]="displayListForItemReceipt"
+                                                        [listForItemIssue]="displayListForItemIssue"
+                                                        [(selectedJournalType)]="model.journalType"
+                                                        (selectedChange)="selectJournalTypeChange($event)"></journal-type-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayInventoryTypeFilter && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("InventoryType")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <inventory-type-combo  [(selectedInventoryType)]="model.inventoryTypes" [isMultiSelect]="true" (selectedInventoryTypeChange)="getInventoryType($event)"></inventory-type-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayInventoryTransactionTypeFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('InventoryTransactionType')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <inventory-transaction-type-combo   #inventorytransactiontypecombo [type]="inventoryTransactionTypes" [InventoryTypes]="model.inventoryTypes" [(selectedInventoryTransactionType)]="model.journalTransactionTypeIds" [isMultiSelect]="true" (selectedInventoryTransactionTypeChange)="getInventoryTransactionType($event)"></inventory-transaction-type-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayTransactionTypeFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('Type')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <transaction-type-combo  [(selectedTransactionType)]="model.transactionTypeIds" [isMultiSelect]="true" (selectedTransactionTypeChange)="getTransactionType($event)"></transaction-type-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="portlet-title row" *ngIf="displayPaidStatusFilter && moreSetting">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("PaidStatus")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <paid-status-combo [(selectedStatus)]="paidStatus" (selectedChange)="selectPaidStatusChange($event)"></paid-status-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="portlet-title row" *ngIf="displayAccountType && moreSetting && hasAccountingFeature">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("AccountType")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <ng-select [items]="accountTypeLists"
+                                               bindLabel="label"
+                                               name="accountType"
+                                               bindValue="value"
+                                               [loading]="loadingAccountType"
+                                               (search)="getAccountType($event)"
+                                               placeholder="{{l('SelectAccountType')}}"
+                                               [multiple]="true"
+                                               [(ngModel)]="model.accountTypes"
+                                               (blur)="isOpen = false"
+                                               (focus)="isOpen = true">
+                                    </ng-select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="(displayVendorFilter || displayLabFilter) && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{displayLabFilter ? l('LabName') : l('Vendor')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <vendor-combo [(vendorTypes)]="model.vendorTypes"
+                                                  [(selectedVendor)]="model.vendorList"
+                                                  [isActive]="undefined"
+                                                  [isMultiSelect]="true"
+                                                  [placeholder]="displayLabFilter ? l('PleaseSelect', l('LabName')) : l('SelectVendor')"></vendor-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayCustomerFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('Customer')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <customer-combo [(customerTypes)]="model.customerTypes"
+                                                    [isActive]="undefined"
+                                                    [(selectedCustomer)]="model.customerList"
+                                                    [isMultiSelect]="true"></customer-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayOrderFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('OrderNo')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <purchase-order-combo [(selectedPurchaseOrder)]="model.purchaseNoList"
+                                                          [isMultiSelect]="true" (selectedPOChange)="selectedPOChange($event)"></purchase-order-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displaySaleOrderFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('OrderNo')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <sale-order-combo [(selectedSaleOrder)]="model.saleNoList"
+                                                      [isMultiSelect]="true" (selectedSOChange)="selectedSOChange($event)"></sale-order-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayBillFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('BillNo')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <bill-combo [(selectedBill)]="model.billList" (selectedBillChange)="selectedBillChange($event)" [isMultiSelect]="true"></bill-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayReceiveFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('ItemReceiptNo')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <item-receipt-combo [(selectedItemReceipt)]="model.itemReceiptList" [isMultiSelect]="true"></item-receipt-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayIssueFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('ItemIssueNo')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <item-issue-combo [(selectedItemIssue)]="model.itemIssueList" [isMultiSelect]="true"></item-issue-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayInvoiceFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('InvoiceNo')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <invoice-combo [(selectedInvoice)]="model.invoiceList" [isMultiSelect]="true"></invoice-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayQCTestTemplateFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('QCTestTemplate')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <qc-test-template-combo [(selectedQCTestTemplate)]="model.qcTestTemplates" [isMultiple]="true"></qc-test-template-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayItemFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('Item')}}
+                                </label>
+                                <div class="col-md-12" *ngIf="!displayItemForBOM">
+                                    <item-multi-select-combo [(propertyList)]="propertyList"
+                                                             [(selectedItem)]="model.ItemList"
+                                                             [isActive]="undefined"
+                                                             [isHasPurchaseAccountId]="isFilterItemPurchase"
+                                                             [isHasAccountId]="isHasAccountIdOfItem"></item-multi-select-combo>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="displayItemForBOM">
+                                    <item-bom-combo [(selectedItem)]="model.ItemList"[multiple]="true"[isOnlyTypeMenu]="isOnlyTypeMenu"></item-bom-combo>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayUserActivityTransactionFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('UserActivityTransaction')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <user-activity-transaction-combo [(selectedUserActivityTransaction)]="model.UserActivityTransactionList"
+                                                                     (selectedUserActivityTransactionChange)="selectedUserActivityTransactionChange($event)"
+                                                                     [isMultiSelect]="true">
+                                    </user-activity-transaction-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayUserActivityFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('UserActivity')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <user-activity-combo [(selectedUserActivity)]="model.UserActivityList"
+                                                         (selectedUserActivityChange)="selectedUserActivityChange($event)"
+                                                         [isMultiSelect]="true">
+                                    </user-activity-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayItemTypeFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('ItemType')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <ng-select [items]="itemTypeLists"
+                                               bindLabel="label"
+                                               name="itemType"
+                                               bindValue="value"
+                                               placeholder="{{l('SelectItemType')}}"
+                                               [multiple]="true"
+                                               [(ngModel)]="model.itemTypes"
+                                               (blur)="isOpen = false"
+                                               (focus)="isOpen = true">
+                                    </ng-select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayErrorStateFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('ErrorState')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <ng-select [items]="errorState"
+                                               bindLabel="name"
+                                               name="errorState"
+                                               bindValue="id"
+                                               placeholder="{{l('SelecteErrorState')}}"
+                                               [multiple]="false"
+                                               [(ngModel)]="model.errorStates"
+                                               [clearable]=false
+                                               (blur)="isOpen = false"
+                                               (focus)="isOpen = true">
+                                    </ng-select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ng-container *ngIf="displayPropertyFilter && moreSetting">
+                        <div class="portlet-title row" *ngFor="let x of properties; let i = index;">
+                            <div class="col-md-12">
+                                <div class="form-group m-form__group row">
+                                    <label for="name" class="control-label col-md-12">
+                                        {{x.name}}
+                                    </label>
+                                    <div class="col-md-12">
+                                        <ng-select [items]="x.value"
+                                                   [multiple]="true"
+                                                   name="propertyValueId_{{i}}"
+                                                   bindLabel="value"
+                                                   bindValue="id"
+                                                   placeholder="{{l('Select')}}"
+                                                   [(ngModel)]="x.propertyValueIds">
+                                        </ng-select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                    <div *ngIf="displayPurchaseAccountFilter && moreSetting && canFIlterAccount && hasAccountingFeature" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('PurchaseAccount')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <chart-account-combo #chartOfAccount
+                                                         [(accountTypes)]="model.accountTypes"
+                                                         (updateAccountId)="updatePurchaseAccountSelected($event)"
+                                                         [clearable]="true"
+                                                         [(selectedChartOfAccount)]="model.purchaseAccount"
+                                                         [isMultiple]="true"></chart-account-combo>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displaySaleAccountFilter && moreSetting && canFIlterAccount && hasAccountingFeature" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('SaleAccount')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <chart-account-combo #chartOfAccount
+                                                         [(accountTypes)]="model.accountTypes"
+                                                         (updateAccountId)="updateSaleAccountSelected($event)"
+                                                         [clearable]="true"
+                                                         [(selectedChartOfAccount)]="model.saleAccount"
+                                                         [isMultiple]="true"></chart-account-combo>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayInventoryAccountFilter && moreSetting && canFIlterAccount && hasAccountingFeature" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('InventoryAccount')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <chart-account-combo #chartOfAccount
+                                                         [(accountTypes)]="model.accountTypes"
+                                                         (updateAccountId)="updateAccountSelected($event)"
+                                                         [clearable]="true"
+                                                         [(selectedChartOfAccount)]="model.inventoryAccount"
+                                                         [isMultiple]="true"></chart-account-combo>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayAccountFilter && moreSetting && canFilterAccount  && hasAccountingFeature" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('Account')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <chart-account-combo #chartOfAccount
+                                                         [(accountTypes)]="model.accountTypes"
+                                                         (updateAccountId)="updateAccountSelected($event)"
+                                                         [clearable]="true"
+                                                         [(selectedChartOfAccount)]="model.inventoryAccount"
+                                                         [isMultiple]="true"></chart-account-combo>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayLocationFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('Location')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <location-combo [isActive]="undefined" [(selectedLocation)]="model.locations" [isMultiSelect]="true" (selectedLocationChange)="getLocation($event)"></location-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div *ngIf="displayUserFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('User')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <member-combo [clearable]="true" [placeholder]="l('SelectUsers')" (getSelectedMemberChange)="getUsersSelected($event)" [selectedMember]="model.users" [isMultiple]="true"></member-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayCurrency" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group">
+                                <label for="name" class="control-label">
+                                    {{l('Currency')}}
+                                </label>
+                                <ng-select name="multiCurrencyFiter"
+                                           [items]="CurencyFilter"
+                                           bindLabel="name"
+                                           [placeholder]="l('SelectCurrency')"
+                                           bindValue="id"
+                                           [clearable]="false"
+                                           [(ngModel)]="model.currency">
+
+                                </ng-select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayJournalStatus && moreSetting" class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l('Status')}}
+                                </label>
+                                <div class="col-md-12">
+                                    <journal-status-combo (selectedChange)="selectJournalChange($event)" [selectedJournal]="model.journalStatus" [isMultiple]="true"></journal-status-combo>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="displayReportFilter && moreSetting" class="portlet-title row">
+                        <div class="col-md-12" *ngIf="moreSetting">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("Status")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <select class="form-control" name="status" [(ngModel)]="reportStatus" (ngModelChange)="reportStatusChange.emit($event)">
+                                        <option [ngValue]="undefined">{{l('All')}}</option>
+                                        <option [ngValue]="1">{{l('EveryoneWithPermission')}}</option>
+                                        <option [ngValue]="2">{{l('OnlyMe')}}</option>
+                                        <option [ngValue]="3">{{l('Users')}}</option>
+                                        <option [ngValue]="4">{{l('GroupUsers')}}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12" *ngIf="moreSetting">
+                            <div class="form-group m-form__group row m-form__group row">
+                                <label for="name" class="control-label col-md-12">
+                                    {{l("Type")}}
+                                </label>
+                                <div class="col-md-12">
+                                    <ng-select [items]="reportTypeList"
+                                               bindLabel="code"
+                                               bindValue="status"
+                                               [multiple]="true"
+                                               name="reportType"
+                                               [placeholder]="l('Select')"
+                                               [(ngModel)]="reportCategory"
+                                               (ngModelChange)="reportCategoryChange.emit($event)">
+                                    </ng-select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="clearfix"></div>
+                </div>
+            </div>
+            <div class="row menu-footer">
+                <div class="col-md-12">
+                    <button class="btn btn-outline-primary"
+                            [disabled]="loading"
+                            (click)="filterSubmit(true)">
+                        <i class="fa fa-search"></i>
+                        {{l('Search')}}
+                    </button>
+                </div>
+            </div>        
+        </div>
+    </form>
+
+    <!-- Filter Saction For Report Template -->
+    <div *ngIf="displayAdvanceFilterReport" [busyIf]="loadingReport">
+        <div class="row menu-header">
+            <div class="col-md-12">
+                <h3 class="m-portlet__head-text m--font-brand">
+                    <span>{{l('Filter')}}</span>
+                    <span class="pull-right font-10 margin-top-10">
+                        <span class="margin-right-15 m-nav__item m-topbar__languages m-dropdown m-dropdown--small m-dropdown--arrow m-dropdown--align-right m-dropdown--mobile-full-width m-dropdown--skin-light m-list-search--skin-light" m-dropdown-toggle="click">
+                            <a href="javascript:;" class="m-nav__link m-dropdown__toggle">
+                                <b class="icon-filter"></b>
+                                {{l("AddMoreFilter")}}
+                                <b class="caret"></b>
+                            </a>
+                            <div class="m-dropdown__wrapper">
+                                <span class="m-dropdown__arrow m-dropdown__arrow--right m-dropdown__arrow--adjust"></span>
+                                <div class="m-dropdown__inner">
+                                    <div class="m-dropdown__body">
+                                        <div class="m-dropdown__content">
+                                            <ng-container *ngFor="let row of model.groupbyFilter; let index = index">
+                                                <div *ngIf="row.columnName != 'ShowGroupHeaderIfNoRecords'">
+                                                    <label class="m-checkbox" for="i_{{index}}">
+                                                        <input type="checkbox"
+                                                               [disabled]="row.disableDefault"
+                                                               name="i_{{index}}"
+                                                               [(ngModel)]="row.visible"
+                                                               (change)="changeMoreFilter(row)"
+                                                               class="filled-in"
+                                                               id="i_{{index}}" />
+                                                        <span></span>
+                                                        {{l(row.columnName)}}
+                                                    </label>
+                                                </div>
+                                            </ng-container>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </span>
+                        <a href="javascript:;" class="m-portlet__nav-link m-portlet__nav-link--icon"
+                           *ngIf="!moreSetting" (click)="moreSetting = !moreSetting">
+                            <i class="icon-settings"></i>
+                            {{l('MoreSettings')}}
+                        </a>
+                        <a href="javascript:;" class="m-portlet__nav-link m-portlet__nav-link--icon"
+                           *ngIf="moreSetting" (click)="moreSetting = !moreSetting">
+                            <i class="icon-settings"></i>
+                            {{l('LessSettings')}}
+                        </a>
+                    </span>
+                </h3>
+            </div>
+        </div>        
+        <div class="row menu-body" >
+            <div class="col-md-12">
+                <ng-container *ngFor="let row of model.groupbyFilter">
+                    <div class="portlet-title row">
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group row m-form__group row" *ngIf="row.visible">
+                                <div class="col-md-12" *ngIf="row.columnName != 'ShowGroupHeaderIfNoRecords'">
+                                    <label for="name" class="control-label">
+                                        {{l(row.columnName)}}
+                                    </label>
+                                    <span class="margin-left-5 font-10 margin-top-10" *ngIf="row.allowShowHideFilter && model.templatePermission">
+                                        <span class="margin-right-15 m-nav__item m-topbar__languages m-dropdown m-dropdown--small m-dropdown--arrow m-dropdown--align-left " m-dropdown-toggle="click">
+                                            <a href="javascript:;" class="m-nav__link m-dropdown__toggle">
+                                                <b [ngClass]="{'icon-eye-slash':!row.showHideFilter, 'icon-eye':row.showHideFilter }"></b>
+                                            </a>
+                                            <div class="m-dropdown__wrapper">
+                                                <span class="m-dropdown__arrow m-dropdown__arrow--left m-dropdown__arrow--adjust"></span>
+                                                <div class="m-dropdown__inner">
+                                                    <div class="m-dropdown__body">
+                                                        <div class="m-dropdown__content">
+                                                            <a href="javascript:;"
+                                                               (click)="row.showHideFilter = !row.showHideFilter"
+                                                               class="m-nav__link m-dropdown__toggle">
+                                                                <b [ngClass]="{'icon-eye':!row.showHideFilter, 'icon-eye-slash':row.showHideFilter }"></b>
+                                                                {{ !row.showHideFilter ? l("Show") : l("Hide")}}
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </span>
+                                    </span>
+                                </div>
+                                <div class="col-md-12" *ngIf="row.columnName == 'Search'">
+                                    <input class="form-control"
+                                           type="text"
+                                           name="filter"
+                                           [(ngModel)]="model.filter"
+                                           [placeholder]="l('Search')">
+
+                                </div>
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'BatchNumber'">
+                                    <input class="form-control"
+                                           type="text"
+                                           name="batchNumber"
+                                           [(ngModel)]="model.batchNumber"
+                                           [placeholder]="l('BatchNumber')">
+
+                                </div>
+
+                                <div class="col-md-12 form-group m-form__group m-form__group" *ngIf="row.columnName == 'DateRange'">
+                                    <ng-select [items]="dateLists"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [clearable]="false"
+                                               [disabled]="disableDateRageSelected"
+                                               (change)="selectDate($event)"
+                                               placeholder="{{l('SelectDate')}}"
+                                               [(ngModel)]="selectDefaultDateName">
+                                    </ng-select>
+                                </div>
+                                <div class="col-md-12 form-group m-form__group m-form__group" *ngIf="!hideFromDate && row.columnName == 'DateRange'">
+                                    <input type="text"
+                                           class="form-control"
+                                           disabled
+                                           name="asOfToday"
+                                           [style.display]="selectDefaultDateName=='asOfToday' ? 'block' : 'none'"
+                                           [value]="l('AsOfToday')" />
+                                    <input type="text"
+                                           class="form-control"
+                                           disabled
+                                           name="asOf"
+                                           [style.display]="selectDefaultDateName=='asOf' ? 'block' : 'none'"
+                                           [value]="l('AsOf')" />
+                                    <div class="m-input-icon  m-input-icon--right"
+                                         [style.display]="selectDefaultDateName!='asOfToday' && selectDefaultDateName!='asOf' ? 'block' : 'none'">
+                                        <corarl-date-picker [(date)]="model.fromDate"
+                                                            [disabled]="selectDefaultDateName == 'custom'?false:true"
+                                                            (dateChange)="compareFromDate($event)"
+                                                            [placeholder]="l('FromDate')"></corarl-date-picker>
+                                        <span class="m-input-icon__icon m-input-icon__icon--right">
+                                            <span><i class="flaticon-calendar"></i></span>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12 form-group m-form__group m-form__group" *ngIf="row.columnName == 'DateRange'">
+                                    <div class="m-input-icon  m-input-icon--right">
+                                        <corarl-date-picker [(date)]="model.toDate"
+                                                            [disabled]="selectDefaultDateName == 'custom' || selectDefaultDateName == 'asOf' ?false:true"
+                                                            (dateChange)="compareToDate($event)"
+                                                            [placeholder]="l('ToDate')"></corarl-date-picker>
+                                        <span class="m-input-icon__icon m-input-icon__icon--right">
+                                            <span><i class="flaticon-calendar"></i></span>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'JournalType' || row.columnName == 'JournalTypeName'">
+
+                                    <journal-type-combo [listForInvoice]="displayListForInvoice"
+                                                        [listForBill]="displayListForBill"
+                                                        [listForInventory]="displayListForInventory"
+                                                        [listForItemReceipt]="displayListForItemReceipt"
+                                                        [listForItemIssue]="displayListForItemIssue"
+                                                        [(selectedJournalType)]="model.journalType"
+                                                        (selectedChange)="selectJournalTypeChange($event)"></journal-type-combo>
+                                </div> 
+                                                              
+                                <div class="col-md-12" *ngIf="row.columnName == 'InventoryTypes' || row.columnName == 'inventoryTypesName'">
+                                    <inventory-type-combo  [(selectedInventoryType)]="model.inventoryTypes" [isMultiSelect]="true" (selectedInventoryTypeChange)="getInventoryType($event)"></inventory-type-combo>
+                                </div>                               
+                                <div class="col-md-12" *ngIf="row.columnName == 'JournalTransactionType' || row.columnName == 'JournalTransactionTypeName'">                                                                                                                                                       
+                                 <inventory-transaction-type-combo  
+                                                        #inventorytransactiontypecombo                                                    
+                                                        [type]="inventoryTransactionTypes" 
+                                                        [InventoryTypes]="model.inventoryTypes"
+                                                        [(selectedInventoryTransactionType)]="model.journalTransactionTypeIds" 
+                                                        [isMultiSelect]="true" 
+                                                        (selectedInventoryTransactionTypeChange)="getInventoryTransactionType($event)">
+                                 </inventory-transaction-type-combo>
+                                     
+                                </div>
+
+
+                                <div class="col-md-12 form-group m-form__group m-form__group" *ngIf="row.columnName == 'StockBalance'">
+                                    <ng-select [items]="stockBalanceList"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [multiple]="true"
+                                               placeholder="{{l('StockBalance')}}"
+                                               [(ngModel)]="model.stockBalance">
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-md-12 form-group m-form__group m-form__group" *ngIf="row.columnName == 'OpeningBalance'">
+                                    <ng-select [items]="openingBalanceList"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               placeholder="{{l('OpeningBalance')}}"
+                                               [(ngModel)]="model.openingBalance">
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-md-12 form-group m-form__group m-form__group"
+                                     *ngIf="row.columnName == 'InventoryMovement'">
+                                    <ng-select [items]="inventoryMovementList"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [multiple]="true"
+                                               placeholder="{{l('InventoryMovement')}}"
+                                               [(ngModel)]="model.inventoryMovements">
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-md-12 form-group m-form__group m-form__group" *ngIf="row.columnName == 'TrackType'">
+                                    <ng-select [items]="[{'label':l('BatchNoOnly'), 'value': '1'}, {'label': l('SerialOnly'), 'value': '2'}, {'label': l('ExpirationOnly'), 'value': '3'}]"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [multiple]="false"
+                                               placeholder="{{l('TrackType')}}"
+                                               [(ngModel)]="model.trackType">
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-md-12 form-group m-form__group m-form__group" *ngIf="row.columnName == 'DeliveryStatus'">
+                                    <ng-select [items]="[{value:'4', label:l('DeliveryPending')}, {value:'5', label:l('DeliveryPartial')}, {value:'6', label:l('DeliveryAll')}]"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [placeholder]="l('DeliveryStatus')"
+                                               [(ngModel)]="model.deliveryStatuses"
+                                               [multiple]="true">
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-md-12 form-group m-form__group m-form__group" *ngIf="row.columnName == 'ProductionPlanStatus'">
+                                    <ng-select [items]="[{value:1, label:l('Open')}, {value:2, label:l('Close')}]"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [placeholder]="l('Status')"
+                                               name="productionPlanStatus"
+                                               [(ngModel)]="model.productionPlanStatus"
+                                               [multiple]="true">
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-md-12 form-group m-form__group m-form__group" *ngIf="row.columnName == 'ProductionLine'">
+                                    <production-line-combo [(selectedModel)]="model.productionLines" [isMultiple]="true" [clearable]="true"></production-line-combo>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'RelatedAccountType' && hasAccountingFeature">
+                                    <account-type-combo [isMultiple]="true" [(selectedAccountType)]="model.relatedAccountTypes"></account-type-combo>
+                                </div>
+                                <div class="col-md-12" *ngIf="row.columnName == 'RelatedAccount'  && hasAccountingFeature">
+                                    <chart-account-combo #relatedAccount
+                                                         [(accountTypes)]="model.relatedAccountTypes"
+                                                         (updateAccountId)="updateRelatedAccountSelected($event)"
+                                                         [clearable]="true"
+                                                         [(selectedChartOfAccount)]="model.relatedAccounts"
+                                                         [isMultiple]="true"></chart-account-combo>
+                                </div>
+                                <div class="col-md-12" *ngIf="row.columnName == 'AccountType' && hasAccountingFeature">
+                                    <account-type-combo [isMultiple]="true" [(selectedAccountType)]="model.accountTypes"></account-type-combo>
+                                </div>
+                                <div class="col-md-12" *ngIf="(row.columnName == 'Account' || row.columnName == 'InventoryAccount') && hasAccountingFeature">
+                                    <chart-account-combo #chartOfAccount
+                                                         [(accountTypes)]="model.accountTypes"
+                                                         (updateAccountId)="updateAccountSelected($event)"
+                                                         [clearable]="true"
+                                                         [(selectedChartOfAccount)]="model.inventoryAccount"
+                                                         [isMultiple]="true"></chart-account-combo>
+                                </div>
+
+                                <div *ngIf="row.columnName == 'User'" class="col-md-12">
+                                    <member-combo [clearable]="true"
+                                                  [placeholder]="l('SelectUsers')"
+                                                  (getSelectedMemberChange)="getUsersSelected($event)"
+                                                  [selectedMember]="model.users"
+                                                  [isMultiple]="true"></member-combo>
+                                </div>
+                                <div class="col-md-12" *ngIf="row.columnName == 'Location' || row.columnName == 'LocationName'">
+                                    <location-combo [isActive]="undefined"
+                                                    [(selectedLocation)]="model.locations"
+                                                    [isMultiSelect]="true"
+                                                    (selectedLocationChange)="getLocation($event)"></location-combo>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'CustomerType' || row.columnName == 'CustomerTypeName'">
+                                    <customer-type-combo [(selectedCustomerType)]="model.customerTypes"
+                                                         [isMultiple]="true"
+                                                         (selectedCustomerTypeChange)="customerSelectedTypeChange($event)"></customer-type-combo>
+                                </div>
+                                <div class="col-md-12" *ngIf="row.columnName == 'VendorType' || row.columnName == 'VendorTypeName' || row.columnName == 'LabType'">
+                                    <vendor-type-combo [(selectedVendorType)]="model.vendorTypes"
+                                                       [isMultiple]="true"
+                                                       (selectedVendorTypeChange)="vendorSelectedTypeChange($event)"></vendor-type-combo>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'Lot' || row.columnName == 'Lot'">
+                                    <lot-combo [(selectedLot)]="model.lots" [(locations)]="model.locations" [isMultiple]="true"></lot-combo>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="row.filterType == 13">
+                                    <property-value-combo [propertyId]="row.defaultValueId"
+                                                          [(selected)]="row.filterValue"
+                                                          (selectedChange)="onPropertyValueChange($event, row.defaultValueId)"
+                                                          [isMultiSelect]="true"></property-value-combo>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'Item' || row.columnName == 'ItemName'">
+                                    <item-multi-select-combo [(propertyList)]="propertyList"
+                                                             [(selectedItem)]="model.ItemList"
+                                                             [isActive]="undefined"
+                                                             [isHasPurchaseAccountId]="isFilterItemPurchase"
+                                                             [isHasAccountId]="isHasAccountIdOfItem"></item-multi-select-combo>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'Vendor' || row.columnName == 'LabName'">
+                                    <vendor-combo [(vendorTypes)]="model.vendorTypes"
+                                                  [(selectedVendor)]="model.vendorList"
+                                                  [isActive]="undefined"
+                                                  [isMultiSelect]="true"
+                                                  (selectedVendorChange)="selectedVendorChange($event)"></vendor-combo>
+                                </div>
+                                <div class="col-md-12" *ngIf="row.columnName == 'Customer'">
+                                    <customer-combo [(customerTypes)]="model.customerTypes"
+                                                    [isActive]="undefined" [(selectedCustomer)]="model.customerList"
+                                                    [isMultiSelect]="true"
+                                                    (selectedCustomerChange)="selectedCustomerChangeCombo($event)"></customer-combo>
+                                </div>
+                                <div class="col-md-12" *ngIf="row.columnName == 'TestParameter'">
+                                    <test-parameter-combo [(selectedTestParameter)]="model.testParameters" [isMultiple]="true"></test-parameter-combo>
+                                </div>
+                                <div class="col-md-12" *ngIf="row.columnName == 'QCTestTemplate'">
+                                    <qc-test-template-combo [(selectedQCTestTemplate)]="model.qcTestTemplates" [isMultiple]="true"></qc-test-template-combo>
+                                </div>
+                                <div class="col-md-12" *ngIf="row.columnName == 'LabTestStatus'">
+                                    <ng-select [items]="[{value:0, label:l('Pending')}, {value: 1, label:l('Sent')}, {value:2, label:l('Received')}]"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [placeholder]="l('LabTestStatus')"
+                                               name="labTestStatus"
+                                               [(ngModel)]="model.labTestStatus"
+                                               [multiple]="true">
+                                    </ng-select>
+                                </div>
+                                <div class="col-md-12" *ngIf="row.columnName == 'PassFail'">
+                                    <ng-select [items]="[{value:true, label:l('Pass')}, {value: false, label:l('Fail')}]"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [placeholder]="l('PassFail')"
+                                               name="passFail"
+                                               [(ngModel)]="model.passFail">
+                                    </ng-select>
+                                </div>
+                                <div class="col-md-12" *ngIf="row.columnName == 'BillType'">
+                                    <ng-select [items]="billTypes"
+                                               bindLabel="name"
+                                               [placeholder]="l('SelectBillType')"
+                                               bindValue="id"
+                                               [clearable]=false
+                                               [(ngModel)]="model.billType">
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'OrderApply'">
+                                    <ng-select [items]="orderApplys"
+                                               bindLabel="name"
+                                               placeholder='{{l("SelectOrderApply")}}'
+                                               bindValue="id"
+                                               [clearable]=false
+                                               [(ngModel)]="model.orderApply">
+                                    </ng-select>
+                                </div>
+
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'ViewOption'">
+                                    <ng-select [items]="viewOptions"
+                                               bindLabel="name"
+                                               placeholder='{{l("ViewOption")}}'
+                                               bindValue="id"
+                                               (change)="viewOptionChange($event)"
+                                               [clearable]=false
+                                               [(ngModel)]="model.viewOption">
+                                    </ng-select>
+                                </div>
+
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'Currency'">
+                                    <ng-select [items]="CurencyFilter"
+                                               bindLabel="name"
+                                               placeholder='{{l("SelectCurrency")}}'
+                                               bindValue="id"
+                                               (change)="selectedCurrencyChange($event)"
+                                               [clearable]="false"
+                                               [(ngModel)]="model.currency">
+
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'InvoiceType' || row.columnName == 'Type'">
+                                    <ng-select [items]="billTypes"
+                                               bindLabel="name"
+                                               placeholder='{{l("SelectType")}}'
+                                               bindValue="id"
+                                               [clearable]=false
+                                               [(ngModel)]="model.billType">
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'ProductionPlanNo'">
+                                    <production-plan-combo [(selectedModel)]="model.productionPlans" [isMultiple]="true" [clearable]="true"></production-plan-combo>
+
+                                </div>
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'ProductionProcess'">
+                                    <production-process-combo [(selectedProductionProcess)]="model.productionProcess" [isMultiple]="true"></production-process-combo>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'ProductionProcessType'">
+                                    <ng-select [items]="[{value:0, label:l('Both')}, {value:1, label:l('Receipt')}, {value:2, label:l('Issue')}]"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               name="productionProcessType"
+                                               [(ngModel)]="model.productionProcessTypes"
+                                               [multiple]="true">
+                                    </ng-select>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="row.columnName == 'SaleType'">
+                                    <transaction-sale-type-combo [(selectedTransactionSaleType)]="model.transactionSaleTypes"
+                                                                 [isMultiple]="true"
+                                                                 (selectedTransactionSaleTypeChange)="transactionSaleTypeSelectedTypeChange($event)"></transaction-sale-type-combo>
+
+                                </div>
+                                <div class="col-md-12" *ngIf="row.columnName == 'Status'">
+                                    <journal-status-combo (selectedChange)="selectJournalChange($event)"
+                                                          [(selectedJournal)]="model.journalStatus"
+                                                          [isMultiple]="true"></journal-status-combo>
+
+                                </div>
+
+                            </div>
+
+                            <div class="form-group m-form__group row m-form__group row"
+                                 *ngIf="row.columnName == 'ShowGroupHeaderIfNoRecords' && displayReportInventoryTransactionTemplate && model.groupBy=='JournalTypeName'">
+                                <div class="col-md-12">
+                                    <label class="m-checkbox" for="showGroupHeaderIfNoRecords">
+                                        <input type="checkbox"
+                                               name="showGroupHeaderIfNoRecords"
+                                               class="m-checkbox"
+                                               id="showGroupHeaderIfNoRecords"
+                                               [(ngModel)]="model.showGroupHeaderIfNoRecords" />
+                                        <span></span>
+                                        {{l("ShowGroupHeaderIfNoRecords")}} &nbsp;
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>
+                
+                <!-- Template Group BY -->
+                <div class="clearfix border-top-filter" *ngIf="moreSetting"></div>
+                <div class="portlet-title row" *ngIf="moreSetting && model.groupByItems?.length > 0">
+                    <div class="col-md-12">
+                        <div class="form-group m-form__group row">
+                            <label for="name" class="control-label col-md-12">
+                                {{summaryBy ? l("SummaryBy") : l("GroupBy")}}
+                            </label>
+                            <div class="col-md-12">
+                                <ng-select [items]="model.groupByItems"
+                                           [disabled]="disableAdvanceFilterReport"
+                                           [(ngModel)]="model.groupBy"
+                                           [searchable]="false"
+                                           (change)="groupBySelectedChange()"
+                                           bindValue="columnName"
+                                           bindLabel="columnTitle"
+                                           [placeholder]="l('GroupBy')">
+                                </ng-select>
+                            </div>
+                        </div>
+                    </div>                   
+                </div>
+                <!-- Template Collumn Pickup -->
+                <div class="portlet-title row" *ngIf="moreSetting">
+                    <div class="col-md-12">
+                        <div class="form-group m-form__group row">
+                            <label for="name" class="control-label col-md-12">
+                                {{l("Column")}}
+                            </label>
+                            <div class="row col-12">
+                                <div class="col-sm-6 col-md-6">
+                                    <label class="m-checkbox">
+                                        <input type="checkbox"
+                                               name="i_all"
+                                               [disabled]="disableAdvanceFilterReport"
+                                               [(ngModel)]="model.checkAll"
+                                               class="m-checkbox"
+                                               (change)="checkAllField()"
+                                               id="i_all"
+                                               checked="checked" />
+                                        <span></span>
+                                        {{l('CheckAll')}}
+                                    </label>
+                                </div>
+                                <ng-container *ngFor="let row of model.columnInfo; let index = index">
+                                    <div class="col-sm-6 col-md-6"
+                                         *ngIf="row.isDisplay">
+                                        <label class="m-checkbox" for="c_{{index}}">
+                                            <input type="checkbox"
+                                                   name="c_{{index}}"
+                                                   class="m-checkbox"
+                                                   id="c_{{index}}"
+                                                   [disabled]="row.disableDefault || disableAdvanceFilterReport"
+                                                   (change)="checkField()"
+                                                   [(ngModel)]="row.visible" />
+                                            <span></span>
+                                            {{row.columnTitle}} &nbsp;
+                                        </label>
+                                        <span class="m-nav__item m-topbar__languages m-dropdown m-dropdown--small m-dropdown--arrow m-dropdown--align-right m-dropdown--mobile-full-width m-dropdown--skin-light m-list-search--skin-light" m-dropdown-toggle="click">
+                                            <span href="javascript:;"
+                                                  class="font-10 cursor-pointer m-nav__link m-dropdown__toggle"
+                                                  *ngIf="row.moreFunction && row.moreFunction.length > 0">
+                                                <span *ngIf="row.allowFunction" class="badge">
+                                                    {{l(row.allowFunction)}}
+                                                    <b class="fa fa-angle-down"></b>
+                                                </span>
+                                                <b class="fa fa-angle-down" *ngIf="!row.allowFunction"></b>
+                                            </span>
+                                            <div class="m-dropdown__wrapper" style="width: 100px; min-width: 100px;">
+                                                <span class="m-dropdown__arrow m-dropdown__arrow--right m-dropdown__arrow--adjust"></span>
+                                                <div class="m-dropdown__inner">
+                                                    <div class="m-dropdown__body">
+                                                        <div class="m-dropdown__content">
+                                                            <div class="m-radio-list">
+                                                                <label class="m-radio" *ngFor="let sub of row.moreFunction; let subIndex = index">
+                                                                    <input name="{{index}}_{{subIndex}}"
+                                                                           type="radio"
+                                                                           [disabled]="row.disableDefault"
+                                                                           [(ngModel)]="row.allowFunction"
+                                                                           [value]="sub.keyName"
+                                                                           id="{{index}}_{{subIndex}}" />
+                                                                    {{sub.keyName ? l(sub.keyName) : "None"}}
+                                                                    <span></span>
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </span>
+
+                                    </div>
+                                </ng-container>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Template Report Save Pickup -->
+                <div class="clearfix border-top-filter"
+                     *ngIf="moreSetting && model.defaultTemplate"></div>
+                <div class="portlet-title row"
+                     *ngIf="moreSetting && model.defaultTemplate">
+                    <div class="col-md-12">
+                        <div class="form-group m-form__group row">
+                            <label for="name" class="control-label col-md-12">
+                                {{l(model.defaultTemplate.columnTitle)}} 
+                            </label>
+                            <div class="col-md-12">
+                                <!-- Set Default Value of ledger filter template only -->
+                                <save-report-template-combo [filterReportType]="[model.defaultTemplate.defaultValue]"
+                                                            (selectedChange)="getTemplateReportId($event)"
+                                                            [(selectedSaveTemplate)]="model.reportSaveTemplate"
+                                                            *ngIf="!reportDirectCashFlowTemplate"></save-report-template-combo>
+
+
+                                <cash-flow-template-combo (selectedTemplateChange)="getTemplateReportId($event)"
+                                                          [(selectedTemplate)]="model.reportSaveTemplate"
+                                                          *ngIf="reportDirectCashFlowTemplate">
+                                </cash-flow-template-combo>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="portlet-title row"
+                     *ngIf="moreSetting && model.defaultTemplate2">
+                    <div class="col-md-12">
+                        <div class="form-group m-form__group row">
+                            <label for="name" class="control-label col-md-12">
+                                {{l(model.defaultTemplate2.columnTitle)}}
+                            </label>
+                            <div class="col-md-12">
+                                <!-- Set Default Value of ledger filter template only -->
+                                <save-report-template-combo [filterReportType]="[model.defaultTemplate2.defaultValue]"
+                                                            (selectedChange)="getTemplate2ReportId($event)"
+                                                            [(selectedSaveTemplate)]="model.reportSaveTemplate2"></save-report-template-combo>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="portlet-title row"
+                     *ngIf="moreSetting && model.defaultTemplate3">
+                    <div class="col-md-12">
+                        <div class="form-group m-form__group row">
+                            <label for="name" class="control-label col-md-12">
+                                {{l(model.defaultTemplate3.columnTitle)}}
+                            </label>
+                            <div class="col-md-12">
+                                <!-- Set Default Value of ledger filter template only -->
+                                <save-report-template-combo [filterReportType]="[model.defaultTemplate3.defaultValue]"
+                                                            (selectedChange)="getTemplate3ReportId($event)"
+                                                            [(selectedSaveTemplate)]="model.reportSaveTemplate3"></save-report-template-combo>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+            </div>            
+        </div>
+        <div class="row menu-footer">
+            <div class="col-md-12">
+                <button class="btn btn-outline-primary"
+                        [disabled]="loading"
+                        (click)="filterSubmit(true)">
+                    <i class="fa fa-search"></i>
+                    {{l('Search')}}
+                </button>
+            </div>
+        </div>        
+    </div>
+
+</p-sidebar>

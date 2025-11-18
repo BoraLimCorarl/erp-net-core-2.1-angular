@@ -1,0 +1,60 @@
+<div bsModal #scanCardHereModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="scanCardHereModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog" [busyIf]="loading">
+        <div class="modal-content">         
+                  <div class="item-back-ground row" 
+                  style="margin-left: 0px;margin-right: 0px; height: 40px; padding-top: 0px !important;background-color: #F4F5FA !important;">
+                 <div class=" col-md-8 col-ms-8 col-8" style="margin-top: 10px;">                    
+                         <span style="font-weight: bold;">{{l("Card")}}</span>                                          
+                 </div>
+                 <div class="col-md-4 col-ms-4 col-4" style="margin-bottom: 15px; margin-top: 5px;">
+                     <div class="btn-group" style="float: right;">
+                         <a href="javascript:;" style="font-size: 30px;float: right;" class="icon-close-box" (click)="close()"></a>
+                     </div>
+                 </div>
+                  </div>                
+                <div class="col-md-12">
+                    <div class="row border-bottom">
+                        <div class="col-md-2" style="padding-top: 10px;">
+                            <span>{{l("CardId")}} : </span>
+                        </div>
+                        <div class="col-md-10">
+                            <div class="form-group m-form__group">
+                                <div class="input-group">
+                                    <input type="text" class="form-control"
+                                                       style="background-color: #ffff !important;"
+                                                       id="cardInput" name="cardInput" [placeholder]="l('ScanCardHere')" readonly [value]="cardValue"/>                              
+                                </div>
+                            </div>  
+                        </div>                  
+                    </div>
+                    <br>
+                    <div class="row" *ngIf="customerObj && customerObj.customerCode " style="margin-left: 0px; margin-right: 0px; background: lightgreen; padding-top: 15px;padding-bottom: 15px;">
+                        <div class="col-md-4">{{l("CustomerCode")}} :</div>
+                        <div class="col-md-8">
+                            {{customerObj?.customerCode}}
+                        </div>
+                        <div class="col-md-4">{{l("CustomerName")}} :</div>
+                        <div class="col-md-8">
+                            {{customerObj?.customerName}}
+                        </div>
+                    </div>
+                </div>              
+                <div class="clearfix margin-top-15"></div>
+                <div class="col-md-12">
+                    <div class="text-right" style="float:right">
+                        <button class="btn btn-default" type="button" (click)="close()">
+                            <i class="icon-close"></i>
+                            {{l('Discard')}}
+                        </button>
+                        <button class="btn btn-primary" type="button" [disabled] ="!customerObj.customerCode " (click)="onSubmit()">
+                            <i class="icon-check"></i>
+                            {{l('Select')}}
+                        </button>
+    
+                    </div>
+                    <div class="clearfix margin-bottom-15"></div>
+                </div>
+        </div>
+    </div>
+</div>

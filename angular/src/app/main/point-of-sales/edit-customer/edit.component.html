@@ -1,0 +1,171 @@
+<div bsModal #editCustomerModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editCustomerModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg" [busyIf]="loading">
+        <div class="modal-content">
+            <form #customerForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate>
+                <header-modal [title]="'CustomerInfo'"
+                              (cancel)="close(customerForm)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!customerForm.valid || !isValidPhoneNumber">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("UpdateCustomer")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="customerForm.controls.customerCode.invalid">
+                                    {{l("customerCodeIsRequired")}}
+                                </li>
+                                <li *ngIf="customerForm.controls.customerName.invalid">
+                                    {{l("customerNameIsRequired")}}
+                                </li>
+                                <li *ngIf="!isValidPhoneNumber">
+                                    {{l("PhoneNumberIsInvalid")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 row margin-top-15">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("CustomerType")}}
+                            </label>
+                            <customer-type-combo [(selectedCustomerType)]="modelEdit.customerTypeId"
+                                                 (selectedCustomerTypeChange)="customerSelectedTypeChange($event)"></customer-type-combo>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group" [ngClass]="{ 'has-danger': !customerForm.value.customerCode && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("CustomerCode")}}<i class="required">*</i>
+                            </label>
+                            <input #nameInput class="form-control"
+                                   type="text"
+                                   name="customerCode"
+                                   required
+                                   [(ngModel)]="model.customerCode"
+                                   [placeholder]="l('EntercustomerCode')">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group" [ngClass]="{ 'has-danger': !customerForm.value.customerName && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("CustomerName")}}<i class="required">*</i>
+                            </label>
+                            <input class="form-control"
+                                   type="text" name="customerName"
+                                   [(ngModel)]="model.customerName"
+                                   required
+                                   [placeholder]="l('EntercustomerName')">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="email" class="form-control-label">
+                                {{l("Email")}}
+                            </label>
+                            <input type="email"
+                                   class="form-control"
+                                   name="email"
+                                   [(ngModel)]="model.email"
+                                   [placeholder]="l('EnterEmail')" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group" [ngClass]="{'has-danger': !isValidPhoneNumber && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("PhoneNumber")}}
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   name="phoneNumber"
+                                   [(ngModel)]="model.phoneNumber"
+                                   ng2TelInput
+                                   [ng2TelInputOptions]="{initialCountry: 'kh'}"
+                                   (hasError)="hasError($event)"
+                                   (ng2TelOutput)="getNumber($event)"
+                                   (countryChange)="onCountryChange($event)" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("Website")}}
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   [(ngModel)]="model.website"
+                                   name="Website"
+                                   [placeholder]="l('EnterWebsite')" />
+                        </div>
+                    </div>
+                </div>
+                <!-- Billing Address -->
+                <div class="modal-header margin-bottom-15">
+                    <h4 class="header-modal-title">
+                        <span>{{l('BillingAddress')}}</span>
+                    </h4>
+                </div>
+
+                <div class="col-md-12 row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <input type="text"
+                                   class="form-control"
+                                   name="billingstreet"
+                                   [(ngModel)]="model.billingAddress.street"
+                                   [placeholder]="l('EnterStreet')" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <input type="text"
+                                   class="form-control"
+                                   [(ngModel)]="model.billingAddress.cityTown"
+                                   name="billingcity"
+                                   [placeholder]="l('EnterCity')" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <input type="text"
+                                   class="form-control"
+                                   [(ngModel)]="model.billingAddress.province"
+                                   name="billingstateProvince"
+                                   [placeholder]="l('EnterStateProvince')" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <input type="text"
+                                   class="form-control"
+                                   [(ngModel)]="model.billingAddress.postalCode"
+                                   name="billingpostalCode"
+                                   [placeholder]="l('EnterPostalCode')" />
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="form-group">
+                            <country-combo [(selectedCountry)]="model.billingAddress.country" [name]="'billingcountry'"></country-combo>
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(customerForm)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>
+

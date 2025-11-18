@@ -1,0 +1,141 @@
+<div bsModal #editLocationModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editLocationModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #productionProcessForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'CreateNewProductionProcess'" (cancel)="close(productionProcessForm)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!productionProcessForm.valid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("CreateNewProductionProcess")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="productionProcessForm.controls.processName.invalid">
+                                    {{l("ProcessNameIsRequired")}}
+                                </li>
+                                <li *ngIf="productionProcessForm.controls.sortOrder.invalid">
+                                    {{l("SortOrderIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !productionProcessForm.value.processName && isSubmitted }">
+                        <label for="name" class="form-control-label">
+                            {{l("ProcessName")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                               type="text"
+                               name="processName"
+                               required
+                               [(ngModel)]="model.processName"
+                               [placeholder]="l('EnterProcessName')">
+                    </div>
+                </div>
+                <div class="col-md-12" *ngIf="hasAccountingFeature">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !model.accountId && isSubmitted }">
+                        <label for="name" class="form-control-label">
+                            {{l("Account")}}<i class="required">*</i>
+                        </label>
+                        <chart-account-combo [(selectedChartOfAccount)]="model.accountId"
+                                             (updateAccountId)="getAccountId($event)"
+                                             #chartAccount
+                                             [(chartOfAccountObj)]="accountobj"
+                                             [(isValidate)]="!model.accountId && isSubmitted"></chart-account-combo>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !productionProcessForm.value.sortOrder && isSubmitted }">
+                        <label for="name" class="form-control-label">
+                            {{l("SortOrder")}}<i class="required">*</i>
+                        </label>
+                        <input type="number" name="sortOrder"
+                               required
+                               min="1"
+                               class="form-control"
+                               [(ngModel)]="model.sortOrder"
+                               [placeholder]="l('EnterSortOrder')" />
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <label>{{l("ProductionProcessType")}}</label>
+                    <div class="m-radio-inline">
+                        <label for="productionProcessTypeBoth" class="m-radio">
+                            <input id="productionProcessTypeBoth" name="productionProcessType" [(ngModel)]="model.productionProcessType" [value]="0" type="radio">
+                            {{l("Both")}}
+                            <span></span>
+                        </label>
+                        <label for="productionProcessTypeReceipt" class="m-radio">
+                            <input id="productionProcessTypeReceipt" name="productionProcessType" [(ngModel)]="model.productionProcessType" [value]="1" type="radio">
+                            {{l("Receipt")}}
+                            <span></span>
+                        </label>
+                        <label for="productionProcessTypeIssue" class="m-radio">
+                            <input id="productionProcessTypeIssue" name="productionProcessType" [(ngModel)]="model.productionProcessType" [value]="2" type="radio">
+                            {{l("Issue")}}
+                            <span></span>
+                        </label>
+                        <label for="productionProcessTypeNone" class="m-radio">
+                            <input id="productionProcessTypeNone" name="productionProcessType" [(ngModel)]="model.productionProcessType" [value]="3" type="radio">
+                            {{l("ProductionProcessNone")}}
+                            <span></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="same-as mt-3">
+                        <label style="width:100%"
+                               class="m-checkbox">
+                            <input type="checkbox"
+                                   id="useStandard"
+                                   class="md-check"
+                                   [(ngModel)]="model.useStandard"
+                                   name="useStandard">
+                            <span></span>
+                            {{l('UseStandard')}}
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="same-as mt-3">
+                        <label style="width:100%"
+                               class="m-checkbox">
+                            <input type="checkbox"
+                                   id="isRequiredProductionPlan"
+                                   class="md-check"
+                                   [(ngModel)]="model.isRequiredProductionPlan"
+                                   name="isRequiredProductionPlan">
+                            <span></span>
+                            {{l('Require', l('ProductionPlan'))}}
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="name" class="form-control-label">
+                            {{l("Memo")}}
+                        </label>
+                        <textarea class="form-control"
+                                  name="memo"
+                                  [(ngModel)]="model.memo"
+                                  [placeholder]="l('EnterMemo')"></textarea>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(productionProcessForm, false)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

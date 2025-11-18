@@ -1,0 +1,164 @@
+<div [@routerTransition]>
+    <div class="m-subheader ">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto col-xs-6">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("Referral")}}</span>
+                </h3>
+            </div>
+            <div class="col-xs-6 text-right" *ngIf="canCreate">
+                <button class="btn btn-primary"
+                    (click)="createCustomerRegister()"><i class="fa fa-plus"></i>{{l("CreateNewReferral")}}</button>
+            </div>
+        </div>
+    </div>
+    <div class="m-content">
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__body">
+                <div class="m-form m-form--label-align-right">
+                    <form (submit)="getSignUps()" autocomplete="off">
+                        <div class="form-body">
+
+                            <div class="row m--margin-bottom-10">
+                                <div class="col-xl-6">   
+                                    <label for="Active">{{l('FilterByNameAndCode')}}</label>                             
+                                    <div class="input-group">                                     
+                                        <input id="TenantNameOrTenancyCode" [(ngModel)]="filters.filterText"
+                                            name="filterText" class="form-control"
+                                            placeholder="{{l('SearchWithThreeDot')}}" type="text">
+                                        <span class="input-group-btn">
+                                            <button class="btn btn-primary" type="submit"><i class="flaticon-search-1"
+                                                    [attr.aria-label]="l('Search')"></i></button>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-xl-6">
+                                    <label for="Active">{{l('Status')}}</label>                                                                        
+                                            <select class="form-control" name="status" [(ngModel)]="status" (ngModelChange)="onStatusChange($event)">
+                                                <option [ngValue]="undefined">{{l('All')}}</option>
+                                                <option [ngValue]="1">{{l('Active')}}</option>
+                                                <option [ngValue]="0">{{l('Inactive')}}</option>                                            
+                                            </select>                                                               
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="row align-items-center">
+                    <!--<Primeng-TurboTable-Start>-->
+                    <div class="primeng-datatable-container" [busyIf]="primengTableHelper.isLoading">
+                        <p-table #dataTable (onLazyLoad)="getSignUps($event)" [value]="primengTableHelper.records"
+                            rows="{{primengTableHelper.defaultRecordsCountPerPage}}" [paginator]="false" [lazy]="true"
+                            [responsive]="primengTableHelper.isResponsive">
+                            <ng-template pTemplate="header">
+                                <tr>
+                                    <th style="width:130px">{{l('Actions')}}</th>
+                                    <th pSortableColumn="Code">
+                                        {{l('Code')}}
+                                        <p-sortIcon field="Code"></p-sortIcon>
+                                    </th>
+                                    <th pSortableColumn="name">
+                                        {{l('Name')}}
+                                        <p-sortIcon field="name"></p-sortIcon>
+                                    </th>
+                                    <th>
+                                        {{l("MaxQty")}}
+                                    </th>
+                                    <th>
+                                        {{l('ExpirationDate')}}                                    
+                                    </th>
+                                    <th >
+                                        {{l('Description')}}                                   
+                                    </th>
+                                    <th style="width:100px;">
+                                        {{l('Status')}}
+                                    </th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-record="$implicit">
+                                <tr>
+                                    <td style="width: 130px">
+                                        <div class="btn-group dropdown" dropdown>
+                                            <button dropdownToggle class="dropdown-toggle btn btn-sm btn-primary">
+                                                <i class="fa fa-cog"></i><span class="caret"></span> {{l("Actions")}}
+                                            </button>
+                                            <ul class="dropdown-menu" *dropdownMenu>
+                                                <li *ngIf="canDelete">
+                                                    <a href="javascript:;"
+                                                       (click)="delete(record)">{{l('Delete')}}</a>
+                                                </li>
+                                                <li *ngIf="canEnable && !record.isActive ">
+                                                    <a href="javascript:;"
+                                                       (click)="enable(record)">{{l('Enable')}}</a>
+                                                </li>
+                                                <li *ngIf="canDisable && record.isActive ">
+                                                    <a href="javascript:;"
+                                                       (click)="disable(record)">{{l('Disable')}}</a>
+                                                </li>
+                                                <li *ngIf="canEdit && record.isActive">
+                                                    <a href="javascript:;"
+                                                       (click)="update(record)">{{l('Update')}}</a>
+                                                </li>
+                                                <li *ngIf="canView">
+                                                    <a href="javascript:;"
+                                                       (click)="view(record)">{{l('View')}}</a>
+                                                </li>
+                                                <li *ngIf="canView">
+                                                    <a href="javascript:;"
+                                                       (click)="generateLink(record)">{{l('CopyLink')}}</a>
+                                                </li>
+                                                
+                                               
+                                            </ul>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="ui-column-title">{{l('Code')}}</span> 
+                                        {{record.code}}
+                                    </td>
+                                    <td>
+                                        <span class="ui-column-title">{{l('Name')}}</span>
+                                        {{record.name}}
+                                    </td>
+                                    <td>{{record.qty}}</td>
+                                    <td>
+                                        <span class="ui-column-title">{{l('ExpirationDate')}}</span>
+                                        <span *ngIf="record.expirationDate">{{record.expirationDate | momentFormat:'DD-MM-YYYY'}}</span>
+                                    </td>
+                                    <td>
+                                        <span class="ui-column-title">{{l('Description')}}</span>
+                                        {{record.description}}
+                                    </td>                                                                    
+                                    <td style="width:100px;">
+                                        <span class="ui-column-title">{{l('Status')}}</span>
+                                        <span *ngIf="record.isActive && !record.tenantId"
+                                            class="m-badge m-badge--success m-badge--wide">{{l('Active')}}</span>
+                                        <span *ngIf="!record.isActive && !record.tenantId"
+                                            class="m-badge m-badge--metal m-badge--wide">{{l('Inactive')}}</span>
+                                        <span *ngIf="record.tenantId"
+                                            class="m-badge margin-left-0 m-badge--wide  m-badge--primary">{{l('Converted')}}</span>
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                        <div class="primeng-no-data" *ngIf="primengTableHelper.totalRecordsCount == 0">
+                            {{l('NoData')}}
+                        </div>
+                        <div class="primeng-paging-container">
+                            <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}" #paginator
+                                (onPageChange)="getSignUps($event)"
+                                [totalRecords]="primengTableHelper.totalRecordsCount"
+                                [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                            </p-paginator>
+                            <span class="total-records-count">
+                                {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                            </span>
+                        </div>
+                    </div>                
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<createTenantModal #createTenantModal (modalSave)="getSignUps()"></createTenantModal>

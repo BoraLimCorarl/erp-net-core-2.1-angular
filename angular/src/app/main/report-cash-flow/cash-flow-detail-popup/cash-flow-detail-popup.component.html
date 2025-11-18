@@ -1,0 +1,82 @@
+<div bsModal #popupModal="bs-modal" 
+     class="modal fade" tabindex="-1" role="dialog" aria-labelledby="popupModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #popupForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="l('CashFlowDetail')" (cancel)="close()"></header-modal>
+                <div class="m-content">
+
+                    <div class="row">
+
+                        <div class="col-md-12">
+                            <p-table [scrollable]="true"
+                                     
+                                     [value]="items">
+                                <ng-template pTemplate="colgroup" let-columns>
+                                    <colgroup>
+                                        <col />
+                                        <col style="width:150px" />
+                                    </colgroup>
+                                </ng-template>
+                                <ng-template pTemplate="header" let-columns>
+                                    <tr>
+                                        <th>
+                                            {{l("Account")}}
+                                        </th>
+                                        <th style="text-align:right">
+                                            {{l("Total")}}
+                                        </th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body"
+                                             let-rowData
+                                             let-columns="columns"
+                                             let-rowIndex="rowIndex">
+                                    <tr [ngClass]="{'bold':rowData.isHeader}">
+                                        <td >
+                                            <span [ngClass]="{'indent': !rowData.isHeader}">
+                                                {{rowData.account}}
+                                            </span>
+                                        </td>
+                                        <td style="text-align: right">
+                                            <span *ngIf="rowData.showTotal">
+                                                {{rowData.total | numberFilter: false: roundDigit}}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="footer" let-columns>
+                                    <tr class="tr-color font-bold">
+                                        <td class="td-color text-uppercase bold">
+                                            {{l("Total")}}
+                                        </td>                                        
+                                        <td class="td-color text-right">
+                                            {{total | numberFilter: false: roundDigit}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage">
+                                    <tr>
+                                        <td class="text-center" [attr.colspan]="2">
+                                            {{l("NoData")}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+
+                        <div class="clearfix"></div>
+
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>

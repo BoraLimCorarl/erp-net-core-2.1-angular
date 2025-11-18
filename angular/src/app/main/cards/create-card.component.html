@@ -1,0 +1,100 @@
+<div [busyIf]="loading">
+
+    <form #CardForm="ngForm" autocomplete="off" class="form form-validation m-form m-form--state" role="form"novalidate
+        novalidate *ngIf="active">
+        <div class="modal-header">
+            <h4 class="modal-title">             
+                <span>{{l("CreateNewCard")}}</span>              
+            </h4>
+            <button type="button" class="close" (click)="close(CardForm)" [attr.aria-label]="l('Close')">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">                 
+            <div class="col-md-12">
+                <div *ngIf="isSubmitted">
+                    <div class="alert alert-danger margin-top-15" *ngIf="!CardForm.valid">
+                        <h4 class="block">
+                            <strong>
+                                <span>{{l("CreateNewCard")}}</span>                              
+                                {{l("Error")}}
+                            </strong>
+                        </h4>
+                        <ul>
+                            <li *ngIf="!CardForm.value.cardNumber">
+                                {{l("CardNumberIsRequired")}}
+                            </li>   
+                            <li *ngIf="!CardForm.value.serialNumber">
+                                {{l("SerialNumberIsRequired")}}
+                            </li>  
+                            <li *ngIf="!CardForm.value.cardId">
+                                {{l("CardIdIsRequired")}}
+                            </li>  
+                                                                                                                                             
+                        </ul>
+                    </div>
+                </div>               
+            </div>  
+            <div class="col-md-12">
+                <div class="row">   
+                    <div class="col-md-6" >
+                        <div class="form-group"
+                            [ngClass]="{ 'has-danger': !CardForm.value.cardId && isSubmitted }">
+                            <label for="cardId" class="form-control-label">
+                                {{l("CardId")}}<i class="required">*</i>
+                            </label>
+                            <input class="form-control" type="text" name="cardId" [(ngModel)]="model.cardId"
+                                required [placeholder]="l('CardId')">
+                        </div>
+                    </div>                                    
+                    <div class="col-md-6" >
+                        <div class="form-group"
+                            [ngClass]="{ 'has-danger': !CardForm.value.cardNumber && isSubmitted }">
+                            <label for="cardNumber" class="form-control-label">
+                                {{l("CardNumber")}}<i class="required">*</i>
+                            </label>
+                            <input class="form-control" type="text" name="cardNumber" [(ngModel)]="model.cardNumber"
+                                required [placeholder]="l('CardNumber')">
+                        </div>
+                    </div>
+                    <div class="col-md-6" >
+                        <div class="form-group"
+                        [ngClass]="{ 'has-danger': !CardForm.value.serialNumber && isSubmitted }">
+                            <label for="serialNumber" class="form-control-label">
+                                {{l("SerialNumber")}}<i class="required">*</i>
+                            </label>
+                            <input class="form-control" type="text" name="serialNumber" [(ngModel)]="model.serialNumber"
+                                required [placeholder]="l('SerialNumber')">
+                        </div>
+                    </div>
+                                           
+                    <div class="col-md-6" >
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("Customer")}}
+                            </label>
+                            <customer-combo [(selectedCustomer)]="model.customerId"></customer-combo>
+                        </div>
+                    </div>
+                   
+                    <div class="col-md-12" >
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("Remark")}}
+                            </label>
+                            <textarea class="form-control" name="description" rows="4" [(ngModel)]="model.remark"
+                            [placeholder]="l('Description')"></textarea>
+                        </div>
+                    </div>
+                                   
+                </div>                    
+            </div>  
+        </div>
+        <div>
+            <footer-modal (saveNew)="onSubmit(CardForm,true)" [saving]="saving" [isCreate]="true"
+                          (saveClose)="onSubmit(CardForm, false)"></footer-modal>
+        </div>
+        
+        
+    </form>
+</div>

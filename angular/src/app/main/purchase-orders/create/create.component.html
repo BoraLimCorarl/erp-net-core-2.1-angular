@@ -1,0 +1,631 @@
+<div [@routerTransition]>
+    <div class="m-subheader ">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("CreateNewPurchaseOrder")}}</span>
+                </h3>
+            </div>
+            <div class="text-right">
+                <button class="btn btn-primary" (click)="backToPrevious()">
+                    <i class="icon-action-undo"></i>
+                    {{l('Back')}}
+                </button>
+            </div>
+        </div>
+    </div>
+    <form #createPurchaseForm="ngForm"
+          autocomplete="off"
+          class="form form-validation m-content m-form m-form--state m-form m-form--label-align-right"
+          role="form"
+          [busyIf]="saving"
+          novalidate>
+        <div>
+            <div *ngIf="isSubmitted">
+                <div class="alert alert-danger margin-top-15"
+                     *ngIf="checkListError() || errorList.length > 0 || !createPurchaseForm.valid || !model.vendorId ||
+                                !purchaseOrderItems || purchaseOrderItems.length ==0 || (!model.reference && requireReference)">
+                    <h4 class="block">
+                        <strong>
+                            {{l("CreateNewPurchaseOrder")}}
+                            {{l("Error")}}
+                        </strong>
+                    </h4>
+                    <ul>
+                        <li *ngIf="!model.vendorId">
+                            {{l("VendorIsRequired")}}
+                        </li>
+                        <li *ngIf="!model.orderNumber && isAutoSequence">
+                            {{l("OrderNumberIsRequired")}}
+                        </li>
+                        <li *ngIf="!model.reference && requireReference">
+                            {{l("RequireReferenceNo")}}
+                        </li>
+                        <li *ngIf="!purchaseOrderItems || purchaseOrderItems.length ==0">
+                            {{l("PurchaseItemIsRequired")}}
+                        </li>
+                        <li *ngFor="let i of errorList">
+                            {{l("MessageValidationWarning", i)}}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="m-portlet m-portlet--mobile">
+                <div class="m-portlet__head">
+                    <div class="m-portlet__head-caption portlet-custom-header">
+                        <h5 class="m-portlet__head-text m--font-brand">
+                            {{l('PurchaseOrderInfo')}}
+                            <publish-draft-status-combo [(status)]="model.status" (selectedChange)="updateStatus($event)"></publish-draft-status-combo>
+                        </h5>
+                    </div>
+                    <div class="margin-top-20">
+                        <a href="javascript:;" *ngIf="!moreSetting" (click)="moreSetting = !moreSetting">
+                            <i class="icon-settings"></i>
+                            {{l('MoreSettings')}}
+                        </a>
+                        <a href="javascript:;" *ngIf="moreSetting" (click)="moreSetting = !moreSetting">
+                            <i class="icon-settings"></i>
+                            {{l('LessSettings')}}
+                        </a>
+                    </div>
+                </div>
+                <div class="m-portlet__body">
+                    <div class="align-items-center">
+                        <div class="form-group m-form__group row">
+                            <div class="col-md-3 col-sm-3">
+                                <div class="form-group">
+                                    <label for="name" class="form-control-label">
+                                        {{l("Location")}}<i class="required">*</i>
+                                    </label>
+                                    <location-combo [(selectedLocation)]="locationId"
+                                                    (selectedLocationChange)="locationChange($event)"></location-combo>
+                                </div>
+                            </div>
+                            <div class="col-lg-3">
+                                <div class="form-group" [ngClass]="{ 'has-danger': !model.vendorId && isSubmitted }">
+                                    <label for="name" class="form-control-label">
+                                        {{l("Vendor")}}<i class="required">*</i>
+                                    </label>
+                                    <vendor-combo [(selectedVendor)]="model.vendorId"
+                                                  #vendorCombo [locations]="locationIds"
+                                                  [isValidate]="!model.vendorId && isSubmitted"
+                                                  (getVendorObjChange)="getVendorObjChange($event)"></vendor-combo>
+                                </div>
+                            </div>
+                            <div class="col-lg-3" *ngIf="isAutoSequence">
+                                <div class="form-group"
+                                     [ngClass]="{ 'has-danger': !createPurchaseForm.value.orderNumber && isSubmitted }">
+                                    <label for="orderNumber" class="form-control-label">
+                                        {{l("OrderNumber")}}<i class="required">*</i>
+                                    </label>
+                                    <input type="text"
+                                           [(ngModel)]="model.orderNumber"
+                                           name="orderNumber"
+                                           required
+                                           class="form-control"
+                                           [placeholder]="l('EnterOrderNumber')" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-lg-3">
+                                <div class="form-group"
+                                     [ngClass]="{ 'has-danger': !model.reference && requireReference && isSubmitted }">
+                                    <label for="name" class="form-control-label">
+                                        {{l("Reference")}}
+                                        <i class="required" *ngIf="requireReference">*</i>
+                                    </label>
+                                    <input type="text"
+                                           [(ngModel)]="model.reference"
+                                           name="reference"
+                                           [attr.required]="requireReference ? 'required' : false"
+                                           class="form-control"
+                                           [placeholder]="l('EnterReference')" />
+                                </div>
+                            </div>
+                            <div class="col-lg-3" [ngClass]="{ 'has-danger': !orderDate && isSubmitted }">
+                                <div class="form-group">
+                                    <label for="email" class="form-control-label">
+                                        {{l("OrderDate")}}
+                                    </label>
+                                    <div class="m-input-icon  m-input-icon--right">
+                                        <corarl-date-picker [(date)]="orderDate" (dateChange)="onOrderDateChange($event)" [placeholder]="l('OrderDate')"></corarl-date-picker>
+                                        <span class="m-input-icon__icon m-input-icon__icon--right">
+                                            <span><i class="flaticon-calendar"></i></span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3">
+                                <div class="form-group">
+                                    <label for="email" class="form-control-label">
+                                        {{l("ETA")}}
+                                    </label>
+                                    <div class="m-input-icon  m-input-icon--right">
+                                        <corarl-date-picker [(date)]="eTa"
+                                                            (dateChange)="onEtdChange($event)"
+                                                            [placeholder]="l('ETA')"></corarl-date-picker>
+                                        <span class="m-input-icon__icon m-input-icon__icon--right">
+                                            <span><i class="flaticon-calendar"></i></span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-3">
+                                <div class="form-group">
+                                    <label for="name" class="form-control-label">
+                                        {{l("Currency")}}
+                                    </label>
+                                    <input type="text"
+                                           disabled
+                                           [value]="currency"
+                                           class="form-control"
+                                           name="currency"
+                                           [placeholder]="l('EnterCurrency')" />
+                                </div>
+                            </div>
+                            <div class="col-md-3" *ngIf="IsMultiCurrency">
+                                <div class="form-group">
+                                    <label for="name" class="form-control-label">
+                                        {{l("UseCurrency")}}
+                                    </label>
+                                    <multi-currency-combo [(selectedMultiCurrency)]="multiCurrencyId" (getMultiCurrencyChange)="getMultiCurrencyChangeObj($event)"></multi-currency-combo>
+                                </div>
+                            </div>
+                            <div class="col-md-3 no-padding-rigth" *ngIf="showExchangeRate">
+                                <div class="form-group">
+                                    <label for="name" class="form-control-label">
+                                        {{l("ExchangeRate")}}<i class="required">*</i>
+                                        <span class="icons icon-pencil px-2" (click)="editExchangeRate()" *ngIf="displayExchangeRate && canEditExchangeRate"></span>
+                                    </label>
+                                    <input type="text" disabled [value]="displayExchangeRate" class="form-control" name="exchangeRate" *ngIf="displayExchangeRate" />
+                                    <div class="form-control red" disabled *ngIf="!displayExchangeRate">{{l("IsRequired", l("ExchangeRate"))}}</div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="billing-shpping" *ngIf="moreSetting">
+                            <div class="form-group row">
+                                <div class="col-lg-6 form-group row">
+                                    <label class="col-lg-12">
+                                        {{l('BillingAddress')}}
+                                    </label>
+                                    <div class="col-lg-8">
+                                        <div class="form-group">
+                                            <input class="form-control"
+                                                   type="text"
+                                                   [(ngModel)]="model.billingAddress.street"
+                                                   name="billingStreet"
+                                                   [placeholder]="l('EnterStreet')">
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <div class="form-group">
+                                            <input type="text"
+                                                   class="form-control"
+                                                   [(ngModel)]="model.billingAddress.cityTown"
+                                                   name="billingcity"
+                                                   [placeholder]="l('EnterCity')" />
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-5">
+                                        <div class="form-group">
+                                            <input type="text"
+                                                   class="form-control"
+                                                   [(ngModel)]="model.billingAddress.province"
+                                                   name="billingstateProvince"
+                                                   [placeholder]="l('EnterStateProvince')" />
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-2">
+                                        <div class="form-group">
+                                            <input type="text"
+                                                   class="form-control"
+                                                   [(ngModel)]="model.billingAddress.postalCode"
+                                                   name="billingPostalCode"
+                                                   [placeholder]="l('EnterPostalCode')" />
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-5">
+                                        <div class="form-group">
+                                            <country-combo [(selectedCountry)]="model.billingAddress.country" [name]="'billingcountry'"></country-combo>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 form-group row">
+                                    <div class="col-lg-12">
+                                        {{l('ShippingAddress')}}
+                                        <div class="pull-right">
+                                            <div class="same-as">
+                                                <label style="width:100%" class="form-form-control-label m-checkbox m-checkbox--solid m-checkbox--single m-checkbox--brand">
+                                                    <input type="checkbox"
+                                                           id="useSameAs"
+                                                           class="md-check"
+                                                           [(ngModel)]="model.sameAsShippingAddress"
+                                                           name="useSameAs">
+                                                    <span></span>
+                                                    {{l('SameAsShippingAddress')}}
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-8">
+                                        <div class="form-group">
+                                            <input class="form-control"
+                                                   [disabled]="model.sameAsShippingAddress"
+                                                   [(ngModel)]="model.shippingAddress.street"
+                                                   type="text"
+                                                   name="shippingStreet"
+                                                   [placeholder]="l('EnterStreet')">
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-4">
+                                        <div class="form-group">
+                                            <input type="text"
+                                                   [disabled]="model.sameAsShippingAddress"
+                                                   [(ngModel)]="model.shippingAddress.cityTown"
+                                                   class="form-control"
+                                                   name="shippingcity"
+                                                   [placeholder]="l('EnterCity')" />
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-5">
+                                        <div class="form-group">
+                                            <input type="text"
+                                                   [disabled]="model.sameAsShippingAddress"
+                                                   [(ngModel)]="model.shippingAddress.province"
+                                                   class="form-control"
+                                                   name="shippingstateProvince"
+                                                   [placeholder]="l('EnterStateProvince')" />
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-2">
+                                        <div class="form-group">
+                                            <input type="text"
+                                                   [disabled]="model.sameAsShippingAddress"
+                                                   [(ngModel)]="model.shippingAddress.postalCode"
+                                                   class="form-control"
+                                                   name="shippingPostalCode"
+                                                   [placeholder]="l('EnterPostalCode')" />
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-5">
+                                        <div class="form-group">
+                                            <country-combo [(selectedCountry)]="model.shippingAddress.country"
+                                                           [isDisabled]="model.sameAsShippingAddress"
+                                                           [name]="'shippingcountry'"></country-combo>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Item Info -->
+                <div class="m-portlet__head">
+                    <div class="m-portlet__head-caption portlet-custom-header">
+                        <h5 class="m-portlet__head-text m--font-brand">
+                            {{l('ItemInfo')}}
+                        </h5>
+                    </div>
+                </div>
+                <div class="m-portlet__body">
+                    <div class="align-items-center">
+                        <div class="item-back-ground">
+                            <div class="form-group m-form__group row col-md-12">
+                                <div class="col-lg-1">
+                                    <div class="form-group">
+                                        {{l("Items")}}
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <div class="form-group">
+                                        <item-combo [(selectedItem)]="item" #itemCombo
+                                                    [locations]="locationIds"
+                                                    [isPurchasePrice]="true"
+                                                    [vendorId]="model.vendorId"
+                                                    [currencyId]="IsMultiCurrency ? multiCurrencyId : model.currencyId"
+                                                    (getSelectedItemChange)="getSelectedItemChange($event)"></item-combo>
+                                    </div>
+                                </div>
+                                <div class="col-lg-1">
+                                    <div class="form-group">
+                                        {{l("Qty")}}
+                                    </div>
+                                </div>
+                                <div class="col-lg-2">
+                                    <div class="form-group">
+                                        <input mask="comma_separator"
+                                               type="text"
+                                               class="form-control"
+                                               [(ngModel)]="unit"
+                                               min="1"
+                                               step="any"
+                                               name="unit"
+                                               [placeholder]="l('EnterUnit')" />
+                                    </div>
+                                </div>
+                                <div class="col-lg-2">
+                                    <div class="form-group">
+                                        <button class="btn btn-primary btn-sm" (click)="addItem(itemObj)">
+                                            <i class="icon-plus"></i>
+                                            {{l('AddItem')}}
+                                        </button>
+                                        <ng-container *ngIf="!hideMultiCurrency && !model.useExchangeRate">
+                                            <button class="btn btn-primary btn-sm" *ngIf="!Iscurrency && IsMultiCurrency" (click)="Iscurrency = !Iscurrency">
+                                                <i class="icon-retweet"></i>
+                                                {{currency}}
+                                            </button>
+                                            <button class="btn btn-primary btn-sm" *ngIf="Iscurrency && IsMultiCurrency " (click)="Iscurrency = !Iscurrency">
+                                                <i class="icon-retweet"></i>
+                                                {{symbolMultiCurrrency}}
+                                            </button>
+                                        </ng-container>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Item List -->
+                        <div class="form-group m-form__group alert alert-warning margin-bottom-15" *ngIf="!purchaseOrderItems || purchaseOrderItems.length == 0">
+                            {{l("NoData")}}
+                        </div>
+                        <div class="form-group m-form__group row padding-bottom-0"
+                             *ngFor="let v of purchaseOrderItems; trackBy:trackByFn;let i = index; let first = first;">
+                            <div class="no-padding-rigth col-lg-3">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('Item')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('Item')}}
+                                    </label>
+                                    <input class="form-control"
+                                           type="text"
+                                           disabled
+                                           name="itemName_{{i}}"
+                                           [value]="v.item?.itemCode + ' - ' + v.item?.itemName"
+                                           [title]="v.item?.itemCode + ' - ' + v.item?.itemName"
+                                           [placeholder]="l('ItemName')">
+                                </div>
+                            </div>
+                            <div class="no-padding-rigth col-lg-2">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-tablet-and-mobile">
+                                        {{l('Description')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('Description')}}
+                                    </label>
+                                    <input class="form-control"
+                                           type="text"
+                                           name="description_{{i}}"
+                                           [(ngModel)]="v.description"
+                                           [placeholder]="l('Description')" />
+                                </div>
+                            </div>
+                            <div class="no-padding-rigth col-lg-2">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('Tax')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('Tax')}}
+                                    </label>
+                                    <input class="form-control"
+                                           type="text"
+                                           disabled
+                                           name="taxName_{{i}}"
+                                           [value]="v.tax?.taxName"
+                                           [placeholder]="l('Tax')">
+                                </div>
+                            </div>
+                            <div class="no-padding-rigth col-lg-1">
+                                <div class="form-group" [ngClass]="{ 'has-danger': !v.unit && isSubmitted }">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('Qty')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('Qty')}}
+                                    </label>
+                                    <input class="form-control"
+                                           mask="comma_separator"
+                                           type="text"
+                                           required
+                                           step="any"
+                                           (input)="calculateTotalItem();calculateMultiCurrencyTotalItem()"
+                                           min="0"
+                                           name="unit_{{i}}"
+                                           [(ngModel)]="v.unit"
+                                           [placeholder]="l('Unit')" />
+                                </div>
+                            </div>
+                            <div class="no-padding-rigth col-lg-1"
+                                 *ngIf="canSeePrice && !Iscurrency">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('UnitCost')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('UnitCost')}}
+                                    </label>
+                                    <input class="form-control"
+                                           mask="comma_separator"
+                                           type="text"
+                                           (input)="calculateTotalItem()"
+                                           step="any"
+                                           min="0"
+                                           name="unit_cost_{{i}}"
+                                           [(ngModel)]="v.unitCost"
+                                           [placeholder]="l('UnitCost')" />
+                                </div>
+                            </div>
+
+                            <div class="no-padding-rigth col-md-1" *ngIf="canSeePrice && Iscurrency">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('UnitCost')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('UnitCost')}}
+                                    </label>
+                                    <input class="form-control"
+                                           mask="comma_separator"
+                                           type="text"
+                                           (input)="calculateMultiCurrencyTotalItem()"
+                                           step="any"
+                                           min="0"
+                                           name="multCurrencyunit_cost_{{i}}"
+                                           [(ngModel)]="v.multiCurrencyUnitCost"
+                                           [placeholder]="l('UnitCost')" />
+                                </div>
+                            </div>
+
+
+
+                            <div class="no-padding-rigth col-lg-1"
+                                 [ngClass]="{'has-danger': v.discountRate == null && isSubmitted ? true : null}">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('Discount')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('Discount')}}
+                                    </label>
+                                    <input class="form-control"
+                                           type="number"
+                                           step="any"
+                                           min="0"
+                                           max="100"
+                                           (input)="calculateTotalItem();calculateMultiCurrencyTotalItem()"
+                                           name="discount_{{i}}"
+                                           [(ngModel)]="v.discountRate"
+                                           [placeholder]="l('Discount')" />
+                                </div>
+                            </div>
+
+
+                            <div class="no-padding-rigth col-lg-1" *ngIf="canSeePrice && !Iscurrency">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('Total')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('Total')}}
+                                    </label>
+                                    <input class="form-control"
+                                           mask="comma_separator"
+                                           type="text"
+                                           disabled
+                                           step="any"
+                                           min="0"
+                                           name="total_{{i}}"
+                                           [value]="formatTotalValue(v.total)"
+                                           [placeholder]="l('Total')" />
+                                </div>
+                            </div>
+
+                            <div class="no-padding-rigth col-lg-1" *ngIf="canSeePrice && Iscurrency">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('Total')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('Total')}}
+                                    </label>
+                                    <input class="form-control"
+                                           mask="comma_separator"
+                                           type="text"
+                                           disabled
+                                           step="any"
+                                           min="0"
+                                           name="total_{{i}}"
+                                           [value]="formatTotalValue(v.multiCurrencyTotal)"
+                                           [placeholder]="l('Total')" />
+                                </div>
+                            </div>
+
+                            <div class="no-padding-rigth col-lg-1" [ngStyle]="{'padding-top': first ? '40px' : '10px'}">
+                                <a href="javascript:;" (click)="deleteItem(i)">
+                                    <i class="icon-trash red"></i>
+                                </a>&nbsp;&nbsp;
+                                <a href="javascript:;" (click)="editItem(v, i)">
+                                    <i class="icon-note"></i>
+                                </a>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <!-- Sub total item -->
+                        <div class="form-group m-form__group row border-top-1-p10" *ngIf="canSeePrice && !Iscurrency">
+                            <div class="col-lg-9 text-right col-sm-6">
+                                {{l('SubTotal')}}
+                            </div>
+                            <div class="col-lg-3 sub-total col-sm-6">
+                                {{model.subTotal | numberFilter: true}}
+                            </div>
+                            <div class="col-lg-9 text-right col-sm-6">
+                                {{l('Tax')}}
+                            </div>
+                            <div class="col-lg-3 sub-total col-sm-6">
+                                {{model.tax | numberFilter: true}}
+                            </div>
+                            <div class="col-lg-9 text-right col-sm-6">
+                                {{l('Total')}}
+                            </div>
+                            <div class="col-lg-3 total col-sm-6">
+                                {{model.total | numberFilter: true}}
+                            </div>
+                        </div>
+
+
+                        <div class="form-group m-form__group row border-top-1-p10" *ngIf="canSeePrice && Iscurrency">
+                            <div class="col-lg-9 text-right col-sm-6">
+                                {{l('SubTotal')}}
+                            </div>
+                            <div class="col-lg-3 sub-total col-sm-6">
+                                {{model.multiCurrencySubTotal | numberFilter: false}} <span>{{ symbolMultiCurrrency}}</span>
+                            </div>
+                            <div class="col-lg-9 text-right col-sm-6">
+                                {{l('Tax')}}
+                            </div>
+                            <div class="col-lg-3 sub-total col-sm-6">
+                                {{model.tax | numberFilter: false}} <span>{{ symbolMultiCurrrency}}</span>
+                            </div>
+                            <div class="col-lg-9 text-right col-sm-6">
+                                {{l('Total')}}
+                            </div>
+                            <div class="col-lg-3 total col-sm-6">
+                                {{model.multiCurrencyTotal | numberFilter: false}} <span>{{ symbolMultiCurrrency}}</span>
+                            </div>
+                        </div>
+
+                        <!-- Memo -->
+                        <div class="form-group m-form__group row">
+                            <div class="form-group col-md-12">
+                                <textarea class="form-control"
+                                          name="remark"
+                                          rows="4"
+                                          [(ngModel)]="model.memo"
+                                          [placeholder]="l('EnterMemo')"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-group m-form__group row">
+                            <div class="form-group col-md-12">
+                                <footer-save (saveNew)="onSubmit(createPurchaseForm, true)"
+                                             [saving]="saving"
+                                             [isCreate]="true"
+                                             (saveClose)="onSubmit(createPurchaseForm, false)"></footer-save>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </form>
+</div>
+<app-edit-popup #editItemPurchaseModal (modalSave)="updateItem($event, index)"></app-edit-popup>
+<confirm-password-popup #confirmPasswordPopupModal (onSubmit)="confirmPassword(createPurchaseForm,true, $event)"></confirm-password-popup>

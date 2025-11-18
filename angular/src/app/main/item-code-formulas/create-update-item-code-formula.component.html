@@ -1,0 +1,210 @@
+<div [busyIf]="loading">
+
+    <form #ItemCodeFormulaForm="ngForm" autocomplete="off" class="form form-validation m-form m-form--state" role="form"novalidate
+        novalidate *ngIf="active">
+        <div class="modal-header">
+            <h4 class="modal-title">
+                <span *ngIf="!isUpdate">{{l("CreateItemCodeFormula")}}</span>
+                <span *ngIf="isUpdate">{{l("UpdateItemCodeFormula")}}</span>              
+            </h4>
+            <button type="button" class="close" (click)="close(ItemCodeFormulaForm)" [attr.aria-label]="l('Close')">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">                 
+            <div class="col-md-12">
+                <div *ngIf="isSubmitted">
+                    <div class="alert alert-danger margin-top-15" *ngIf="(!ItemCodeFormulaForm.valid && model.useCustomGenerate) || (this.itemList.length <= 0 && model.useItemProperty) || itemTypeSelect.length <=0">
+                        <h4 class="block">
+                            <strong>
+                                <span *ngIf="!isUpdate">{{l("CreateItemCodeFormula")}}</span>
+                                <span *ngIf="isUpdate">{{l("UpdateItemCodeFormula")}}</span>
+                                {{l("Error")}}
+                            </strong>
+                        </h4>
+                        <ul>
+                            <li *ngIf="!ItemCodeFormulaForm.value.prefix && model.useCustomGenerate">
+                                {{l("PrefixIsRequired")}}
+                            </li>                                                           
+                            <li *ngIf="!ItemCodeFormulaForm.value.itemCode && model.useCustomGenerate">
+                                {{l("ItemCodeIsRequired")}}
+                            </li>                            
+                            <li *ngIf="this.itemList.length <= 0 && model.useItemProperty">
+                                {{l("PropetyListIsRequired")}}
+                            </li>
+                            <li *ngIf="this.itemTypeSelect.length <= 0 && model.useItemProperty">
+                                {{l("ItemTypeIsRequired")}}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group" [ngClass]="{'has-danger': this.itemTypeSelect.length <= 0 && isSubmitted}">
+                            <label for="name" class="form-control-label">
+                                {{l("ItemType")}}<i class="required">*</i>
+                            </label>                          
+                            <item-type-multi-select-combo [(selectedItem)]="itemTypeSelect"
+                                             [isValidate]="this.itemTypeSelect.length <= 0 && isSubmitted"
+                                             (selectedItemChange)="getDefaultSelectedItemType($event)"></item-type-multi-select-combo>
+                        </div>
+                       
+                    </div> 
+                </div> 
+                <div class="row">
+                    <div class="col-md-6">                
+                        <label class="m-checkbox">
+                            <input type="checkbox"
+                                   id="useManual"
+                                   class="md-check"
+                                   [(ngModel)]="model.useManual"
+                                   name="useManual">
+                            <span></span>
+                            {{l('UseManual')}}
+                        </label>
+                    </div>   
+                </div>  
+
+                <div class="row" *ngIf="!model.useManual">
+                    <div class="col-md-6">                
+                        <label class="m-checkbox">
+                            <input type="checkbox"
+                                   id="useItemProperty"
+                                   class="md-check"
+                                   [(ngModel)]="model.useItemProperty"
+                                   name="useItemProperty">
+                            <span></span>
+                            {{l('UseItemProperty')}}
+                        </label>
+                    </div>   
+                </div>                           
+                <div class="row" *ngIf="model.useItemProperty && !model.useManual">                                                    
+                    <div class="col-md-12"style="padding-bottom: 15px">
+                        <div class="item-back-ground">
+                            <div class="row">
+                                <div class="col-md-1  m--hidden-mobile m--hidden-tablet"></div>
+                                <div class="col-md-10">
+                                    <div style="padding-bottom:10px;">
+                                        <div class="flex flex-wrap gap-1">                                          
+                                            <div class="flex-grow-1 ml-2 mr-2 sm-min-250">
+                                                <div class="form-group">
+                                                    <property-combo [(selectedProperty)]="propertyId"
+                                                    (propertyChange)="getSelectedPropertyChange($event)"></property-combo>
+                                                </div>
+                                            </div>                                                                                      
+                                            <div class="px-2">
+                                                <div class="btn-group">
+                                                    <button class="btn btn-primary btn-sm" (click)="addItem(itemObj);">
+                                                        <i class="icon-plus"></i>
+                                                        {{l('AddItem')}}
+                                                    </button>
+                                                    <button class="btn btn-danger btn-sm" (click)="deleteAllItem();">
+                                                        <i class="icon-trash"></i>
+                                                        {{l('ClearAllItem')}}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="alert alert-warning" *ngIf="!itemList || itemList.length == 0">
+                            <span>{{l("NoData")}}</span>
+                        </div>
+
+                        <div *ngFor="let v of itemList; trackBy:trackByFn; let i = index; let first = first;"
+                        class="form-group m-form__group row padding-bottom-0">
+                   
+                        <div class="no-padding-rigth col-md-4">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Property')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Property')}}
+                                </label>
+                                <input type="text" disabled class="form-control"
+                                    [value]="v.propertyName" name="name_{{i}}"
+                                    [title]="v.propertyName" />
+                            </div>
+                        </div>    
+                        <div class="col-md-3">
+                            <div class="form-group">                              
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Separator')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Separator')}}
+                                </label>
+                                <input class="form-control"type="text"  name="seperator_{{i}}" [(ngModel)]="v.separator" [placeholder]="l('Separator')" />
+                            </div>
+                        </div>
+
+                        <div class="no-padding-rigth col-md-3">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('SortOrder')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('SortOrder')}}
+                                </label>
+                                <input class="form-control" mask="comma_separator" type="text" required step="any"min="1" name="SortOrder_{{i}}" [(ngModel)]="v.sortOrder" [placeholder]="l('SortOrder')" />
+                            </div>
+                        </div>                   
+                        <div class="no-padding-rigth col-md-1" [ngStyle]="{'padding-top': first ? '30px' : '5px'}">
+                            <a href="javascript:;" (click)="deleteItem(i)">
+                                <i class="icon-trash red"></i>
+                            </a>                         
+                        </div>
+                        <div class="clearfix"></div>
+                    </div>
+                    </div>
+                </div>
+            </div>
+            <hr *ngIf="model.useItemProperty &&  !model.useManual">
+            <div class="col-md-6" *ngIf="!model.useManual">                
+                <label class="m-checkbox">
+                    <input type="checkbox"
+                           id="useCustomGenerate"
+                           class="md-check"
+                           [(ngModel)]="model.useCustomGenerate"
+                           name="useCustomGenerate">
+                    <span></span>
+                    {{l('UseCustomGenerate')}}
+                </label>
+            </div>           
+            <div class="row c_border"  style="padding-top: 10px; padding-bottom: 10px; padding-left: 15px;" *ngIf="model.useCustomGenerate && !model.useManual">
+                <div class="col-md-2">
+                    <label style="padding-top: 15px;" for="Prefix"  *ngIf="!model.useItemProperty">{{l("Prefix")}}</label>
+                    <label style="padding-top: 15px;" for="separator" *ngIf="model.useItemProperty && model.useCustomGenerate">{{l("Separator")}}</label>
+                    
+                </div>
+                <div class="col-md-3"> 
+                    <div class="form-group" [ngClass]="{ 'has-danger': !ItemCodeFormulaForm.value.prefix && saving && model.useCustomGenerate }">
+                        <input id="prefix" type="text" name="prefix" class="form-control"maxlength="4" [(ngModel)]="model.itemFormulaCustoms.prefix">
+                    </div>
+                   
+                </div>
+                <div class="col-md-3">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !ItemCodeFormulaForm.value.itemCode && saving && model.useCustomGenerate}">
+                        <input id="itemCode" type="text" name="itemCode" class="form-control" [(ngModel)]="model.itemFormulaCustoms.itemCode" pattern="^\d{1,32}$" (keypress)="numberOnly($event)">
+                    </div>
+                  
+                </div>            
+            </div> 
+
+        </div>
+        <div *ngIf="!isUpdate">
+            <footer-modal (saveNew)="onSubmit(ItemCodeFormulaForm,true)" [saving]="saving" [isCreate]="true"
+                          (saveClose)="onSubmit(ItemCodeFormulaForm, false)"></footer-modal>
+        </div>
+        <div *ngIf="isUpdate">
+            <footer-modal  [saving]="saving" [isUpdate]="true"
+                          (saveClose)="onSubmit(ItemCodeFormulaForm, false)"></footer-modal>
+        </div>
+        
+    </form>
+</div>

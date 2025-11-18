@@ -1,0 +1,50 @@
+<div [@routerTransition] id="AppPage">
+
+    <div class="facebook-join-container p-3" *ngIf="link && link.tutorialURL">
+        <div class="facebook-join-content flex justify-content-between flex-wrap align-items-center">
+            <div>
+                <span>{{l('FaceBookCommunityMessage', appName)}}</span>
+            </div>
+            <div class="flex justify-content-end gap-2">
+                <a class="btn btn-default" href="{{link.tutorialURL}}" target="_blank">{{l('OnlineTutorial')}}</a>
+                <a class="btn btn-default" href="javascript:;" (click)="showWidget()" *ngIf="appSession.application.tawkEnable">{{l('ChatWithUs')}}</a>
+            </div>           
+        </div>
+    </div>
+
+    <div class="margin-top-15 margin-bottom-15" *ngFor="let v of listItemHeaders ;trackBy:trackByFn; let i = index; let first = first;">
+        <div class="col-md-12" *ngIf="v.hasPermission">
+            <h5>{{v.title}}</h5>
+            <hr>
+            <div class="flex flex-wrap gap-2">
+                <ng-container *ngFor="let s of v.items ;trackBy:trackByFn; let i = index; let first = first;">
+                    <ng-container *ngIf="s.hasPermission">
+                        <a class="card app-item flex flex-column justify-content-center gap-2" [routerLink]="[s.state]">
+                            <span [ngClass]="s.icon" class="app-icon" [ngStyle]="{'color' : s.iconColor}">
+                            </span>
+                            <div><span> {{s.title}}</span> </div>
+                        </a>
+                    </ng-container>
+                </ng-container>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="py-3">
+        <div class="col-md-12">
+            <hr />
+            <footer-bar></footer-bar>
+        </div>
+    </div>
+
+    <div class="promotion-container" *ngIf="!isUnlimitedSubscribe && !promotionClose">
+        <div class="promotion-content flex justify-content-between flex-wrap align-items-center">
+            <div>
+                <i class="icon-close" (click)="closePromotion()"></i>
+                <span>{{l('SetupAndServicePromotion', "$15")}}</span>
+            </div>
+            <button class="btn btn-default" (click)="showSetupTrainingSubscription()">{{l('BuyNow')}}</button>
+        </div>
+    </div>
+</div>

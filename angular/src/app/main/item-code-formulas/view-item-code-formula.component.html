@@ -1,0 +1,122 @@
+<div [busyIf]="loading">
+    <form #ViewItemCodeFormulaForm="ngForm" autocomplete="off" class="form form-validation m-form m-form--state" role="form"
+        novalidate *ngIf="active">
+        <div class="modal-header">
+            <h4 class="modal-title">           
+                <span>{{l("ViewItemCodeFormula")}}</span>              
+            </h4>
+            <button type="button" class="close" (click)="close(ViewItemCodeFormulaForm)" [attr.aria-label]="l('Close')">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body"> 
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <b>{{l("UseManual")}}:</b>
+                        <span *ngIf="model.useManual"> Yes</span>
+                        <span *ngIf="!model.useManual"> No</span>
+                    </div>                       
+                </div>      
+            </div>    
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <b>{{l("UseCustomGenerate")}}:</b>
+                            <span *ngIf="model.useCustomGenerate"> Yes</span>
+                            <span *ngIf="!model.useCustomGenerate"> No</span>
+                        </div>                       
+                    </div>      
+                </div>   
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <b>{{l("UseItemProperty")}}:</b>
+                            <span *ngIf="model.useItemProperty"> Yes</span>
+                            <span *ngIf="!model.useItemProperty"> No</span>
+                        </div>                       
+                    </div>      
+                </div>                    
+                <div class="row">                
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <b>{{l("ItemType")}}:</b>
+                            {{model.itemTypeName}}
+                        </div>                       
+                    </div>  
+                        
+                    <div class="col-md-12" style="padding-left: 0px; padding-right: 0px;">
+                       <hr>
+                    </div>           
+                    <div class="col-md-12" *ngIf="model.useItemProperty">
+                        <div class="alert alert-warning" *ngIf="!model.itemCodeFormulaProperties || model.itemCodeFormulaProperties.length == 0">
+                            <span>{{l("NoData")}}</span>
+                        </div>
+                        <div *ngFor="let v of model.itemCodeFormulaProperties; trackBy:trackByFn; let i = index; let first = first;"
+                        class="row padding-bottom-0">                   
+                        <div class="no-padding-rigth col-md-6">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    <span style="font-weight: bold;">{{l('Property')}}</span>   
+                                </label>
+                                <label class="m--visible-mobile">
+                                    <span style="font-weight: bold;">{{l('Property')}}</span>  
+                                </label>
+                              <div>
+                                {{v.propertyName}}
+                              </div>
+                              
+                            </div>
+                        </div>                      
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    <span style="font-weight: bold;">{{l('Separator')}}</span>   
+                                </label>
+                                <label class="m--visible-mobile">
+                                    <span style="font-weight: bold;">{{l('Separator')}}</span>  
+                                </label>
+                               
+                             <div style="font-weight: bold;">{{v.separator}}</div>  
+                            </div>
+                        </div>    
+                        <div class="no-padding-rigth col-md-4">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                   <span style="font-weight: bold;">{{l('SortOrder')}}</span> 
+                                </label>
+                                <label class="m--visible-mobile">
+                                    <span style="font-weight: bold;">{{l('SortOrder')}}</span> 
+                                </label>                           
+                              <div>{{v.sortOrder}}</div> 
+                            </div>
+                        </div>                                          
+                        <div class="clearfix"></div>
+                    </div>
+                    </div>
+                    <hr *ngIf="model.useItemProperty">
+                    <div class="col-md-12" *ngIf="model.useCustomGenerate">                   
+                         <div class="row c_border"  style="padding-top: 10px; padding-bottom: 10px; padding-left: 15px;" *ngIf="model.useCustomGenerate">
+                            <div class="col-md-2" style="padding-left: 0px;">
+                                <label style=" font-weight: bold;" for="Prefix"  *ngIf="!model.useItemProperty">{{l("Prefix")}}</label>
+                                <label style=" font-weight: bold;" for="separator" *ngIf="model.useItemProperty && model.useCustomGenerate">{{l("Separator")}}</label>
+                                
+                            </div>
+                            <div class="col-md-3"> 
+                                <div class="form-group">
+                                    <span>{{model.itemFormulaCustoms.prefix}}</span>                              
+                                </div>                              
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                   {{model.itemFormulaCustoms.itemCode}}
+                                </div>
+                              
+                            </div>            
+                        </div> 
+                    </div>
+                </div>
+           
+        </div>      
+    </form>
+</div>

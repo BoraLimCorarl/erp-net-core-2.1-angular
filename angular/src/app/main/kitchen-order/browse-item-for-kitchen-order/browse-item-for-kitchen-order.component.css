@@ -1,0 +1,59 @@
+.font-16 {
+    font-size: 16px;
+}
+.font-20 {
+    font-size: 20px;
+}
+.font-25 {
+    font-size: 25px;
+}
+.background-color-blue{
+    background: blue;
+    color: #ffffff;
+}
+.text-center{
+    text-align: center;
+}
+.box-card-item-none {
+    padding-left: 0px;
+    padding-right: 10px;
+    padding-top: 10px;
+    width: 196px;
+    float: left;
+    height: 196px;
+}
+
+.item-card {
+    position: relative;
+    max-width: 196px;
+    margin: 0 auto;
+}
+
+.item-card .content {
+    position: absolute;
+    bottom: 0;
+    background: rgb(0, 0, 0);
+    background: rgba(0, 0, 0, 0.7); 
+    color: #ffffff;
+    width: 100%;
+    padding: 8px 2px;
+   
+}
+.paddingli {
+    padding-left: 10px;
+    padding-right: 10px;
+    border-top-width: 15px;
+    padding-bottom: 15px;
+    padding-top: 15px;
+}
+
+.filterPanding {
+    margin-right: 0px;
+    padding-right: 0px;
+    margin-left: 0px;
+    padding-left: 0px;
+    padding-top:10px;
+    padding-bottom: 10px;
+
+}
+

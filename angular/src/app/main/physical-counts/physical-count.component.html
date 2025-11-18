@@ -1,0 +1,223 @@
+<div [@routerTransition] >
+    <div class="margin-top-15 margin-bottom-15"> </div>
+
+    <!-- Search Section-->
+    <filter-saction #filterSaction
+                    [(display)]="display"
+                    (submitChange)="filterSubmit($event)"
+                    [displayDateFilter]="displayDateFilter"
+                    [selectDefaultDateName]="selectDefaultDateName"
+                    [displayItemFilter]="displayItemFilter"
+                    [filterText]="filter.filter"
+                    [displayStatus]="displayStatus"
+                    [displayJournalStatus]="true"
+                    [displayLocationFilter]="true"
+                    [fromDate]="filter?.fromDate"
+                    [toDate]="filter?.toDate"
+                    [disableToDate]="disableToDate"
+                    [disableFromDate]="disableFromDate"></filter-saction>
+
+    <div class="m-portlet">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption portlet-custom-header">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text m--font-brand">
+                        <span>{{l('PhysicalCounts')}}</span>
+                    </h3>
+                </div>
+                <div class="margin-top-button-list">
+                    <button type="button"
+                            (click)="display = true"
+                            class="btn btn-primary"
+                            [title]="l('Filter')">
+                        <i class="icon-filter"></i>
+                    </button>&nbsp;
+                    <div class="btn-group dropdown" dropdown *ngIf="canCreate">
+                        <button dropdownToggle class="dropdown-toggle btn btn-primary">
+                            <i class="fa fa-cog"></i><span class="caret"></span>
+                            {{l("PhysicalCount")}}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                            <li>
+                                <a [routerLink]="['/app/main/physical-count/create']">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateNewPhysicalCount')}}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- BEGIN PORTLET-->
+        <div class="m-portlet__body">
+            <div class="row align-items-center">
+                <div class="primeng-datatable-container table-responsive" [busyIf]="primengTableHelper.isLoading">
+                    <p-table #dataTable
+                             (onLazyLoad)="getLists($event)"
+                             [value]="primengTableHelper.records"
+                             rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                             [paginator]="false"
+                             [lazy]="true"
+                             [scrollable]="true"
+                             [scrollHeight]="innerHeight+'px'"
+                             [responsive]="primengTableHelper.isResponsive">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th [style.width]="tableWidth.action">{{l('Actions')}}</th>
+                                <th [style.width]="tableWidth.no">
+                                    {{l('No')}}
+                                </th>
+                                <th pSortableColumn="physicalCountDate" [style.width]="tableWidth.physicalCountDate">
+                                    {{l('Date')}}
+                                    <p-sortIcon field="physicalCountDate"></p-sortIcon>
+                                </th>
+                                <th pSortableColumn="physicalCountNo" [style.width]="tableWidth.physicalCountNo">
+                                    {{l('DocumentNo')}}
+                                    <p-sortIcon field="physicalCountNo"></p-sortIcon>
+                                </th>
+                                <th pSortableColumn="locationId" [style.width]="tableWidth.location">
+                                    {{l('Location')}}
+                                    <p-sortIcon field="locationId"></p-sortIcon>
+                                </th>
+                                <th pSortableColumn="classId" [style.width]="tableWidth.class">
+                                    {{l('Class')}}
+                                    <p-sortIcon field="classId"></p-sortIcon>
+                                </th>
+                                <th pSortableColumn="statusCode" [style.width]="tableWidth.status">
+                                    {{l('Status')}}
+                                    <p-sortIcon field="statusCode"></p-sortIcon>
+                                </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                            <tr>
+                                <td [style.width]="tableWidth.action">
+                                    <div class="btn-group dropdown" dropdown>
+                                        <button dropdownToggle class="dropdown-toggle btn btn-xs btn-primary">
+                                            <i class="fa fa-cog"></i><span class="caret"></span>
+                                        </button>
+                                        <ul class="dropdown-menu" *dropdownMenu>
+                                            <li>
+                                                <a [routerLink]="['/app/main/physical-count/detail/', record.id]">
+                                                    <i class="icon-eye"></i>
+                                                    {{l('View')}}
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="javascript:;" *ngIf="canPrint"
+                                                   (click)="print(record.id)">
+                                                    <i class="fa fa-print"></i>
+                                                    {{l("Print")}}
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="javascript:;" *ngIf="canExportPdf"
+                                                   (click)="exportPdf(record.id)">
+                                                    <i class="icon-file-pdf-o"></i>
+                                                    {{l("PDF")}}
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="javascript:;" *ngIf="canExportExcel"
+                                                   (click)="exportExcel(record.id)">
+                                                    <i class="icon-file-excel-o"></i>
+                                                    {{l("Excel")}}
+                                                </a>
+                                            </li>
+                                            <li *ngIf="canFillIn && record.statusCode != 3 && record.statusCode != 4">
+                                                <a [routerLink]="['/app/main/physical-count/fill-in/', record.id]">
+                                                    <i class="icon-note icons"></i>
+                                                    {{l('FillIn')}}
+                                                </a>
+                                            </li>
+                                            <li *ngIf="canPublish && record.statusCode == 4">
+                                                <a (click)="updateToPublish(record, i)" href="javascript:;">
+                                                    <i class="icon-check icons"></i>
+                                                    {{l('Open')}}
+                                                </a>
+                                            </li>
+                                            <li *ngIf="canClose && record.statusCode != 3 && record.statusCode != 4">
+                                                <a (click)="closePhysicalCount(record)" href="javascript:;">
+                                                    <i class="icon-lock icons"></i>
+                                                    {{l('Close')}}
+                                                </a>
+                                            </li>
+                                            <li *ngIf="canEdit && record.statusCode != 3 && record.statusCode != 4">
+                                                <a [routerLink]="['/app/main/physical-count/edit/', record.id]">
+                                                    <i class="icon-note icons"></i>
+                                                    {{l('Edit')}}
+                                                </a>
+                                            </li>
+                                            <li *ngIf="canDelete && record.statusCode != 3">
+                                                <a (click)="delete(record, i)" href="javascript:;">
+                                                    <i class="icon-trash icons"></i>
+                                                    {{l('Delete')}}
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                                <td [style.width]="tableWidth.no">
+                                    <span class="ui-column-title">{{l('No')}}</span>
+                                    {{i + 1 + indexPage}}
+                                </td>
+                                <td [style.width]="tableWidth.physicalCountDate">
+                                    <span class="ui-column-title">{{l('Date')}}</span>
+                                    {{record.physicalCountDate | date: formatDate}}
+                                </td>
+                                <td [style.width]="tableWidth.physicalCountNo">
+                                    <span class="ui-column-title">{{l('DocumentNo')}}</span>
+                                    {{record.physicalCountNo}}
+                                </td>
+                                <td [style.width]="tableWidth.location">
+                                    <span class="ui-column-title">{{l('Location')}}</span>
+                                    {{record.location?.locationName}}
+                                </td>
+                                <td [style.width]="tableWidth.class">
+                                    <span class="ui-column-title">{{l('Class')}}</span>
+                                    {{record.class?.className}}
+                                </td>
+                                <td [style.width]="tableWidth.status">
+                                    <span class="ui-column-title">{{l('Status')}}</span>
+                                    <journal-color-status [statusCode]="record.statusCode"
+                                                          [showMore]="record.statusCode != 3 ? true : false"
+                                                          (voidEvent)="updateToVoid(record, i)"
+                                                          (draftEvent)="updateToDraft(record, i)"
+                                                          (publishEvent)="updateToPublish(record, i)"
+                                                          [canDraft]="canDraft"
+                                                          [canVoid]="canVoid"
+                                                          [canPublish]="canPublish"></journal-color-status>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage" let-columns>
+                            <tr class="tr-color">
+                                <td style="text-align:center"
+                                    [attr.colspan]="7">
+                                    {{l("NoData")}}
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+
+                    <div class="primeng-paging-container">
+                        <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                     #paginator
+                                     (onPageChange)="getLists($event, true)"
+                                     [totalRecords]="primengTableHelper.totalRecordsCount"
+                                     [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                        </p-paginator>
+                        <span class="total-records-count">
+                            {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <!-- END PORTLET-->
+        </div>
+    </div>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm($event)"></confirm-popup>
+<confirm-password-popup #confirmPasswordPopupModal (onSubmit)="confirmPassword($event)"></confirm-password-popup>
+

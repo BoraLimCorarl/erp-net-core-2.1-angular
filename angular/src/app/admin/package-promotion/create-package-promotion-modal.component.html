@@ -1,0 +1,113 @@
+
+<div [busyIf]="loading || saving">
+
+    <div class="modal-header">
+        <h4 class="modal-title">
+            <span>{{l("CreateNewPackagePromotion")}}</span>
+        </h4>
+        <button type="button" class="close" (click)="close(createForm)" [attr.aria-label]="l('Close')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+
+    <div class="modal-body">
+
+        <form #createForm="ngForm"
+              autocomplete="off"
+              class="form form-validation m-form m-form--state"
+              role="form"
+              novalidate>
+
+            <div class="col-md-12">
+                <div *ngIf="isSubmitted">
+                    <div class="alert alert-danger margin-top-15" *ngIf="!createForm.valid">
+                        <h4 class="block">
+                            <strong>
+                                {{l("CreateNew")}}
+                                {{l("Error")}}
+                            </strong>
+                        </h4>
+                        <ul>
+                            <li *ngIf="createForm.controls.promotionName.invalid">
+                                {{l("NameIsRequired")}}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="form-group" [ngClass]="{ 'has-danger': !createForm.value.promotionName && isSubmitted }">
+                    <label for="name" class="form-control-label">
+                        {{l("PromotionName")}}<i class="required">*</i>
+                    </label>
+                    <input class="form-control"
+                           type="text"
+                           name="promotionName"
+                           required
+                           [(ngModel)]="model.promotionName"
+                           [placeholder]="l('PromotionName')">
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label class="form-control-label">
+                        {{l("Type")}}<i class="required">*</i>
+                    </label>
+                    <ng-select name="promotionType"
+                               [items]="typeList"
+                               bindLabel="label"
+                               bindValue="value"
+                               [(ngModel)]="model.promotionType">
+                    </ng-select>
+                </div>
+            </div>
+            <div class="col-md-12" *ngIf="model.promotionType==1">
+                <div class="form-group" [ngClass]="{ 'has-danger': !createForm.value.discountRate && isSubmitted }">
+                    <label for="name" class="form-control-label">
+                        {{l("DiscountRate")}}<i class="required">*</i>
+                    </label>
+                    <input #nameInput class="form-control"
+                           type="text"
+                           name="discountRate"
+                           required
+                           [(ngModel)]="model.discountRate"
+                           [placeholder]="l('DiscountRate')">
+                </div>
+            </div>
+            <div class="col-md-12" *ngIf="model.promotionType==2">
+                <div class="form-group" [ngClass]="{ 'has-danger': !createForm.value.extraMonth && isSubmitted }">
+                    <label for="name" class="form-control-label">
+                        {{l("FreeExtraMonth")}}<i class="required">*</i>
+                    </label>
+                    <input #nameInput class="form-control"
+                           type="text"
+                           name="extraMonth"
+                           required
+                           [(ngModel)]="model.extraMonth"
+                           [placeholder]="l('FreeExtraMonth')">
+                </div>
+            </div>
+
+            <div class="col-md-12" *ngIf="model.promotionType==2">
+                <div class="form-group">
+                    <input type="checkbox"
+                           id="isTrial"
+                           class="md-check"
+                           [(ngModel)]="model.isTrial"
+                           name="isTrial">
+                    <label for="isTrial" class="form-control-label"> {{l('IsTrial')}} </label>
+                </div>
+            </div>
+
+           
+        </form>
+    </div>
+       
+    <footer-modal (saveNew)="onSubmit(createForm, true)"
+                    (saveClose)="onSubmit(createForm, false)"
+                    [saving]="saving"
+                    [isCreate]="true"></footer-modal>
+   
+
+
+</div>

@@ -1,0 +1,263 @@
+<div [@routerTransition] class="m-subheader" [busyIf]="isLoading">
+    <div class="margin-bottom-15">
+        <div class="row">
+            <div class="col-md-8" style="padding-right: 10px;">
+                <div class="row col-md-12" style="margin-bottom: 10px;" *ngIf="!isPay">
+                    <div class="col-12 margin-top-10"><h4 style="color: #007bff;"> {{l('PaymentInfo')}} </h4></div>
+
+                    <div class="row col-12">
+                        <div class="row col-12">
+                            <div class="col-4" style="padding-right: 5px;padding-left: 5px;">
+                                <div class="m--margin-top-15">
+                                    <span class="m-badge margin-left-0 color-white m-badge--wide margin-right-10 panelCustom"
+                                          style="border-left-style: double; border-left-width: 2px;border-color: #00249B;">
+
+                                        <span class="paddingCustom"> <i class="icon-user" style="color:	#00249B;"></i> {{model.creatorUser}}</span>
+                                        <br />
+                                        <span class="smalltext">{{l('User')}}</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-3" style="padding-right: 5px;padding-left: 5px;">
+                                <div class="m--margin-top-15" *ngIf="model.statusCode == 2">
+                                    <span class="m-badge margin-left-0 color-white m-badge--wide margin-right-10 panelCustom"
+                                          style="border-left-style: double; border-left-width: 2px;border-color: #249602;">
+                                        <span class="paddingCustom"> <i class="icon-check" style="color:#249602;"></i> {{l(model.statusName)}}</span>
+                                        <br />
+                                        <span class="smalltext">{{l('Status')}}</span>
+                                    </span>
+
+                                </div>
+
+                                <div class="m--margin-top-15" *ngIf="model.statusCode == 3">
+                                    <span class="m-badge margin-left-0 color-white m-badge--wide margin-right-10 panelCustom"
+                                          style="border-left-style: double; border-left-width: 2px;border-color: #F3CF4E;">
+                                        <span class="paddingCustom"> <i class="icon-check" style="color:#F3CF4E;"></i> {{l(model.statusName)}}</span>
+                                        <br />
+                                        <span class="smalltext">{{l('Status')}}</span>
+                                    </span>
+
+                                </div>
+
+                            </div>
+                             <div class="col-3" style="padding-right: 5px;padding-left: 5px;">
+                                <div class="m--margin-top-15">
+                                    <span class="m-badge margin-left-0 color-white m-badge--wide margin-right-10 panelCustom"
+                                            style="border-left-style: double; border-left-width: 2px;border-color: #9A2FB4;">
+                                    <span class="paddingCustom"> <i class="icon-check" style="color:#9A2FB4;"></i> {{l(model.paidStatuseName)}}</span>
+                                        <br />
+                                    <span class="smalltext">{{l('PaidStatus')}}</span>
+                              </span>
+
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+
+
+                    <div class="col-12"><h6 style="padding-top: 15px;"> {{l('Payment')}}</h6></div>
+                    <div class="margin-top-15"></div>
+
+                    <div class="row col-12">
+                        <div class="col-4" style="padding-right: 5px;padding-left: 5px;" *ngFor="let v of model.paymentSummaries; let i = index; let first = first;">
+                            <div class="m--margin-top-15">
+                                <span class="m-badge margin-left-0 color-white m-badge--wide margin-right-10 panelCustom">
+                                    <span class="paddingCustom1" style="font-size: 25px;font-weight: bold; padding-left: 5px;padding-right: 5px; padding-top: 5px;">{{symbol}} {{v.multiCurrencyTotal | numberFilter}}</span>
+                                    <br>
+                                    <br>
+                                    <span class="smalltext" style="font-size: 12px;padding-left: 5px;color: #444;"><i class="{{v.icon}}" style="padding-right: 5px;"></i> {{v.paymentMethod}}</span> 
+                                    <br>
+                                    <span class="paddingCustom" style="padding-left: 5px; padding-bottom: 5px;"> <i class="icon-calendar" style="padding-right: 5px;"></i> {{v.date | date:'yyyy-M-dd h:mm:a'}}</span>                                  
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div *ngIf="isPay" class="col-md-12" style="padding-right: 10px;">
+                    <pos-payment [(paymentList)]="paymentList"
+                                 [symbolCurrency]="multiCurrencySymbol"
+                                 [invoiceBalance]="model.multiCurrencyTotal"
+                                 [customerId]="customerId"
+                                 [locationId]="locationId"
+                                 [(dispayCharge)]="dispayCharge"
+                                 [exchangeRate]="exchangeRate"
+                                 (checkOut)="checkOut($event)"
+                                 (paymore)="payMore($event)"
+                                 (discard)="discard()"
+                                 [(paymentListCrdit)]="paymentListCredit"
+                                 (owe)="owe()"></pos-payment>
+                </div>
+
+            </div>
+            <div class="col-md-4  m-portlet">
+                <div class="margin-top-10 row">
+                    <div class="col-md-6"></div>
+                    <div class="col-md-6 " style=" margin-top: 5px; text-align: right;">
+                        {{l('TransactionNo')}}
+                        <br>
+                        <b>{{l(model.invoiceNo)}}</b>
+                    </div>
+                </div>
+                <div class="item-back-ground margin-top-10 margin-bottom-10 row"
+                     style="margin-left: 5px; margin-right: 5px; padding-top: 0px !important ; background-color: #F4F5FA !important; ">
+                    <div class="col-md-12 col-ms-12 col-12">
+                        <span style="margin-top: 10px; font-size: 16px; font-weight: bold;">{{l("OrderList")}}</span>
+                        <a href="javascript:;" style="font-size: 24px; float: right; padding-top: 7px;" class="icon-add-new-plus" [routerLink]="['/app/main/point-of-sales']"></a>
+                    </div>
+                    <div class="col-md-12 col-ms-12 col-12" style="padding-bottom: 5px; padding-top: 3px;">
+                        <span style="font-size: 12px; font-weight: 400;">{{model.location?.locationName}} </span>
+                        <a href="javascript:;"
+                           style="float:right; background-color: transparent; border: 1px solid #716aca; font-size: 10px;"
+                           class="btn btn-default btn-sm"> {{model.customerName}} </a>
+                    </div>
+                </div>
+                <div class="m-portlet__body " style="padding-top: 0px !important; ">
+                    <div class="row align-items-center full-height">
+                        <div class="align-items-center"
+                             style="margin-right: 0px;"
+                             [busyIf]="primengTableHelper.isLoading">
+                            <div class="primeng-datatable-container">
+                                <p-table #dataTable
+                                         [value]="itemLists"
+                                         rows="{{100}}"
+                                         [paginator]="false"
+                                         [scrollable]="true"
+                                         [scrollHeight]="innerHeightAdd +'px'"
+                                         [lazy]="true"
+                                         [responsive]="false">
+                                    <ng-template pTemplate="header">
+                                        <tr style="background-color: #F4F5FA !important;">
+                                            <th style="width: 45% ; background-color: #F4F5FA !important">
+                                                {{l('Production')}}
+                                            </th>
+                                            <th style="width: 50% ; background-color: #F4F5FA !important ;text-align: center;">
+                                                {{l('Qty')}}
+                                            </th>
+
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template pTemplate="body" let-record="$implicit" let-g="rowIndex">
+                                        <tr style="background-color: #ffffff !important; border-bottom: 0px #F4F5FA  !important">
+                                            <td colspan="2" style="padding: 0px 10px !important; ">  <span style="font-weight: bold;font-size: 12px;">{{record.item?.itemName}}</span> <br /></td>
+                                        </tr>
+                                        <tr style="background-color: #ffffff !important; border-bottom:solid 1px #F4F5FA  !important">
+                                            <td colspan="1" style="padding: 0px 10px !important; ">
+                                                <span class="ui-column-title"></span>
+                                                {{record.multiCurrencyUnitCost | numberFilter}}
+                                            </td>
+                                            <td colspan="1" style="padding: 0px 10px !important; text-align: center; ">
+                                                {{record.qty}}
+                                            </td>
+
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template pTemplate="emptymessage" let-columns>
+                                        <tr class="tr-color">
+                                            <td style="text-align:center"
+                                                [attr.colspan]="8">
+                                                {{l("NoData")}}
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+
+                <div class="m-protlet__footer ">
+                    <div class="form-group m-form__group row border-top-1-p10"
+                         style="background-color: #F4F5FA; margin-left: 0px;  margin-right: 0px;padding-top: 5px;padding-bottom: 5px;border: 0px">
+                        <div class="col-md-5 text-left col-xs-6">
+                            {{l('SubTotal')}}
+                        </div>
+                        <div class="col-md-7 col-xs-6">
+                            <span style="float:right;">{{model.multicurrencySubTotal | numberFilter : false}} {{ multiCurrencySymbol}}</span>
+                        </div>
+                        <div class="col-md-5 text-left col-xs-6">
+                            {{l('Tax')}}
+                        </div>
+                        <div class="col-md-7  col-xs-6">
+                            <span style="float:right;">{{model.multicurrencyTax | numberFilter : false}} {{ multiCurrencySymbol}}</span>
+                        </div>
+                        <div class="col-md-5 text-left col-xs-6" style="font-size: 14px;font-weight: bold; ">
+                            {{l('TotalAmount')}}
+                        </div>
+                        <div class="col-md-7  col-xs-6">
+                            <span style="font-size: 14px;font-weight: bold; float:right;"> {{model.multiCurrencyTotal | numberFilter : false}} {{ multiCurrencySymbol}}</span>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                    <div class="row border-top-1-p10"
+                         style="background-color: #F4F5FA; margin-left: 0px;  margin-right: 0px;padding-top: 5px;padding-bottom: 5px;border: 0px">
+                        <div class="col-md-5 text-left col-xs-6">
+                            <span style="font-weight: bold; font-size: 14px;">{{l('Paid')}}</span>
+                        </div>
+                        <div class="col-md-7 col-xs-6">
+                            <span style="font-weight: bold; font-size: 14px; text-align: right; float:right;">{{dispayCharge | numberFilter : false}} {{ multiCurrencySymbol}}</span>
+                        </div>
+                    </div>
+
+                    <div class="row border-top-1-p10"
+                         style="background-color: #F4F5FA; margin-left: 0px;  margin-right: 0px;padding-top: 5px;padding-bottom: 5px; margin-top: 5px;border: 0px;">
+                        <div class="col-md-5 text-left col-xs-6">
+                            <span style="font-weight: bold; font-size: 20px;">{{l('Balance')}}</span>
+                        </div>
+                        <div class="col-md-7 col-xs-6">
+                            <span style="font-weight: bold; font-size: 20px; text-align: right; float:right;">{{balance | numberFilter : false}} {{ multiCurrencySymbol}}</span>
+                        </div>
+                    </div>
+
+                    <div class="row margin-top-10">
+                        <div class="col-4" style="padding-right: 0px; padding-left: 0px;max-width: 170px;">
+                            <div class=" col-4 btn-group" style="padding-right: 0px; width: 60px;" *ngIf="canGet">
+                                <button class="btn btn-default btn-sm" (click)="viewPOS()">
+                                    <i class="icon-clock"></i>
+                                </button>
+                            </div>
+                            <div class=" col-4 btn-group" style="padding-right: 0px;padding-left: 15px; padding-right: 0px; width: 45px;" *ngIf="canGet">
+                                <button class="btn btn-default btn-sm" (click)="viewUnPaidInvoice()">
+                                    <i class="icon-Invoice"></i>
+                                </button>
+                            </div>
+                            <div class="col-4 btn-group" style="padding-right: 0px; padding-left: 15px; width: 40px;" *ngIf="canPirnt">
+                                <button class="btn btn-default btn-sm" (click)="print()">
+                                    <i class="icon-printer"></i>
+                                </button>
+                            </div>
+
+
+
+                        </div>
+                        <div class="col-4" style="padding-left: 15px; padding-right: 0px;" *ngIf="canVoid">
+                            <button class="btn btn-primary btn-sm"
+                                    style="width: 100%;"
+                                    [disabled]="model.statusCode == 3"
+                                    (click)="VoidStatus();">
+                                <i class="icon-check"></i>
+                                {{l("Void")}}
+                            </button>
+                        </div>
+                        <div class="col-4" style="padding-left: 5px;padding-right: 15px;">
+                            <button class="btn btn-primary btn-sm"
+                                    style="width: 100%;"
+                                    [disabled]="model.paidStatus == 3 || model.statusCode == 3"
+                                    (click)="pay();">
+                                <i class="icon-check"></i>
+                                {{l("Pay")}}
+                            </button>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 10px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <view-popup-point-of-sale #viewPopupPointOfSaleModal (modalAdd)="updateItem($event)"></view-popup-point-of-sale>
+    <print-sale-order #viewPOSPrint></print-sale-order>
+    <view-popup-unpaid-invoice #ViewPopupUnpaidInvoiceModal (modalAdd)="updateItemUppaid($event)"></view-popup-unpaid-invoice>

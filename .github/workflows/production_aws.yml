@@ -1,0 +1,40 @@
+on:
+   push:
+    branches:
+    - production-aws/*
+
+env:
+  REGION: ap-southeast-1
+  PACKAGE_PATH: '/home/runner/work/CorarlERP_FrontV2/CorarlERP_FrontV2/angular/dist'      # set this to the path to your web app project, defaults to the repository root
+  NODE_VERSION: '10.x'                # set this to the node version to use
+  
+
+jobs:
+  build-and-deploy:
+    name: Build and Deploy
+    runs-on: ubuntu-latest
+    steps:
+    - name: Configure AWS Credentials
+      uses: aws-actions/configure-aws-credentials@v1
+      with:
+        aws-access-key-id: ${{secrets.AWS_ACCESS_KEY}}
+        aws-secret-access-key: ${{secrets.AWS_SECRET_KEY}}
+        aws-region: ${{env.REGION}}
+    - name: Checkout
+      uses: actions/checkout@v2
+    - name: Use Node.js ${{ env.NODE_VERSION }}
+      uses: actions/setup-node@v1
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+    - name: npm install, build, and test
+      run: |
+        # Build and test the project, then
+        # deploy to Azure Web App.
+        pushd /home/runner/work/CorarlERP_FrontV2/CorarlERP_FrontV2/angular
+        yarn
+        npm run publish --if-present
+        # npm run test --if-present
+    - name: Deploy
+      if: success()
+      run: aws s3 sync /home/runner/work/CorarlERP_FrontV2/CorarlERP_FrontV2/angular/dist s3://angular.prod.zobookk.com
+   

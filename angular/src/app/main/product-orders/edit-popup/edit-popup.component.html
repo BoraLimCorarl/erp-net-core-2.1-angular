@@ -1,0 +1,166 @@
+<div bsModal #productionOrderItemModal="bs-modal"
+     (onShown)="onShown()"
+     class="modal fade"
+     tabindex="-1"
+     role="dialog"
+     aria-labelledby="productionOrderItemModal"
+     aria-hidden="true"
+     [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form #ItemReceiptEditItemForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation"
+                  role="form"
+                  *ngIf="active"
+                  novalidate>
+                <header-modal [title]="'EditItem'"
+                              (cancel)="close(ItemReceiptEditItemForm)"></header-modal>
+                <div class="col-md-12 margin-top-15" *ngIf="model.orderItemId || model.billItemId ">
+                    <div class="alert alert-info">
+                        <div class="form-group m-form__group row col-md-12">
+                            <div class="col-md-3">
+                                <div>
+                                    {{l("Qty")}}
+                                </div>
+                                <div>
+                                    {{model.purchaseOrderItem?.unit}}
+                                </div>
+                            </div>
+                            <div class="col-md-3" *ngIf="canSeePrice">
+                                <div>
+                                    {{l("UnitCost")}}
+                                </div>
+                                <div>
+                                    {{model.purchaseOrderItem?.unitCost | numberFilter}}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div>
+                                    {{l("Discount")}}
+                                </div>
+                                <div>
+                                    {{model.purchaseOrderItem?.discountRate}}
+                                </div>
+                            </div>
+                            <div class="col-md-3" *ngIf="canSeePrice">
+                                <div>
+                                    {{l("Total")}}
+                                </div>
+                                <div>
+                                    {{model.purchaseOrderItem?.total | numberFilter}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <div class="col-md-12">
+                    <div class="row margin-top-15">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("ItemCode")}}
+                                </label>
+                                <input type="text" class="form-control" disabled name="itemName" [value]="model.item?.itemCode" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("ItemName")}}
+                                </label>
+                                <input type="text" class="form-control" disabled name="itemName" [value]="model.item?.itemName" />
+                            </div>
+                        </div>
+                        <div class="col-md-6" *ngIf="hasAccountingFeature">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("Account")}}
+                                </label>
+                                <chart-account-combo [(selectedChartOfAccount)]="model.inventoryAccountId"
+                                                     [(chartOfAccountObj)]="chartOfAccountObj"
+                                                     [disabled]="!canEditAccount"
+                                                     (selectedChange)="getDefaultSelectedTax($event)"></chart-account-combo>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("Description")}}
+                                </label>
+                                <textarea class="form-control"
+                                          [(ngModel)]="model.description"
+                                          name="description"
+                                          rows="4"
+                                          placeholder="{{l('Description')}}"></textarea>
+                            </div>
+                        </div>
+                        <!-- detail item-->
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("Qty")}}
+                                </label>
+                                <input class="form-control"
+                                       type="text"
+                                       mask="comma_separator"
+                                       name="unit"
+                                       (input)="calculateTotalItem()"
+                                       [(ngModel)]="model.qty"
+                                       step="any"
+                                       min="0"
+                                       [placeholder]="l('Qty')">
+                            </div>
+                        </div>
+                        <div class="col-md-4" *ngIf="disabled">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("UnitCost")}}
+                                </label>
+                                <div class="input-group">
+                                    <input class="form-control"
+                                           type="text"
+                                           mask="comma_separator"
+                                           [(ngModel)]="model.unitCost"
+                                           (input)="calculateTotalItem()"
+                                           name="unitCost"
+                                           step="any"
+                                           min="0"
+                                           [placeholder]="l('UnitCost')">
+                                    <span class="input-group-btn">
+                                        <button class="btn btn-default">{{currency}}</button>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4" *ngIf="disabled">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("Total")}}
+                                </label>
+                                <div class="input-group">
+                                    <input class="form-control"
+                                           type="text"
+                                           mask="comma_separator"
+                                           name="total"
+                                           [(ngModel)]="model.total"
+                                           disabled
+                                           [placeholder]="l('Total')">
+                                    <span class="input-group-btn">
+                                        <button class="btn btn-default">{{currency}}</button>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [saveTitle]="l('Done')"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(ItemReceiptEditItemForm, false)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

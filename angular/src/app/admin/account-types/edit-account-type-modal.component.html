@@ -1,0 +1,69 @@
+<div bsModal #editModal="bs-modal" (onShown)="onShown()"
+     class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="createModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #accountTypeForm="ngForm"
+                  [formGroup]="form"
+                  autocomplete="off"
+                  novalidate
+                  class="form form-validation m-form m-form--state"
+                  (submit)="onSubmit()">
+                <header-modal [title]="'UpdateAccountType'" (cancel)="close()"></header-modal>
+                <div class="modal-body modal-body-overflow">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger" *ngIf="isFieldValid('name')">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("CreateNewAccountType")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="isFieldValid('name')">
+                                    {{l("NameIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="form-group m-form__group" [ngClass]="displayFieldCss('name')">
+                        <label class="form-control-label">
+                            {{l("Name")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                               type="text" name="name"
+                               formControlName="name"
+                               [(ngModel)]="accountType.accountTypeName"
+                               [placeholder]="l('EnterAccountTypeName')"
+                               required>
+                    </div>
+                    <div class="form-group m-form__group" [ngClass]="displayFieldCss('type')">
+                        <label class="form-control-label">
+                            {{l("Type")}}<i class="required">*</i>
+                        </label>
+                        <select class="form-control" name="type" formControlName="type" [(ngModel)]="typeCode">
+                            <option [value]="i.status" *ngFor="let i of accountTypeCode">
+                                {{l(i.code)}}
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-group m-form__group">
+                        <label class="form-control-label">
+                            {{l("Description")}}
+                        </label>
+                        <textarea class="form-control"
+                                  [(ngModel)]="accountType.description"
+                                  formControlName="description"
+                                  [placeholder]="l('EnterDescription')"
+                                  rows="3"></textarea>
+                    </div>
+                </div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit()"></footer-modal>
+            </form>
+
+        </div>
+    </div>
+</div>

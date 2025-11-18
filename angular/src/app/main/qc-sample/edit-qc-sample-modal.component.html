@@ -1,0 +1,103 @@
+<div bsModal #editLocationModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editLocationModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #qcSampleForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="l('Edit_',l('QCSample'))" (cancel)="close(qcSampleForm)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!qcSampleForm.valid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("Edit", l("QCSample"))}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="qcSampleForm.controls.name.invalid">
+                                    {{l("NameIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !date && isSubmitted }">
+                        <label for="email" class="form-control-label">
+                            {{l("Date")}}
+                        </label>
+                        <div class="m-input-icon  m-input-icon--right">
+                            <corarl-date-picker [(date)]="date"
+                                                [placeholder]="l('Date')"></corarl-date-picker>
+                            <span class="m-input-icon__icon m-input-icon__icon--right">
+                                <span><i class="flaticon-calendar"></i></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !qcSampleForm.value.sampleId && isSubmitted }">
+                        <label for="sampleId" class="form-control-label">
+                            {{l("SampleId")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                               type="text"
+                               name="sampleId"
+                               required
+                               [(ngModel)]="model.sampleId"
+                               [placeholder]="l('PleaseEnter', l('SampleId'))">
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !qcSampleForm.value.sourceDoc && isSubmitted }">
+                        <label for="sourceDoc" class="form-control-label">
+                            {{l("SourceDoc")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                               type="text"
+                               name="sourceDoc"
+                               required
+                               [(ngModel)]="model.sourceDoc"
+                               [placeholder]="l('PleaseEnter', l('SourceDoc'))">
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="item" class="form-control-label">
+                            {{l("Item")}}<i class="required">*</i>
+                        </label>
+                        <item-combo [(selectedItem)]="model.itemId"></item-combo>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="location" class="form-control-label">
+                            {{l("Location")}}<i class="required">*</i>
+                        </label>
+                        <location-combo [(selectedLocation)]="model.locationId"></location-combo>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="limitReferenceNote" class="form-control-label">
+                            {{l("Remark")}}
+                        </label>
+                        <textarea class="form-control"
+                                  name="remark"
+                                  [(ngModel)]="model.remark"
+                                  [placeholder]="l('PleaseEnter',l('Remark'))"></textarea>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(qcSampleForm, false)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

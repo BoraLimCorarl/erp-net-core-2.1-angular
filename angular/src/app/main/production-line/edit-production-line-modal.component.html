@@ -1,0 +1,61 @@
+<div bsModal #editProductionLineModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editProductionLineModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #productionLineForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'CreateNewProductionLine'" (cancel)="close(productionLineForm)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!productionLineForm.valid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("CreateNewProductionLine")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="productionLineForm.controls.productionLineName.invalid">
+                                    {{l("IsRequired", l("ProductionLineName"))}}
+                                </li>
+                              
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !productionLineForm.value.productionLineName && isSubmitted }">
+                        <label for="name" class="form-control-label">
+                            {{l("ProductionLineName")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                               type="text"
+                               name="productionLineName"
+                               required
+                               [(ngModel)]="model.productionLineName"
+                               [placeholder]="l('EnterProductionLineName')">
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="name" class="form-control-label">
+                            {{l("Memo")}}
+                        </label>
+                        <textarea class="form-control"
+                                  name="memo"
+                                  [(ngModel)]="model.memo"
+                                  [placeholder]="l('EnterMemo')"></textarea>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(productionLineForm, false)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

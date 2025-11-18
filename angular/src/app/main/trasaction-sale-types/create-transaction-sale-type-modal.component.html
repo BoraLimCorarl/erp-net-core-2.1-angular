@@ -1,0 +1,65 @@
+<div bsModal #createCustomerTypeModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createCustomerTypeModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #saleTypeForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'CreateNewSaleType'" (cancel)="close(saleTypeForm)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!saleTypeForm.valid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("CreateNewSaleType")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf=" !model.transactionTypeName">
+                                    {{l("SaleTypeNameIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !saleTypeForm.value.transactionTypeName && isSubmitted }">
+                        <label for="name" class="form-control-label">
+                            {{l("SaleTypeName")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                                type="text"
+                                name="saleTypeName"
+                                required
+                                [(ngModel)]="model.transactionTypeName"
+                                [placeholder]="l('EnterSaleTypeName')">
+                    </div>
+                </div>   
+                
+                <div class="col-md-12">
+                    <label style="width:100%" class="m-checkbox m-checkbox--solid m-checkbox--single m-checkbox--brand">
+                        <input type="checkbox"
+                               id="useSameAs"
+                               class="md-check"
+                               [(ngModel)]="model.isPOS"
+                               name="useSameAs">
+                        <span></span>
+                        {{l('IsPOS')}}
+                    </label>
+                </div>
+                 <br>
+                <div class="clearfix"></div>
+                <footer-modal (saveNew)="onSubmit(saleTypeForm, true)"
+                              [saving]="saving"
+                              [isCreate]="true"
+                              (saveClose)="onSubmit(saleTypeForm, false)">
+
+                </footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

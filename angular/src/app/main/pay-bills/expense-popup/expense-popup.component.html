@@ -1,0 +1,355 @@
+<div bsModal #createModal="bs-modal" (onShown)="onShown()"
+     class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form #payBillExpense="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active && !viewReadOnly">
+                <header-modal [title]="l('AddAccount')" (cancel)="close(payBillExpense)"></header-modal>
+
+                <div *ngIf="isSubmitted" class="col-lg-12">
+                    <div class="alert alert-danger margin-top-15"
+                         *ngIf="total != model.change || (totalMultiCurrency != model.multiCurrencyChange && multiCurrency != currency)">
+                        <h4 class="block">
+                            <strong>
+                                {{l("AddAccount")}}
+                                {{l("Error")}}
+                            </strong>
+                        </h4>
+                        <ul>
+                            <li>
+                                {{l("TotalMustBeEqualAmount")}}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="form-group col-md-12">
+                    <label for="name" class="form-control-label">
+                        {{l("ChangeAmount")}}
+                    </label>
+                    <div class="row">
+                        <div class="col-md-10 no-padding-rigth">
+                            <ng-container *ngIf="currencySwitch == currency">
+                                <corarl-input-number [(corarlModel)]="model.change"
+                                                     name="totalAmount"
+                                                     [className]="'form-control'"
+                                                     [disabled]="true"
+                                                     [placeholder]="l('Payment')"></corarl-input-number>
+                            </ng-container>
+                            <ng-container *ngIf="currencySwitch != currency">
+                                <corarl-input-number [(corarlModel)]="model.multiCurrencyChange"
+                                                     name="totalMultiCurrencyInput"
+                                                     [className]="'form-control'"
+                                                     [disabled]="true"
+                                                     [placeholder]="l('Payment')"></corarl-input-number>
+                            </ng-container>
+                           
+                        </div>
+                        <div class="col-md-2" *ngIf="!model.useExchangeRate || true">
+                            <div class="input-group btn-group dropdown" dropdown>
+
+                                <div class="input-group-btn btn-group dropdown">
+                                    <button type="button"
+                                            *ngIf="multiCurrency != currency || model.useExchangeRate"
+                                            class="dropdown-toggle btn btn-primary"
+                                            dropdownToggle>
+                                        <ng-container *ngIf="!isCurrency">
+                                            {{currencySwitch}}
+                                        </ng-container>
+                                        <ng-container *ngIf="isCurrency">
+                                            {{l("Acc")}}
+                                        </ng-container>
+                                    </button>
+                                    <button type="button"
+                                            *ngIf="multiCurrency == currency && !model.useExchangeRate"
+                                            class="btn btn-primary">
+                                        {{l("Acc")}}
+                                    </button>
+                                    <ul class="dropdown-menu" *dropdownMenu>
+                                        <li (click)="currencySwitch = currency; isCurrency = true;">
+                                            <a href="javascript:;">
+                                                {{l("Acc")}}
+                                            </a>
+                                        </li>
+                                        <li (click)="currencySwitch = multiCurrency; isCurrency = false;">
+                                            <a href="javascript:;">
+                                                {{multiCurrency}}
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="item-back-ground row">
+                        <div class="form-group col-md-5">
+                            <label for="name" class="form-control-label">
+                                {{l("Account")}}
+                            </label>
+                            <chart-account-combo [(selectedChartOfAccount)]="accountId"
+                                                 (selectedChange)="getAccount($event)"></chart-account-combo>
+                        </div>
+                        <div class="form-group col-md-3">
+                            <label for="name" class="form-control-label">
+                                {{l("Amount")}}
+                            </label>
+                            <corarl-input-number [(corarlModel)]="amount"
+                                                 name="amount"
+                                                 [className]="'form-control'"
+                                                 [placeholder]="l('Amount')"></corarl-input-number>
+                        </div>
+                        <div class="form-group col-md-4">
+                            <div for="name" class="form-control-label" style="margin-bottom: 30px;"></div>
+                            <button class="btn btn-primary btn-sm" (click)="addItem()">
+                                <i class="icon-plus"></i>
+                                {{l('AddExpense')}}
+                            </button>
+                            <button class="btn btn-danger btn-sm" (click)="deleteAllItem();">
+                                <i class="icon-trash"></i>
+                                {{l('ClearAllItem')}}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 primeng-datatable-container">
+                    <h5 class="m-portlet__head-text m--font-brand margin-bottom-15">
+                        {{l("AccountInfo")}}
+                    </h5>
+                    <p-table [value]="items"
+                             [scrollable]="true"
+                             [rowTrackBy]="trackByFn"
+                             [scrollHeight]="innerHeight+'px'">
+                        <ng-template pTemplate="colgroup" let-columns>
+                            <colgroup>
+                                <col [style.width]="'20px'" />
+                                <col [style.width]="'150px'" />
+                                <col [style.width]="'150px'" />
+                                <col [style.width]="'150px'" />
+                                <col [style.width]="'20px'" />
+                            </colgroup>
+                        </ng-template>
+                        <ng-template pTemplate="header" let-columns let-rowData>
+                            <tr>
+                                <th [style.width]="'20px'">
+                                    {{l("No")}}
+                                </th>
+                                <th [style.width]="'150px'">
+                                    {{l("Account")}}
+                                </th>
+                                <th [style.width]="'150px'">
+                                    {{l("Description")}}
+                                </th>
+                                <th [style.width]="'150px'">
+                                    {{"Amount"}}
+                                </th>
+                                <th [style.width]="'20px'"></th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-rowData let-index="rowIndex">
+                            <tr>
+                                <td>
+                                    {{index + 1}}
+                                </td>
+                                <td>
+                                    {{rowData.account.accountName}}
+                                </td>
+                                <td>
+                                    <input type="text" name="description_{{index}}"
+                                           [(ngModel)]="rowData.description"
+                                           [disabled]="rowData.isLossGain || rowData.description == exchangeLossGainKey"
+                                           class="form-control"
+                                           [placeholder]="l('Description')" />
+                                </td>
+                                <td>
+                                    <ng-container *ngIf="isCurrency">
+                                        <corarl-input-number [(corarlModel)]="rowData.amount"
+                                                             name="payment_{{index}}"
+                                                             (corarlOnChange)="calculateTotalItem()"
+                                                             [disabled]="model.useExchangeRate || rowData.isLossGain || rowData.description == exchangeLossGainKey"
+                                                             [placeholder]="l('Amount')"></corarl-input-number>
+                                    </ng-container>
+                                    <ng-container *ngIf="!isCurrency">
+                                        <corarl-input-number [(corarlModel)]="rowData.multiCurrencyAmount"
+                                                             name="payment_m_{{index}}"
+                                                             (corarlOnChange)="calculateTotalItem()"
+                                                             [disabled]="rowData.isLossGain || rowData.description == exchangeLossGainKey"
+                                                             [placeholder]="l('Amount')"></corarl-input-number>
+                                    </ng-container>
+                                   
+                                </td>
+                                <td>
+                                    <a href="javascript:;" (click)="deleteItem(index)" *ngIf="!rowData.isLossGain && rowData.description != exchangeLossGainKey">
+                                        <i class="icon-trash red"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="footer" let-columns>
+                            <tr>
+                                <td colspan="3" class="text-right">
+                                    {{l("Total")}}
+                                </td>
+                                <td>{{(isCurrency ? total : totalMultiCurrency) | numberFilter }}</td>
+                                <td></td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage" let-columns>
+                            <tr class="tr-color">
+                                <td [style.width]="totalFullWidth+'px'"
+                                    class="td-color"
+                                    style="text-align:center"
+                                    [attr.colspan]="5">
+                                    {{l("NoData")}}
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal (saveClose)="onSubmit(payBillExpense, false)"
+                              [saving]="saving"
+                              [isUpdate]="true"></footer-modal>
+            </form>
+
+
+            <!-- Read view data -->
+            <form #payBillExpense="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active && viewReadOnly">
+                <header-modal [title]="l('ViewAccount')" (cancel)="close(payBillExpense)"></header-modal>
+                
+                <div class="form-group col-md-12">
+                    <label for="name" class="form-control-label">
+                        {{l("ChangeAmount")}}
+                    </label>
+
+                    <div class="input-group btn-group dropdown" dropdown>
+                        <ng-container *ngIf="isCurrency == true">
+                            <corarl-input-number [(corarlModel)]="totalAmountInput"
+                                                 name="totalAmount"
+                                                 [disabled]="true"
+                                                 [placeholder]="l('Amount')"></corarl-input-number>
+                        </ng-container>
+                        <ng-container *ngIf="isCurrency == false">
+                            <corarl-input-number [(corarlModel)]="totalMultiCurrencyInput"
+                                                 name="totalAmount"
+                                                 [disabled]="true"
+                                                 [placeholder]="l('Amount')"></corarl-input-number>
+                        </ng-container>
+                        
+                        <div class="input-group-btn btn-group dropdown">
+                            <button type="button"
+                                    *ngIf="multiCurrency != currency"
+                                    class="dropdown-toggle btn btn-primary"
+                                    dropdownToggle>
+                                <ng-container *ngIf="!isCurrency">
+                                    {{currencySwitch}}
+                                </ng-container>
+                                <ng-container *ngIf="isCurrency">
+                                    {{l("Acc")}}
+                                </ng-container>
+                            </button>
+                            <button type="button"
+                                    *ngIf="multiCurrency == currency"
+                                    class="btn btn-primary">
+                                {{l("Acc")}}
+                            </button>
+                            <ul class="dropdown-menu" *dropdownMenu>
+                                <li (click)="currencySwitch = currency; isCurrency = true;">
+                                    <a href="javascript:;">
+                                        {{l("Acc")}}
+                                    </a>
+                                </li>
+                                <li (click)="currencySwitch = multiCurrency; isCurrency = false;">
+                                    <a href="javascript:;">
+                                        {{multiCurrency}}
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12 primeng-datatable-container">
+                    <h5 class="m-portlet__head-text m--font-brand margin-bottom-15">
+                        {{l("AccountInfo")}}
+                    </h5>
+                    <p-table [value]="items"
+                             [scrollable]="true"
+                              [rowTrackBy]="trackByFn"
+                             [scrollHeight]="innerHeight+'px'">
+                        <ng-template pTemplate="colgroup" let-columns>
+                            <colgroup>
+                                <col [style.width]="'20px'" />
+                                <col [style.width]="'150px'" />
+                                <col [style.width]="'150px'" />
+                                <col [style.width]="'150px'" />
+                            </colgroup>
+                        </ng-template>
+                        <ng-template pTemplate="header" let-columns let-rowData>
+                            <tr>
+                                <th [style.width]="'20px'">
+                                    {{l("No")}}
+                                </th>
+                                <th [style.width]="'150px'">
+                                    {{l("Account")}}
+                                </th>
+                                <th [style.width]="'150px'">
+                                    {{l("Description")}}
+                                </th>
+                                <th [style.width]="'150px'">
+                                    {{"Amount"}}
+                                </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-rowData let-index="rowIndex">
+                            <tr>
+                                <td>
+                                    {{index + 1}}
+                                </td>
+                                <td>
+                                    {{rowData.account.accountName}}
+                                </td>
+                                <td>
+                                    {{rowData.description}}
+                                </td>
+                                <td>
+                                    {{(isCurrency ? rowData.amount : rowData.multiCurrencyAmount) | numberFilter }}
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="footer" let-columns>
+                            <tr>
+                                <td colspan="3" class="text-right">
+                                    {{l("Total")}}
+                                </td>
+                                <td>{{(isCurrency ? total : totalMultiCurrency) | numberFilter }}</td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage" let-columns>
+                            <tr class="tr-color">
+                                <td [style.width]="totalFullWidth+'px'"
+                                    class="td-color"
+                                    style="text-align:center"
+                                    [attr.colspan]="4">
+                                    {{l("NoData")}}
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+                <div class="clearfix"></div>
+            </form>
+
+        </div>
+    </div>
+</div>

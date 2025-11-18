@@ -1,0 +1,16 @@
+.primary-contact {
+    font-size: 10px;
+    border: 1px solid #61C241;
+    padding: 2px 5px 2px 5px;
+    color: #61C241;
+    border-radius: 3px;
+}
+
+.primary-contact-active {
+    background: #61C241;
+    color: #fff;
+}
+
+a {
+    text-decoration: none;
+}

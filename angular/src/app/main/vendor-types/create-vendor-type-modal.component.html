@@ -1,0 +1,52 @@
+<div bsModal #createVendorTypeModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createVendorTypeModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #VendorTypeForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'CreateNewVendorType'" (cancel)="close(VendorTypeForm)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!VendorTypeForm.valid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("CreateNewVendorType")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="VendorTypeForm.controls.VendorTypeName.invalid">
+                                    {{l("VendorTypeNameIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !VendorTypeForm.value.vendorTypeName && isSubmitted }">
+                        <label for="name" class="form-control-label">
+                            {{l("VendorTypeName")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                                type="text"
+                                name="VendorTypeName"
+                                required
+                                [(ngModel)]="model.vendorTypeName"
+                                [placeholder]="l('EnterVendorTypeName')">
+                    </div>
+                </div>                        
+                <div class="clearfix"></div>
+                <footer-modal (saveNew)="onSubmit(VendorTypeForm, true)"
+                              [saving]="saving"
+                              [isCreate]="true"
+                              (saveClose)="onSubmit(VendorTypeForm, false)">
+
+                </footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,95 @@
+<div bsModal #createModal="bs-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #closePeriodForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'CreateNewClosePeriod'" (cancel)="close(closePeriodForm)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!closePeriodForm.valid || !eDate || !sDate">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("CreateNewClosePeriodError")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="!sDate">
+                                    {{l("StartDateIsRequired")}}
+                                </li>
+                                <li *ngIf="!eDate">
+                                    {{l("EndDateIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12" [ngClass]="{ 'has-danger': !sDate && isSubmitted }">
+                    <div class="form-group">
+                        <label for="email" class="form-control-label">
+                            {{l("StartDate")}}
+                        </label>
+                        <div class="m-input-icon  m-input-icon--right">
+                            <corarl-date-picker [(date)]="sDate"
+                                                [disabled]="disabledSDate"
+                                                [placeholder]="l('StartDate')"></corarl-date-picker>
+                            <span class="m-input-icon__icon m-input-icon__icon--right">
+                                <span><i class="flaticon-calendar"></i></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12" [ngClass]="{ 'has-danger': !eDate && isSubmitted }">
+                    <div class="form-group">
+                        <label for="email" class="form-control-label">
+                            {{l("EndDate")}}
+                        </label>
+                        <div class="m-input-icon  m-input-icon--right">
+                            <corarl-date-picker [(date)]="eDate"
+                                                [minDate]="sDate"
+                                                (dateChange)="endDateChange($event)"
+                                                [placeholder]="l('EndateDate')"></corarl-date-picker>
+                            <span class="m-input-icon__icon m-input-icon__icon--right">
+                                <span><i class="flaticon-calendar"></i></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label class="form-control-label">
+                            {{l("RoundDigitForTotal")}}
+                        </label>
+                        <round-digit-combo [(roundModel)]="model.roundingDigit" (selectedChange)="selectedRoundChange($event)"></round-digit-combo>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label class="form-control-label">
+                            {{l("RoundDigitForUnitCost")}}
+                        </label>
+                        <round-digit-combo [(roundModel)]="model.roundingDigitUnitCost" (selectedChange)="selectedRoundUnitCostChange($event)"></round-digit-combo>
+                    </div>
+                </div>
+                <div class="form-group col-md-12">
+                    <textarea class="form-control"
+                              name="remark"
+                              [(ngModel)]="model.remark"
+                              rows="4"
+                              [placeholder]="l('EnterRemark')"></textarea>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(closePeriodForm, false)">
+                </footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

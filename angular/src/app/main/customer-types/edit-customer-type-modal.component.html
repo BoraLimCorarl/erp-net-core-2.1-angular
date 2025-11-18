@@ -1,0 +1,49 @@
+<div bsModal #editCustomerTypeModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editCustomerTypeModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #customerTypeForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'EditCustomerType'" (cancel)="close(customerTypeForm)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!customerTypeForm.valid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("EditCustomerType")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="customerTypeForm.controls.customerTypeName.invalid">
+                                    {{l("CustomerTypeNameIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !customerTypeForm.value.customerTypeName && isSubmitted }">
+                        <label for="name" class="control-label">
+                            {{l("CustomerTypeName")}}<i class="required">*</i>
+                        </label>
+                        <input class="form-control"
+                               type="text"
+                               name="customerTypeName"
+                               required
+                               [(ngModel)]="model.customerTypeName"
+                               [placeholder]="l('EnterCustomerTypeName')"/>
+                    </div>
+                </div>            
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(customerTypeForm, false)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

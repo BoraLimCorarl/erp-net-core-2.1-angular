@@ -1,0 +1,79 @@
+
+
+.custom-icon
+ {
+    left: auto;
+    right: -150px;
+    min-width: 240px;
+    padding-bottom: 0px;
+    padding-top: 0px;
+    background-color: #fff;
+}
+
+::ng-deep body .ui-panelmenu .ui-panelmenu-header > a
+::ng-deep body .ui-panelmenu .ui-panelmenu-header:hover > a   {
+    background-color: #fff !important;
+    color: black;
+    font-weight: 400;
+    position: static;
+    font-size: 14px;
+    border: 0px #333333;
+    
+  }
+  ::ng-deep body .ui-panelmenu .ui-panelmenu-header.ui-state-active > a,
+  ::ng-deep body .ui-panelmenu .ui-panelmenu-header.ui-state-active:hover > a,
+  ::ng-deep body .ui-panelmenu .ui-panelmenu-header:hover > a {
+    border: none;
+    color: #333333;
+    background-color: #ededfd !important;
+}
+
+
+::ng-deep body .ui-panelmenu .ui-panelmenu-header > a {
+    background-color: #fff !important;
+    color: black;
+    font-weight: 400;
+    position: static;
+    font-size: 14px;
+    border: none;
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+::ng-deep body .ui-panelmenu .ui-panelmenu-header:hover > a {
+    background-color: #ededfd !important;  
+    border: none !important;   
+}
+
+:: ng-deep .ui-panelmenu .ui-menuitem-text {
+    vertical-align: middle;
+    padding-left: 5px;
+}
+.header-custom {
+    left: -72px !important;
+    /* right: auto !important; */
+    top: 100% !important;
+    transform: translateY(0px);
+    min-width: 100% !important;
+    padding-bottom: 0px !important;
+    padding-top: 0px;
+    margin-top: 5px;
+    align-items : right !important;
+}
+
+::ng-deep body .ui-panelmenu .ui-panelmenu-content .ui-menuitem .ui-menuitem-link {
+    padding: 0.714em 0.857em;
+    color: #333333;
+    padding-left: 30px;
+    font-size: 14px;
+}
+::ng-deep body .ui-panelmenu .ui-panelmenu-header > a .ui-panelmenu-icon {
+    color: #848484;
+    float: right;
+    font-size: 0.8rem;
+    padding-top: 5px;
+}
+
+::ng-deep body .ui-panelmenu .ui-panelmenu-header > a .ui-panelmenu-icon.pi-caret-down:before {
+    color: #aaa;
+}

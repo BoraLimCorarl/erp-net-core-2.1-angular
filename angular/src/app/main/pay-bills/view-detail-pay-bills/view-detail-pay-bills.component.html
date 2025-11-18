@@ -1,0 +1,519 @@
+<div [@routerTransition]>
+    <div class="m-subheader">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("ViewPayBill")}}</span>
+                </h3>
+            </div>
+            <div class="text-right">
+                <button *ngIf="canEdit" class="btn btn-primary"
+                        [routerLink]="['/app/main/pay-bills/edit', model.id]">
+                    <i class="icon-note"></i>
+                    {{l('Edit')}}
+                </button>
+                <button *ngIf="canDelete" class="btn btn-danger"
+                        (click)="delete(model)">
+                    <i class="icon-trash"></i>
+                    {{l('Delete')}}
+                </button>
+                <button class="btn btn-primary" (click)="backToPrevious()">
+                    <i class="icon-action-undo"></i>
+                    {{l('Back')}}
+                </button>
+            </div>
+        </div>
+    </div>
+    <form #billingForm="ngForm"
+          autocomplete="off"
+          class="form form-validation m-content"
+          role="form"
+          novalidate
+          [busyIf]="loading">
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption portlet-custom-header">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l('PaymentInfo')}}
+                        <pay-bill-style-type [statusCode]="model.receiveFrom"></pay-bill-style-type>
+                        <journal-color-status [statusCode]="model.statusCode"></journal-color-status>
+                    </h5>
+                </div>
+            </div>
+            <div class="m-portlet__body">
+                <div class="row">
+                    <div class="col-md-3 col-sm-3">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label bold">
+                                {{l("Location")}}:
+                            </label>
+                            {{model.locationName}}
+                        </div>
+                    </div>
+                    <div class="col-md-3" *ngIf="showExchangeRate">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("UseCurrency")}}:
+                            </label>
+                            {{model.multiCurrency?.code}}
+                        </div>
+                    </div>
+                    <div class="col-md-3 no-padding-rigth" *ngIf="showExchangeRate">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label bold">
+                                {{l("ExchangeRate")}}:
+                            </label>
+                            {{displayExchangeRate}}
+                        </div>
+                    </div>
+                </div>
+                <div class="row" *ngIf="model.receiveFrom == 1">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label bold">
+                                {{l("Amount")}}:
+                            </label>
+                            <ng-container *ngIf="!IsCurrency">
+                                {{model.totalPayment | numberFilter : false}}
+                            </ng-container>
+                            <ng-container *ngIf="IsCurrency">
+                                {{model.multiCurrencyTotalPayment | numberFilter : false}}
+                            </ng-container>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label bold">
+                                {{l("Change")}}:
+                            </label>
+                            <ng-container *ngIf="!IsCurrency">
+                                {{model.change | numberFilter : false}}
+                            </ng-container>
+                            <ng-container *ngIf="IsCurrency">
+                                {{model.multiCurrencyChange | numberFilter : false}}
+                            </ng-container>
+                            <ng-container *ngIf="((model.change && model.change != 0) || (model.useExchangeRate && model.multiCurrencyChange && model.multiCurrencyChange != 0)) && canViewAccount">
+                                <a href="javascript:;" (click)="expense()">
+                                    <i class="icon-eye"></i>
+                                    {{model.change > 0 ? l("ViewRevenue") : l("ViewExpense")}}
+                                </a>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label bold">
+                                {{l("PaymentNo")}}:
+                            </label>
+                            {{model.payBillNo}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="email" class="form-control-label bold">
+                                {{l("PayBillDate")}}:
+                            </label>
+                            {{date | date: formatDate}}
+                        </div>
+                    </div>
+                    <div class="col-md-3" *ngIf="model.receiveFrom == 1">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label bold">
+                                {{l("PaymentMethod")}}:
+                            </label>
+                            {{model.paymentMethodName}}
+                        </div>
+                    </div>
+                    <div class="col-md-3" *ngIf="model.receiveFrom == 1 && canViewAccount">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label bold">
+                                {{l("PaymentAccount")}}:
+                            </label>
+                            {{model.paymentAccount?.accountName}}
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label bold">
+                                {{l("Reference")}}:
+                            </label>
+                            {{model.reference}}
+                        </div>
+                    </div>
+                    <div class="col-md-3" *ngIf="hasClassFeature">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label bold">
+                                {{l("Class")}}:
+                            </label>
+                            {{model.class?.className}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label bold">
+                                {{l("Currency")}}:
+                            </label>
+                            {{currency}}
+                        </div>
+                    </div>
+                    <div class="col-md-3" *ngIf="!IsCurrency && model.receiveFrom == 1">
+                        <div class="form-group custom-checkbox">
+                            <label class="m-checkbox">
+                                <input type="checkbox"
+                                       id="fifo"
+                                       disabled
+                                       class="md-check"
+                                       [(ngModel)]="model.fiFo"
+                                       name="fifo">
+                                {{l('FIFO')}}
+                                <span></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="margin-bottom-15 margin-top-15 primeng-datatable-container  col-md-12">
+                <h5 class="m-portlet__head-text m--font-brand">
+                    {{l("VendorCredits")}}
+                    <span style="float:right;padding-right: 15px">
+                        <a href="javascript:;" *ngIf="!IsCurrency" (click)="IsCurrency = !IsCurrency">
+                            <i class="icon-retweet"></i>
+                            {{symbol}}
+                        </a>
+                        <a href="javascript:;" *ngIf="IsCurrency" (click)="IsCurrency = !IsCurrency">
+                            <i class="icon-retweet"></i>
+                            {{symbolMultiCurrrency}}
+                        </a>
+
+                    </span>
+                </h5>
+                <hr />
+                <p-table [value]="vendorCreditItems"
+                         [scrollable]="true"
+                         [scrollHeight]="innerHeight+'px'">
+                    <ng-template pTemplate="colgroup" let-columns>
+                        <colgroup>
+                            <col [style.width]="noWidth" />
+                            <col *ngFor="let col of cols" [style.width]="col.columnLength+'px'">
+                        </colgroup>
+                    </ng-template>
+                    <ng-template pTemplate="header" let-columns let-rowData>
+                        <tr>
+                            <th [style.width]="noWidth">
+                                {{l("VendorCreditNo")}}
+                            </th>
+                            <th *ngFor="let col of cols; let index = index"
+                                [style.width]="col.columnLength+'px'">
+                                {{col.columnTitle}}
+                            </th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-rowData let-index="rowIndex">
+                        <tr>
+                            <td>
+                                {{rowData.vendorCredit?.journalNo}}
+                                <br>
+                                <span *ngIf="rowData.vendorCredit?.reference" class="m-badge margin-left-0 m-badge--wide default">{{rowData.vendorCredit?.reference}}</span>
+                            </td>
+                            <td>
+                                {{rowData.vendorCredit?.date | date: formatDate}}
+                            </td>
+                            <td>
+                                {{rowData.vendorCredit?.dueDate | date: formatDate}}
+                            </td>
+                            <td>
+                                {{rowData.vendor?.vendorName}}
+                            </td>
+                            <td>
+                                <span *ngIf="!IsCurrency">
+                                    {{currency}}
+                                </span>
+                                <div *ngIf="IsCurrency">
+                                    {{rowData.multiCurrencyCode}}
+                                    <div *ngIf="model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                        <span>{{displayInvoiceExchangeRate(rowData)}}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span *ngIf="!IsCurrency">
+                                    {{formatTotalValue(rowData.openBalance)}}
+                                </span>
+                                <div *ngIf="IsCurrency">
+                                    <div>
+                                        <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                        {{formatTotalValue(rowData.multiCurrencyOpenBalance)}}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(rowData.openBalanceInPaymentCurrency)}}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span *ngIf="!IsCurrency">
+                                    {{formatTotalValue(rowData.payment)}}
+                                </span>
+                                <div *ngIf="IsCurrency">
+                                    <div>
+                                        <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                        {{formatTotalValue(rowData.multiCurrencyPayment)}}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(rowData.paymentInPaymentCurrency)}}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span *ngIf="!IsCurrency">
+                                    {{formatTotalValue(rowData.amount)}}
+                                </span>
+                                <div *ngIf="IsCurrency">
+                                    <div>
+                                        <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                        {{formatTotalValue(rowData.multiCurrencyAmount)}}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(rowData.totalAmountInPaymentCurrency)}}
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="footer" let-columns>
+                        <tr >
+                            <td [colSpan]="4"></td>
+                            <td>
+                                <div *ngIf="IsCurrency == false || model.useExchangeRate || (IsMultiCurrency && model.receiveFrom == 2)">
+                                    {{l("Total")}}
+                                </div>
+                            </td>
+                            <td>
+                                <div *ngIf="IsCurrency == false">
+                                    {{currency}}
+                                    {{model.totalOpenBalanceVendorCredit | numberFilter : false }}
+                                </div>
+                                
+                                <div *ngIf="IsCurrency == true && model.useExchangeRate">
+                                    <span>{{symbolMultiCurrrency}}</span>
+                                    {{formatTotalValue(model.multiCurrencyTotalOpenBalanceVendorCredit)}}
+                                </div>
+                            </td>
+                            <td>
+                                <div *ngIf="IsCurrency == false">
+                                    {{currency}}
+                                    {{model.totalPaymentVendorCredit | numberFilter : false }}
+                                </div>
+                                <div *ngIf="IsCurrency == true && model.useExchangeRate">
+                                    <span>{{symbolMultiCurrrency}}</span>
+                                    {{formatTotalValue(model.multiCurrencyTotalPaymentVendorCredit)}}
+                                </div>
+                            </td>
+                            <td>
+                                <div *ngIf="IsCurrency == false">
+                                    {{currency}}
+                                    {{model.totalPaymentDueVendorCredit | numberFilter : false}}
+                                </div>
+                                <div *ngIf="IsCurrency == true && model.useExchangeRate">
+                                    <span>{{symbolMultiCurrrency}}</span>
+                                    {{formatTotalValue(model.multiCurrencyTotalPaymentDueVendorCredit)}}
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage" let-columns>
+                        <tr class="tr-color">
+                            <td [style.width]="totalFullWidth+'px'"
+                                class="td-color"
+                                style="text-align:center"
+                                [attr.colspan]="cols.length + 2">
+                                {{l("NoData")}}
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+            <div class="margin-bottom-15 margin-top-15 primeng-datatable-container col-md-12">
+                <hr />
+                <h5 class="m-portlet__head-text m--font-brand">
+                    {{l("Bills")}}
+                </h5>
+                <hr />
+                <p-table [value]="itemDetail"
+                         [scrollable]="true"
+                         [scrollHeight]="innerHeight+'px'">
+                    <ng-template pTemplate="colgroup" let-columns>
+                        <colgroup>
+                            <col [style.width]="noWidth" />
+                            <col *ngFor="let col of cols" [style.width]="col.columnLength+'px'">
+                        </colgroup>
+                    </ng-template>
+                    <ng-template pTemplate="header" let-columns let-rowData>
+                        <tr>
+                            <th [style.width]="noWidth">
+                                {{l("BillNo")}}
+                            </th>
+                            <th *ngFor="let col of cols; let index = index"
+                                [style.width]="col.columnLength+'px'">
+                                {{col.columnTitle}}
+                            </th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-rowData let-index="rowIndex">
+                        <tr>
+                            <td>
+                                {{rowData.bill.journalNo}}
+                                <br>
+                                <span *ngIf="rowData.bill?.reference" class="m-badge margin-left-0 m-badge--wide default">{{rowData.bill?.reference}}</span>
+                            </td>
+                            <td>
+                                {{rowData.bill.date | date: formatDate}}
+                            </td>
+                            <td>
+                                {{rowData.bill.dueDate | date: formatDate}}
+                            </td>
+                            <td>
+                                {{rowData.vendor?.vendorName}}
+                            </td>
+                            <td>
+                                <span *ngIf="!IsCurrency">
+                                    {{currency}}
+                                </span>
+                                <div *ngIf="IsCurrency">
+                                    {{rowData.multiCurrencyCode}}
+                                    <div *ngIf="model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                        <span>{{displayInvoiceExchangeRate(rowData)}}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span *ngIf="!IsCurrency">
+                                    {{formatTotalValue(rowData.openBalance)}}
+                                </span>
+                                <div *ngIf="IsCurrency">
+                                    <div>
+                                        <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                        {{formatTotalValue(rowData.multiCurrencyOpenBalance)}}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(rowData.openBalanceInPaymentCurrency)}}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span *ngIf="!IsCurrency">
+                                    {{formatTotalValue(rowData.payment)}}
+                                </span>
+                                <div *ngIf="IsCurrency">
+                                    <div>
+                                        <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                        {{formatTotalValue(rowData.multiCurrencyPayment)}}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(rowData.paymentInPaymentCurrency)}}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span *ngIf="!IsCurrency">
+                                    {{formatTotalValue(rowData.amount)}}
+                                </span>
+                                <div *ngIf="IsCurrency">
+                                    <div>
+                                        <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                        {{formatTotalValue(rowData.multiCurrencyAmount)}}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(rowData.totalAmountInPaymentCurrency)}}
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="footer" let-columns>
+                        <tr >
+                            <td [colSpan]="4"></td>
+                            <td>
+                                <div *ngIf="IsCurrency == false || model.useExchangeRate || (IsMultiCurrency && model.receiveFrom == 2)">
+                                    {{l("Total")}}
+                                </div>
+                            </td>
+                            <td>
+                                <div *ngIf="IsCurrency == false">
+                                    {{currency}}
+                                    {{model.totalOpenBalance | numberFilter : false }}
+                                </div>
+                                <div *ngIf="IsCurrency == true && model.useExchangeRate">
+                                    <span>{{symbolMultiCurrrency}}</span>
+                                    {{formatTotalValue(model.multiCurrencyTotalOpenBalance)}}
+                                </div>
+                            </td>
+                            <td>
+                                <div *ngIf="IsCurrency == false">
+                                    {{currency}}
+                                    {{model.totalPaymentBill | numberFilter : false }}
+                                </div>
+                                <div *ngIf="IsCurrency == true && model.useExchangeRate">
+                                    <span>{{symbolMultiCurrrency}}</span>
+                                    {{formatTotalValue(model.multiCurrencyTotalPaymentBill)}}
+                                </div>
+                            </td>
+                            
+                            <td>
+                                <div *ngIf="IsCurrency == false">
+                                    {{currency}}
+                                    {{model.totalPaymentDue | numberFilter : false}}
+                                </div>
+                                <div *ngIf="IsCurrency == true && model.useExchangeRate">
+                                    <span>{{symbolMultiCurrrency}}</span>
+                                    {{formatTotalValue(model.multiCurrencyTotalPaymentDue)}}
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage" let-columns>
+                        <tr class="tr-color">
+                            <td [style.width]="totalFullWidth+'px'"
+                                class="td-color"
+                                style="text-align:center"
+                                [attr.colspan]="cols.length + 2">
+                                {{l("NoData")}}
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption portlet-custom-header">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l('Memo')}}
+                    </h5>
+                </div>
+            </div>
+            <div class="m-portlet__body">
+                <div class="form-group m-form__group row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <span [innerHtml]="model.memo ? model.memo : 'N/A'"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm($event)"></confirm-popup>
+<confirm-password-popup #confirmPasswordPopupModal (onSubmit)="confirmPassword($event)"></confirm-password-popup>
+<expensePayBillModal #expensePopupModal
+                     [multiCurrency]="symbolMultiCurrrency"></expensePayBillModal>

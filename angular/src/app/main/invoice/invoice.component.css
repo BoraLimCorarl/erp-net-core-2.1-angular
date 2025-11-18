@@ -1,0 +1,12 @@
+.active-selected {
+    border: 2px solid #5C9BD1;
+}
+.custom-pandding {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-bottom: 0px;
+}
+.customPandding0 {
+    padding-left: 0px;
+    padding-right: 0px;
+}

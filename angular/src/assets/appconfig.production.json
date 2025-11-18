@@ -1,0 +1,22 @@
+{
+  "remoteServiceBaseUrl": "https://api.zobrp.com",
+  "appBaseUrl": "https://zobrp.com",
+  "localeMappings": [
+    {
+      "from": "pt-BR",
+      "to": "pt"
+    },
+    {
+      "from": "zh-CN",
+      "to": "zh"
+    },
+    {
+      "from": "he-IL",
+      "to": "he"
+    },
+    {
+      "from": "km-KH",
+      "to": "km"
+    }
+  ]
+}

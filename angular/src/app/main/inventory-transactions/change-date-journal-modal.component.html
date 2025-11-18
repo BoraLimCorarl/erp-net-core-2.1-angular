@@ -1,0 +1,54 @@
+
+<div [busyIf]="loading || saving">
+    <div class="modal-header">
+        <h4 class="modal-title">
+            <span>{{l("Date")}}</span>
+        </h4>
+        <button type="button" class="close" (click)="close()" [attr.aria-label]="l('Close')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <form #editForm="ngForm"
+              autocomplete="off"
+              class="form form-validation m-form m-form--state"
+              role="form"
+              novalidate>
+            <div class="col-md-12">
+                <div *ngIf="isSubmitted">
+                    <div class="alert alert-danger margin-top-15" *ngIf="!editForm.valid || !date">
+                        <h4 class="block">
+                            <strong>
+                                {{l("Date")}}
+                                {{l("Error")}}
+                            </strong>
+                        </h4>
+                        <ul>                          
+                            <li *ngIf="!date">
+                                {{l("DateIsRequired")}}
+                            </li>                           
+                        </ul>
+                    </div>
+                </div>
+            </div>         
+            <div class="col-md-12" [ngClass]="{ 'has-danger': !date &&  isSubmitted }">
+                <div class="form-group">
+                    <label>{{l("Date")}}<i class="required">*</i></label>
+
+                    <div class="m-input-icon  m-input-icon--right">
+                        <corarl-date-picker [(date)]="date" [required]="true" [name]="date"
+                                            [placeholder]="l('Date')"></corarl-date-picker>
+                        <span class="m-input-icon__icon m-input-icon__icon--right">
+                            <span><i class="flaticon-calendar"></i></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+           
+           
+        </form>
+    </div>
+    <footer-modal (saveClose)="onSubmit(editForm)"
+                  [saving]="saving"
+                  [isUpdate]="true"></footer-modal>
+</div>

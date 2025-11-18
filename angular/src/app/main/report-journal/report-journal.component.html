@@ -1,0 +1,401 @@
+<div [@routerTransition] class="m-subheader" [busyIf]="isLoading" [style.max-width.px]="pdfSizePrintLandscape">
+    <div class="d-flex align-items-center margin-top-15"></div>
+
+    <!-- Search Section-->
+    <filter-saction #filterSaction
+                    [(display)]="display"
+                    (submitChange)="filterSubmit($event)"
+                    [displayAdvanceFilterReport]="true"
+                    [disableAdvanceFilterReport]="!isCreateUpdate"
+                    [reportJournalTemplate]="true"
+                    [isUpdateDate]="false"
+                    [isFilterByAuto]="true"
+                    [reportTemplateId]="templateId"
+                    [displayAdvanceFilterGeneral]="false"
+                    [filterText]="filter.filter"></filter-saction>
+    
+    <!-- Search Section-->
+    <!--<filter-saction #filterSaction (submitChange)="filterSubmit($event)"
+                    [displayAdvanceFilterReport]="true"
+                    [disableAdvanceFilterReport] ="!isCreateUpdate"
+                    [reportJournalTemplate]="true"
+                    [reportTemplateId]="templateId"
+                    [displayAdvanceFilterGeneral]="false"
+                    [filterText]="filter.filter"
+                    ></filter-saction>-->
+    <div class="m-portlet m-portlet--mobile">
+        <div class="m-portlet__body report-template">
+            <div class="margin-top-button-report">
+                <div class="report-right-button">
+                    <button type="button"
+                            (click)="display = true"
+                            class="btn btn-primary"
+                            [title]="l('Filter')">
+                        <i class="icon-filter"></i>
+                    </button>&nbsp;
+
+                    <div class="btn-group dropdown" dropdown *ngIf="canExportExcel">
+                        <button dropdownToggle class="btn btn-primary">
+                            <i class="fa fa-cog"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                            <li *ngIf="canExportExcel">
+                                <a href="javascript:;" (click)="exportExcel()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('ExportExcel')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canExportPdf">
+                                <a href="javascript:;" (click)="exportPdf()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('ExportPDF')}}
+                                </a>
+                            </li>
+                            <li *ngIf="!templateId">
+                                <a href="javascript:;" (click)="saveNewPopup()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('Save')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canCreate && templateId && templatePermission">
+                                <a href="javascript:;" (click)="savePopup()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('Save')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canUpdate && templateId && templatePermission">
+                                <a href="javascript:;" (click)="saveNewPopup()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('SaveNew')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canDelete && templateId && templatePermission">
+                                <a href="javascript:;" (click)="deleteTemplate()">
+                                    <i class="fa fa-trash"></i>
+                                    {{l("DeleteTemplate")}}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>&nbsp;
+                    <button class="btn btn-primary" [title]="l('Back')" (click)="backToPrevious()">
+                        <i class="icon-action-undo"></i>
+                    </button>
+                </div>
+            </div>
+            <h5 class="text-center bold">{{companyName}}</h5>
+            <div class="text-center bold">
+                <h5 class="text-center bold" *ngIf="!editTitleHeader">
+                    {{reportFilter?.reportTemplate?.headerTitle}}
+                    <i class="flaticon-edit cursor-pointer"
+                       *ngIf="(canCreate || canUpdate) && templatePermission"
+                       (click)="editTitleHeader = !editTitleHeader"></i>
+                </h5>
+                <div class="col-md-12" *ngIf="editTitleHeader">
+                    <div class="form-group m-form__group row m-form__group row">
+                        <div class="col-md-4 col-lg-5"></div>
+                        <div class="col-md-4 col-lg-2">
+                            <input name="headerTitle" style="width: 100%"
+                                   [(ngModel)]="reportFilter.reportTemplate.headerTitle" />
+                            <span *ngIf="(canCreate || canUpdate) && templatePermission"  class="icon-check close-cursor cursor-pointer icon-cycle-check-font"
+                                  (click)="editTitleHeader = !editTitleHeader"></span>
+                        </div>
+                        <div class="col-md-4 col-lg-5"></div>
+                    </div>
+                </div>
+            </div>
+            <h5 class="text-center bold">
+                <span *ngIf="isAsOf">
+                    {{l("AsOf")}}
+                </span>
+                <span *ngIf="!isAsOf">
+                    {{filter.fromDate | date: 'MMM - dd, yyyy'}} -
+                </span>
+                {{filter.toDate | date: 'MMM - dd, yyyy'}}
+            </h5>
+
+            <p-table [columns]="cols"
+                     [scrollable]="true"
+                     [scrollHeight]="innerHeight+'px'"
+                     [value]="groupItem"
+                     [reorderableColumns]="true"
+                     [tableStyle]="{'width':totalFullWidth+'px', 'min-height': innerHeight+'px !important'}"
+                     (onColResize)="colResize($event)"
+                     (onColReorder)="colReorder($event)"
+                     [resizableColumns]="true"
+                     columnResizeMode="expand"
+                     [lazy]="true"
+                     [totalRecords]="totalCount"
+                     [rowTrackBy]="trackByFn"
+                     rows="totalCount - 1"
+                     class="virtual-scroll">
+                <ng-template pTemplate="colgroup" let-columns>
+                    <colgroup>
+                        <col *ngFor="let col of cols"
+                             [style.width]="col.columnLength+'px'">
+                    </colgroup>
+                </ng-template>
+                <ng-template pTemplate="header" let-columns>
+                    <tr>
+                        <th *ngFor="let col of cols; let index = index"
+                            pReorderableColumn
+                            pResizableColumn
+                            class="th-color"
+                            [style.width]="col.columnLength+'px'">
+                            <div *ngIf="!col.edit" [title]="col.columnTitle">
+                                <span *ngIf=" (canCreate || canUpdate) && templatePermission"
+                                      class="flaticon-edit cursor-pointer font-10"
+                                      (click)="col.edit = !col.edit"></span>
+                                {{col.columnTitle}}
+                            </div>
+                            <div *ngIf="col.edit">
+                                <input name="col_{{index}}"
+                                       [style.width]="col.columnLength - thMinusWidthDefault +'px'"
+                                       [(ngModel)]="col.columnTitle" />
+                                <span *ngIf="(canCreate || canUpdate) && templatePermission"
+                                       class="icon-check close-cursor cursor-pointer icon-cycle-check-font"
+                                      (click)="col.edit = !col.edit"></span>
+                            </div>
+                        </th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body"
+                             let-rowData
+                             let-columns="columns"
+                             let-rowIndex="rowIndex">
+                    <tr [style.height.px]="defaultVirtualScroll"
+                        class="tr-color">
+
+                        <ng-container *ngFor="let col of columns">
+                            <td [style.width]="col.columnLength+'px'"
+                                [ngClass]="{'padding-left-35': col.columnName == cols[0].columnName && hasGroupBy}"
+                                class="td-color"
+                                [class.bold]="rowData.footer==true">
+                                <ng-container *ngIf="col.columnType == 8" [tooltip]="rowData.creationTimeIndex">
+                                    {{rowData.index}}
+                                    <span class="flaticon-edit cursor-pointer font-10"
+                                          *ngIf="canEdit && rowData.journalType"
+                                          (click)="openModal(template, rowData)"></span>
+                                </ng-container>
+                                <ng-container *ngIf="col.columnType == 6 && rowData.header">
+                                    <span *ngIf="rowData.journalCode == 1">{{l("GeneralJournal")}}</span>
+                                    <span *ngIf="rowData.journalCode == 2">{{l("Bill")}}</span>
+                                    <span *ngIf="rowData.journalCode == 3 || rowData.journalCode == 10
+                                          || rowData.journalCode == 11 || rowData.journalCode == 12 || rowData.journalCode == 13
+                                          || rowData.journalCode == 19 || rowData.journalCode == 23">
+                                        {{l("ItemReceipt")}}
+                                    </span>
+                                    <span *ngIf="rowData.journalCode == 4">{{l("PayBill")}}</span>
+                                    <span *ngIf="rowData.journalCode == 5">{{l("VendorCredit")}}</span>
+                                    <span *ngIf="rowData.journalCode == 6">{{l("Invoice")}}</span>
+                                    <span *ngIf="rowData.journalCode == 7 || rowData.journalCode == 14
+                                          || rowData.journalCode == 15 || rowData.journalCode == 16 || rowData.journalCode == 17
+                                          || rowData.journalCode == 18 || rowData.journalCode == 22 || rowData.journalCode == 24">
+                                        {{l("ItemIssue")}}
+                                    </span>
+                                    <span *ngIf="rowData.journalCode == 8">{{l("CustomerCredit")}}</span>
+                                    <span *ngIf="rowData.journalCode == 9">{{l("ReceivePayment")}}</span>
+
+                                    <span *ngIf="rowData.journalCode == 21">{{l("BankDeposit")}}</span>
+                                    <span *ngIf="rowData.journalCode == 20">{{l("BankWithdrawal")}}</span>
+                                </ng-container>
+                                <ng-container *ngIf="col.columnType == 6 && rowData.body">
+                                    <span *ngIf="rowData.journalCode == 7" class="m-badge m-badge--wide margin-left-0 default">
+                                        {{l("Sale")}}
+                                    </span>
+                                    <span *ngIf="rowData.journalCode == 3" class="m-badge m-badge--wide margin-left-0 default">
+                                        {{l("Purchase")}}
+                                    </span>
+                                    <span *ngIf="rowData.journalCode == 14 || rowData.journalCode == 10"
+                                          class="m-badge m-badge--wide margin-left-0 default">
+                                        {{l("Transfer")}}
+                                    </span>
+                                    <span *ngIf="rowData.journalCode == 15 || rowData.journalCode == 11"
+                                          class="m-badge m-badge--wide margin-left-0 default">
+                                        {{l("Adjustment")}}
+                                    </span>
+                                    <span *ngIf="rowData.journalCode == 16 || rowData.journalCode == 12"
+                                          class="m-badge m-badge--wide margin-left-0 default">
+                                        {{l("Other")}}
+                                    </span>
+                                    <span *ngIf="rowData.journalCode == 17"
+                                          class="m-badge m-badge--wide margin-left-0 default">
+                                        {{l("VendorCredit")}}
+                                    </span>
+                                    <span *ngIf="rowData.journalCode == 13"
+                                          class="m-badge m-badge--wide margin-left-0 default">
+                                        {{l("CustomerCredit")}}
+                                    </span>
+                                    <span *ngIf="rowData.journalCode == 18 || rowData.journalCode == 19"
+                                          class="m-badge m-badge--wide margin-left-0 default">
+                                        {{l("PhysicalCount")}}
+                                    </span>
+                                    <span *ngIf="rowData.journalCode == 22 || rowData.journalCode == 23"
+                                          class="m-badge m-badge--wide margin-left-0 default">
+                                        {{l("Production")}}
+                                    </span>
+                                    <span *ngIf="rowData.journalCode == 24"
+                                            class="m-badge m-badge--wide margin-left-0 default">
+                                        {{l("KitchenOrder")}}
+                                    </span>
+                                </ng-container>
+
+                                <ng-container *ngIf="col.columnType == 3" class="text-right">
+                                    {{displayPropertyName(rowData, col.columnName) | numberFilter: false: rowData.roundingDigit}}
+                                </ng-container>
+                                <ng-container *ngIf="col.columnType == 5">
+                                    {{displayObjPropertyName(rowData, col.columnName)}}
+                                </ng-container>
+
+                                <ng-container *ngIf="col.columnType == 1"
+                                              [tooltip]="rowData.date">
+                                    {{displayPropertyName(rowData, col.columnName) | date: formatDate}}
+                                    <span class="flaticon-edit cursor-pointer font-10"
+                                          *ngIf="canEditDate && canEdit && rowData.journalType"
+                                          (click)="showChangeDate(rowData.journalId, rowData.date)"></span>
+                                </ng-container>
+                                <ng-container *ngIf="col.columnType == 4">
+                                    {{displayPropertyName(rowData, col.columnName)}}
+                                    <span   class="flaticon-edit cursor-pointer font-10"
+                                            *ngIf="col.columnType == 4 && col.columnName =='Currency' && canEdit && rowData.currency"
+                                            (click)="showChangeCurrency(rowData.journalId,rowData.currencyId)"></span>
+                                        
+                                     <span  class="flaticon-edit cursor-pointer font-10" 
+                                            *ngIf="col.columnType == 4 && col.columnName =='Location'&& canEdit && rowData.location"
+                                            (click)="showChangeLocation(rowData.journalId,rowData.locationId)"></span>
+                                        
+                                    <span   class="flaticon-edit cursor-pointer font-10" 
+                                            *ngIf="col.columnType == 4 && col.columnName =='Class' && canEdit  && rowData.class"
+                                            (click)="showChangeClass(rowData.journalId,rowData.classId)"></span>
+                                </ng-container>
+
+                                <ng-container *ngIf="col.columnType == 9 && col.columnName == 'Account' && rowData.account">
+                                    {{rowData.account?.accountCode}} - {{rowData.account?.accountName}}
+                                    <a class="icon-note icons cursor-pointer"
+                                       (click)="openModalAccount(templateAccount, rowData, rowIndex)"
+                                       *ngIf="canEdit && (canCreate || canUpdate) && templatePermission"></a>
+                                </ng-container>
+                                <ng-container *ngIf="col.columnName == 'Debit'" class="text-right">
+                                    {{rowData.debit | numberFilter: false: rowData.roundingDigit}}
+                                </ng-container>
+                                <ng-container *ngIf="col.columnName == 'Credit'" class="text-right">
+                                    {{rowData.credit | numberFilter: false: rowData.roundingDigit}}
+                                </ng-container>
+
+                                <span class="cursor-pointer"
+                                      *ngIf="col.columnType == 4 && col.columnName == 'JournalNo' && rowData.transactionId"
+                                      (click)="getLink(rowData)">
+                                    <i class="icon-eye"></i>
+                                </span>
+
+                            </td>
+                        </ng-container>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="footer" let-columns>
+                    <tr class="tr-color font-bold" *ngIf="model.totalResult">
+                        <td [colSpan]="2" class="td-color text-uppercase bold">
+                            {{l("Total")}}
+                        </td>
+                        <ng-container *ngFor="let col of columns; let i = index">
+                            <td [style.width]="col.columnLength+'px'"
+                                *ngIf="i > 1"
+                                class="td-color text-right">
+                                <div class="bold"
+                                     [title]="model?.totalResult[col.columnName] | numberFilter: true: roundDigit"
+                                     *ngIf="col.allowFunction">
+                                    {{model?.totalResult[col.columnName] | numberFilter: true: roundDigit}}
+                                </div>
+                            </td>
+                        </ng-container>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage" let-columns>
+                    <tr class="tr-color">
+                        <td [style.width]="totalFullWidth+'px'"
+                            class="td-color"
+                            style="text-align:center"
+                            [attr.colspan]="columns.length">
+                            {{l("NoData")}}
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+
+            <div class="m--padding-bottom-20"></div>
+        </div>
+    </div>
+</div>
+<save-template-popup #saveTemplate (modalSave)="saveTemplatePopup($event)"></save-template-popup>
+
+<ng-template #template>
+    <div class="modal-header">
+        <h4 class="modal-title pull-left">{{l("UpdateCreationTimeIndex")}}</h4>
+        <button type="button" class="close pull-right"
+                aria-label="Close"
+                (click)="modalRef.hide()">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label for="name" class="form-control-label">
+                        {{l("CreationTimeIndex")}}
+                    </label>
+                    <input class="form-control"
+                           type="number"
+                           name="creationTimeIndex"
+                           [(ngModel)]="creationTimeIndex"
+                           [placeholder]="l('EnterCreationTimeIndex')">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary"
+                [disabled]="disabled"
+                (click)="saveCreationTimeIndex()">
+            <i class="fa fa-save"></i>
+            {{l("Save")}}
+        </button>
+    </div>
+</ng-template>
+
+
+<ng-template #templateAccount>
+    <div class="modal-header">
+        <h4 class="modal-title pull-left">{{l("UpdateAccount")}}</h4>
+        <button type="button" class="close pull-right"
+                aria-label="Close"
+                (click)="modalRef.hide()">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label for="name" class="form-control-label">
+                        {{l("Account")}}
+                    </label>
+                    <chart-account-combo [(selectedChartOfAccount)]="accountId"
+                                         (updateAccountId)="getAccountId($event);"
+                                         (selectedChange)="selectedChange($event);"
+                                         [(chartOfAccountObj)]="chartOfAccountObj">
+                    </chart-account-combo>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary"
+                
+                [buttonBusy]="disabled"
+                [busyText]="l('SavingWithThreeDot')"
+                (click)="save()">
+            <i class="fa fa-save"></i>
+            {{l("Save")}}
+        </button>
+    </div>
+</ng-template>

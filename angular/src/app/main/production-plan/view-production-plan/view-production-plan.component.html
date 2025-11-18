@@ -1,0 +1,117 @@
+<div [@routerTransition]>
+    <div class="m-subheader ">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("ViewDetail") + " " + l("ProductionPlan")}}</span>
+                </h3>
+            </div>
+            <div class="text-right">
+                <button *ngIf="canEdit" class="btn btn-primary"
+                        [routerLink]="['/app/main/production-plan/edit', model.id]">
+                    <i class="icon-note"></i>
+                    {{l('Edit')}}
+                </button>
+                <button *ngIf="canDelete" class="btn btn-danger"
+                        (click)="delete(model)">
+                    <i class="icon-trash"></i>
+                    {{l('Delete')}}
+                </button>
+                <button class="btn btn-primary" (click)="backToPrevious()">
+                    <i class="icon-action-undo"></i>
+                    {{l('Back')}}
+                </button>
+            </div>
+        </div>
+    </div>
+    <form #transferOrderForm="ngForm" autocomplete="off"
+          class="form form-validation m-content"
+          [busyIf]="loading"
+          role="form" novalidate>
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption portlet-custom-header">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l('ProductionPlanInfo')}}
+                        <journal-color-status [statusCode]="model.status"></journal-color-status>
+                    </h5>
+                </div>
+            </div>
+            <div class="m-portlet__body">
+                <!-- Receipt Info -->
+                <div class="row">
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("Location")}}:
+                            </label>
+                            {{model.locationName}}
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("DocumentNo")}}:
+                            </label>
+                            {{model.documentNo}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("Reference")}}:
+                            </label>
+                            {{model.reference}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="email" class="control-label bold">
+                                {{l("StartDate")}}:
+                            </label>
+                            {{model.startDate | date : formatDate}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="email" class="control-label bold">
+                                {{l("EndDate")}}:
+                            </label>
+                            {{model.endDate | date : formatDate}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("ProductionLine")}}:
+                            </label>
+                            {{model.productionLineName}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("Production_Process")}}:
+                            </label>
+                            {{model.productionProcess}}
+                        </div>
+                    </div>
+                </div>
+                   
+                <!-- Memo -->
+                <div class="form-group m-form__group row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label class="bold"> {{l('Description')}}:</label> &nbsp;
+                            <span [innerHtml]="model.description ? model.description : 'N/A'"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm($event)"></confirm-popup>
+

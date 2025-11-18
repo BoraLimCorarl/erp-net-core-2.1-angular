@@ -1,0 +1,63 @@
+<div bsModal #editLotModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editLotModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #lotForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'UpdateLot'" (cancel)="close(lotForm)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!lotForm.valid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("UpdateLot")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="lotForm.controls.LotName.invalid">
+                                    {{l("LotNameIsRequired")}}
+                                </li>
+                                <li *ngIf="!model.locationId">
+                                    {{l("LocationIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !lotForm.value.LotName && isSubmitted }">
+                        <label for="name" class="control-label">
+                            {{l("LotName")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                               type="text"
+                               name="LotName"
+                               required
+                               [(ngModel)]="model.lotName"
+                               [placeholder]="l('EnterLotName')" />
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !model.locationId && isSubmitted }">
+                        <label for="name" class="control-label">
+                            {{l("Location")}}<i class="required">*</i>
+                        </label>
+                        <location-combo [(selectedLocation)]="model.locationId"
+                                        [isExcept]="true" 
+                                        (selectedLocationChange)="locationChange($event)"
+                                        [isValidate]="!model.locationId && isSubmitted"></location-combo>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(lotForm, false)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

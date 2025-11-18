@@ -1,0 +1,174 @@
+<div bsModal #editItemModal="bs-modal"
+     (onShown)="onShown()"
+     class="modal fade"
+     tabindex="-1"
+     role="dialog"
+     aria-labelledby="editItemModal"
+     aria-hidden="true"
+     [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" *ngIf="active">
+            <form #saleOrderEditItemForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation"
+                  role="form"
+                  novalidate>
+                <header-modal [title]="'EditItem'" (cancel)="close(saleOrderEditItemForm)"></header-modal>
+                <div class="col-md-12">
+                    <div class="row border-bottom">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("ItemCode")}}
+                                </label>
+                                <input class="form-control"
+                                       type="text"
+                                       name="itemCode"
+                                       disabled
+                                       [(ngModel)]="model.item.itemCode"
+                                       [placeholder]="l('ItemCode')">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("ItemName")}}
+                                </label>
+                                <input class="form-control"
+                                       type="text"
+                                       name="itemName"
+                                       disabled
+                                       [(ngModel)]="model.item.itemName"
+                                       [placeholder]="l('ItemName')">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("Tax")}}
+                                </label>
+                                <tax-combo [(selectedTax)]="taxId" (getTaxChange)="getTaxChange($event)"></tax-combo>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("Description")}}
+                                </label>
+                                <textarea class="form-control"
+                                          [(ngModel)]="model.description"
+                                          name="description"
+                                          rows="4"
+                                          placeholder="{{l('Description')}}"></textarea>
+                            </div>
+                        </div>
+                        <!-- detail item-->
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("Unit")}}
+                                </label>
+                                <input class="form-control"
+                                       type="number"
+                                       name="unit"
+                                       (input)="calculateTotalItem();calculateTotalItemByMultiCurrency();"
+                                       [(ngModel)]="model.qty"
+                                       step="any"
+                                       min="0"
+                                       [placeholder]="l('Unit')">
+                            </div>
+                        </div>
+                        <div class="col-md-4" *ngIf="canSeePrice">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("UnitCost")}}
+                                </label>
+                                <div class="input-group" style="margin-bottom: 5px;" *ngIf="!useExchangeRate || IsCurrencyCode">
+                                    <input class="form-control"
+                                           type="number"
+                                           [(ngModel)]="model.unitCost"
+                                           (input)="calculateTotalItem()"
+                                           name="unitCost"
+                                           step="any"
+                                           min="0"
+                                           [placeholder]="l('UnitCost')">
+                                    <span class="input-group-btn">
+                                        <button class="btn btn-default">{{currency}}</button>
+                                    </span>
+                                </div>
+                                <div class="input-group" *ngIf="isMultiCurrency && !IsCurrencyCode">
+                                    <input class="form-control"
+                                           type="text"
+                                           mask="comma_separator"
+                                           [(ngModel)]="model.multiCurrencyUnitCost"
+                                           (input)="calculateTotalItemByMultiCurrency()"
+                                           name="multiunitCost"
+                                           step="any"
+                                           value="0"
+                                           min="0"
+                                           [placeholder]="l('UnitCost')">
+                                    <span class="input-group-btn">
+                                        <button class="btn btn-default">{{multiCurrency}}</button>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2" *ngIf="canSeePrice">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("Discount")}}%
+                                </label>
+                                <input class="form-control"
+                                       type="number"
+                                       (input)="calculateTotalItem()"
+                                       name="discountRate"
+                                       [(ngModel)]="model.discountRate"
+                                       step="any"
+                                       min="0"
+                                       [placeholder]="l('Discount')">
+                            </div>
+                        </div>
+                        <div class="col-md-4" *ngIf="canSeePrice">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("Total")}}
+                                </label>
+                                <div class="input-group" style="margin-bottom: 5px;" *ngIf="!useExchangeRate || IsCurrencyCode">
+                                    <input class="form-control"
+                                           type="number"
+                                           name="total"
+                                           [(ngModel)]="model.total"
+                                           disabled
+                                           [placeholder]="l('Total')">
+                                    <span class="input-group-btn">
+                                        <button class="btn btn-default">{{currency}}</button>
+                                    </span>
+                                </div>
+                                <div class="input-group" *ngIf="isMultiCurrency && !IsCurrencyCode">
+                                    <input class="form-control"
+                                           type="number"
+                                           name="multitotal"
+                                           [(ngModel)]="model.multiCurrencyTotal"
+                                           disabled
+                                           [placeholder]="l('Total')">
+                                    <span class="input-group-btn">
+                                        <button class="btn btn-default">{{multiCurrency}}</button>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              [saveTitle]="l('Done')"
+                              (saveClose)="onSubmit(saleOrderEditItemForm, false)" >
+
+                </footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

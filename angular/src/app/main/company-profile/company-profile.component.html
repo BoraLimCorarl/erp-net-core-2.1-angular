@@ -1,0 +1,1060 @@
+<div [@routerTransition]>
+    <div class="m-subheader ">
+        <div class="flex flex-wrap justify-content-between m-portlet__head">
+            <div class="m-portlet__head-caption portlet-custom-header px-3">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text m--font-brand">
+                        <span>{{l('CompanyProfile')}}</span>
+                    </h3>
+                </div>
+            </div>
+            <div class="flex align-items-center">
+                <button (click)="downloadDebugFile()" class="btn btn-danger" *ngIf="model.isDebug">
+                    <i class="flaticon-graphic-1"></i>
+                    {{l('DownloadDebugFile')}}
+                </button>
+                <a [routerLink]="['/app/main/company-profile/edit']" class="btn btn-primary" *ngIf="canEdit">
+                    <i class="icon-note"></i>
+                    {{l('EditCompanyProfile')}}
+                </a>
+            </div>
+        </div>
+
+        <!-- <div class="d-flex align-items-center">
+            <div class="mr-auto col-xs-6">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("CompanyProfile")}}</span>
+                </h3>
+            </div>
+            <div class="col-xs-6 text-right">
+                <button (click)="downloadDebugFile()" class="btn btn-danger">
+                    <i class="flaticon-graphic-1"></i>
+                    {{l('DownloadDebugFile')}}
+                </button>
+                <a [routerLink]="['/app/main/company-profile/edit']" class="btn btn-primary" *ngIf="canEdit">
+                    <i class="icon-note"></i>
+                    {{l('EditCompanyProfile')}}
+                </a>
+            </div>
+        </div> -->
+    </div>
+    <div class="m-content" [busyIf]="loading">
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__body">
+                <div class="custom-tap">
+                    <span class="corarl-tap" [ngClass]="{'tap-active' : activeTap == 'companyProfile'}"
+                        (click)="activeTap = 'companyProfile'">
+                        {{l('CompanyProfile')}}
+                    </span>
+                    <span class="corarl-tap" [ngClass]="[activeTap == 'defaultValue' ? 'tap-active' : '']"
+                        (click)="activeTap = 'defaultValue'">
+                        {{l('DefaultValue')}}
+                    </span>
+                    <span class="corarl-tap" [hidden]="!hasAccountingFeature"
+                        [ngClass]="[activeTap == 'defaultAccount' ? 'tap-active' : '']"
+                        (click)="activeTap = 'defaultAccount'">
+                        {{l('DefaultAccount')}}
+                    </span>
+                    <span class="corarl-tap" [ngClass]="[activeTap == 'autoSequence' ? 'tap-active' : '']"
+                        (click)="activeTap = 'autoSequence'">
+                        {{l('AutoSequence')}}
+                    </span>
+                    <span class="corarl-tap" [ngClass]="[activeTap == 'financialPeriod' ? 'tap-active' : '']"
+                        (click)="activeTap = 'financialPeriod'">
+                        {{l('FinancialPeriod')}}
+                    </span>
+                    <span class="corarl-tap" [ngClass]="[activeTap == 'other' ? 'tap-active' : '']"
+                        (click)="activeTap = 'other'">
+                        {{l('Other')}}
+                    </span>
+                </div>
+                <div [ngSwitch]="activeTap">
+                    <div *ngSwitchCase="'companyProfile'">
+                        <!-- Company Info -->
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('CompanyInfo')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="row align-items-center">
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Logo')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            <img  [src]="blankItemImageUrl"
+                                                    alt="Image"
+                                                    style="margin: 10px 0px; max-height: 140px; max-width: 140px;"
+                                                    [ngClass]="{border:!model.imageId}"
+                                                    id="image" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('CompanyName')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.name}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('CompanySubdomain')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{tenancyName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('LegalName')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.legalName}}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('BusinessId')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.businessId}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Contact Info -->
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('ContactInfo')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="row align-items-center">
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('PhoneNumber')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.phoneNumber}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Email')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.email}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Website')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.website}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Company Address -->
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('CompanyAddress')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="row align-items-center">
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Street')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.companyAddress.street}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('City')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.companyAddress.cityTown}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Province')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.companyAddress.province}}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('PostalCode')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.companyAddress.postalCode}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Country')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.companyAddress.country}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Legal Address -->
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('LegalAddress')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="row align-items-center">
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Street')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.legalAddress.street}}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('City')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.legalAddress.cityTown}}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Province')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.legalAddress.province}}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('PostalCode')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.legalAddress.postalCode}}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Country')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.legalAddress.country}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div *ngSwitchCase="'defaultValue'">
+                        <!-- Default Value -->
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('DefaultValue')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="row align-items-center">
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Location')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.location?.locationName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12" *ngIf="hasClassFeature">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Class')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.class?.className}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12" *ngIf="hasTaxFeature">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Tax')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.tax?.taxName}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!--POS-->
+                        <div class="m-portlet__head" *ngIf="hasPosFeature">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('POS')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body" *ngIf="hasPosFeature">
+                            <div class="row align-items-center">
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Property')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.property?.name}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('POSCurrency')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.posCurrency?.name}}
+                                            ({{model.posCurrency?.code}} - {{model.posCurrency?.symbol}})
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                    <div *ngSwitchCase="'defaultAccount'" [hidden]="!hasAccountingFeature">
+                        <!-- Default Value -->
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('DefaultValue')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="row align-items-center">
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('UseDefaultChartAccount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            <div class="m-checkbox-list">
+                                                <label for="CreateTenant_UseDefaultChartAccount" class="m-checkbox">
+                                                    <input id="CreateTenant_UseDefaultChartAccount" type="checkbox"
+                                                        name="UseDefaultChartAccount"
+                                                        [(ngModel)]="model.useDefaultAccount" disabled />
+                                                    <span></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('SaleAllowanceAccount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.saleAllowanceAccount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('RoundDigitAccount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.roundDigitAccount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('VendorAccount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.vendorAccount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('CustomerAccount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.customerAccount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12" *ngIf="model.isMultiCurrency">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('ExchangeLossAndGain')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.exchangeLossAndGain?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                        <!-- item Issue info -->
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('ItemIssue')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="row align-items-center">
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Transfer')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.itemIssueTransfer?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Adjustment')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.itemIssueAdjustment?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Other')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.itemIssueOther?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('VendorCreditPurchaseReturn')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.itemIssueVendorCredit?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('PhysicalCount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.itemIssuePhysicalCount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12" *ngIf="hasProductionFeature">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('RawProductionAccount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.rawProductionAccount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- item Receipt info -->
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('ItemReceipt')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="row align-items-center">
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('PurchaseAccount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.transitAccount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Transfer')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.itemRecieptTransfer?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Adjustment')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.itemRecieptAdjustment?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Other')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.itemRecieptOther?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('CustomerCreditSaleReturn')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.itemRecieptCustomerCredit?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('PhysicalCount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.itemRecieptPhysicalCount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12" *ngIf="hasProductionFeature">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('FinishProductionAccount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.finishProductionAccount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!--Paybill-->
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('PayBill')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="row align-items-center">
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('BillPaymentAccount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.billPaymentAccount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!--Bank-->
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('Bank')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="row align-items-center">
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('BankTransferAccount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.bankTransferAccount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!--Items-->
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('Items')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="row align-items-center">
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('InventoryAccount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.inventoryAccount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('COGSAccount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.cogsAccount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('RevneueAccount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.revenueAccount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('ExpenseAccount')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.expenseAccount?.accountName}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div *ngSwitchCase="'financialPeriod'">
+                        <!-- PeriodInfo Info -->
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('PeriodInfo')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="row align-items-center">
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('PeriodStart')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.accountCycle?.startDate | date: formatDate}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('PeriodEnd')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.accountCycle?.endDate | date: formatDate}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('RoundDigitForTotal')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.accountCycle?.roundingDigit}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('RoundDigitForUnitCost')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.accountCycle?.roundingDigitUnitCost}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('Currency')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.currency?.name}}
+                                            ({{model.currency?.code}} - {{model.currency?.symbol}})
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12" style="padding-top: 20px;" *ngIf="hasAccountingFeature">
+                                    <label class="m-checkbox">
+                                        <input type="checkbox" id="splitCashCreditPayment" class="md-check"
+                                            name="splitCashCreditPayment" disabled="disabled"
+                                            [(ngModel)]="model.splitCashCreditPayment">
+                                        {{l('SplitCashCreditPayment')}}
+                                        <span></span>
+                                    </label>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="hasCompanyProfileFeatureMultiCurrencies">
+                                    <div class="">
+                                        <label class="m-checkbox">
+                                            <input type="checkbox" id="isMultiCurrency" class="md-check" disabled
+                                                name="isMultiCurrency" [(ngModel)]="model.isMultiCurrency">
+                                            {{l('IsMultiCurrency')}}
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-12 col-xl-12"
+                                    *ngIf="model.isMultiCurrency && hasCompanyProfileFeatureMultiCurrencies">
+                                    <div class="form-group">
+                                        <div *ngFor="let v of itemList; let i = index; let first = first;"
+                                            class="form-group m-form__group row padding-bottom-0">
+                                            <div class="no-padding-rigth col-md-4">
+                                                <label *ngIf="first" class="m--hidden-mobile">
+                                                    <span style="font-weight:bold">{{l('Code')}}</span>
+                                                </label>
+                                                <label class="m--visible-mobile">
+                                                    <span style="font-weight:bold">{{l('Code')}}</span>
+                                                </label>
+                                                <div class="form-group">
+                                                    {{v.code}}
+                                                </div>
+                                            </div>
+
+                                            <div class="no-padding-rigth col-md-4">
+                                                <label *ngIf="first" class="m--hidden-mobile">
+                                                    <span style="font-weight:bold">{{l('Name')}}</span>
+                                                </label>
+                                                <label class="m--visible-mobile">
+                                                    <span style="font-weight:bold">{{l('Name')}}</span>
+                                                </label>
+                                                <div class="form-group">
+                                                    {{v.name}}
+                                                </div>
+                                            </div>
+
+                                            <div class="no-padding-rigth col-md-3">
+                                                <label *ngIf="first" class="m--hidden-mobile">
+                                                    <span style="font-weight:bold">{{l('Symbol')}}</span>
+                                                </label>
+                                                <label class="m--visible-mobile">
+                                                    <span style="font-weight:bold">{{l('Symbol')}}</span>
+                                                </label>
+                                                <div class="form-group">
+                                                    {{v.symbol}}
+                                                </div>
+                                            </div>
+
+                                            <div class="clearfix"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div *ngSwitchCase="'other'">
+                        <!-- Other -->
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('Other')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="row align-items-center">
+                                <div class="col-md-12">
+                                    <div class="form-group m-form__group row m-form__group row">
+                                        <div class="col-md-3 col-sm-4 col-xs-5">
+                                            {{l('DateFormat')}}
+                                        </div>
+                                        <div class="col-md-9 col-sm-8 col-xs-7">
+                                            {{model.formatDate?.name}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- <div class="col-md-12">
+        <div class="form-group m-form__group row m-form__group row">
+            <div class="col-md-3 col-sm-4 col-xs-5">
+                {{l('NumberFormat')}}
+            </div>
+            <div class="col-md-9 col-sm-8 col-xs-7">
+                {{model.formatNumber?.name}}
+            </div>
+        </div>
+    </div> -->
+
+                                <div class="col-md-12" style="padding-top: 20px;" *ngIf="hasProductionFeature">
+                                    <label class="m-checkbox">
+                                        <input type="checkbox" id="validateProductionNetWeight" class="md-check"
+                                               name="validateProductionNetWeight" disabled="disabled"
+                                               [(ngModel)]="model.validateProductionNetWeight">
+                                        {{l('ValidateProductionNetWeight')}}
+                                        <span></span>
+                                    </label>
+                                </div>
+                                <div class="col-md-12" *ngIf="hasProductionFeature">
+                                    <div class="m-checkbox-list">
+                                        <label class="m-checkbox">
+                                            <input id="productionSummaryQty" type="checkbox" name="productionSummaryQty"
+                                                   disabled [(ngModel)]="model.productionSummaryQty">
+                                            {{l("ProductionSummaryQty")}}
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="hasProductionFeature">
+                                    <div class="m-checkbox-list">
+                                        <label class="m-checkbox">
+                                            <input id="productionSummaryNetWeight" type="checkbox"
+                                                   name="productionSummaryNetWeight" disabled
+                                                   [(ngModel)]="model.productionSummaryNetWeight">
+                                            {{l("ProductionSummaryNetWeight")}}
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="hasItemFeatureTrackBatchs">
+                                    <div class="m-checkbox-list">
+                                        <label class="m-checkbox">
+                                            <input id="useBatchNo" type="checkbox" name="useBatchNo" disabled
+                                                   [(ngModel)]="model.useBatchNo">
+                                            {{l("UseBatchNo")}}
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12" *ngIf="hasExchangeRateFeature">
+                                    <div class="m-checkbox-list">
+                                        <label class="m-checkbox">
+                                            <input id="useExchangeRate" type="checkbox" name="useExchangeRate" disabled
+                                                   [(ngModel)]="model.useExchangeRate">
+                                            {{l("UseExchangeRate")}}
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div *ngSwitchCase="'autoSequence'">
+                        <!-- <div *ngIf="model.autoItemCode">                            
+                                <div class="row">
+                                    <div class="col-md-12 m-portlet__head">
+                                        <div class="m-portlet__head-caption portlet-custom-header">
+                                            <h5 class="m-portlet__head-text m--font-brand  padding-left-5">
+                                                {{l('UseAutoItemCode')}}
+                                            </h5>
+                                        </div>
+                                    </div>
+                                    <div class=" col-md-12 " >
+                                        <div class="m-portlet__body">
+                                            <div class="row c_border">
+                                                <div class="col-md-6 col-sm-3 margin-top-20px">
+                                                    <span>{{l('ItemCodeFormat')}}</span>
+                                                </div>
+                                                <div class="col-md-6 col-sm-9 height-55px">
+                                                    <div class="form-group">
+                                                        <div class="input-group margin-top-10px">
+                                                            <span>{{model.prifix}}{{model.itemCode}}</span>   
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>                            
+                        </div>                                                                       -->
+                        <div *ngIf="model.isAutoSequence">
+                            <div class="row" *ngFor="let auto of model.autoSequenceItems; let main = index">
+                                <div class="col-md-12 m-portlet__head"
+                                    *ngIf="auto.groupByName != 'Production' && auto.groupByName != 'Bank'
+                                                                            || (auto.groupByName == 'Production' && hasProductionFeature)
+                                                                            || (auto.groupByName == 'Bank' && hasBankFeature)">
+                                    <div class="m-portlet__head-caption portlet-custom-header">
+                                        <h5 class="m-portlet__head-text m--font-brand  padding-left-5">
+                                            {{l(auto.groupByName)}}
+                                        </h5>
+                                    </div>
+                                </div>
+                                <div class="col-md-12" *ngFor="let s of auto.items; let index = index">
+                                    <div class="m-portlet__body"
+                                        *ngIf="s.documentTypeName != 'POS' && s.documentTypeName != 'ProductionOrder' && s.documentTypeName != 'Bill' 
+                                    && s.documentTypeName != 'PayBill' && s.documentTypeName != 'Invoice' && s.documentTypeName != 'RecievePayment'
+                                    && s.documentTypeName != 'BankTransferOrder' && s.documentTypeName != 'Deposit' && s.documentTypeName != 'Withdraw' && s.documentTypeName != 'ProductionPlan'
+                                    && s.documentTypeName !='PhysicalCount' && s.documentTypeName != 'VendorCredit' && s.documentTypeName != 'CustomerCredit'
+                                    && s.documentTypeName !='PurchaseOrder'  && s.documentTypeName !='SaleOrder'
+                                                                      || (s.documentTypeName == 'POS' && hasPosFeature)
+                                                                      || (s.documentTypeName == 'Bill' && hasVendorsFeatureBills)
+                                                                      || (s.documentTypeName == 'PayBill' && hasVendorsFeaturePayBills)
+                                                                      || (s.documentTypeName == 'Invoice' && hasCustomerInvoiceFeature)
+                                                                      || (s.documentTypeName == 'RecievePayment' && hasCustomerReceivePaymentFeature)
+                                                                      || (s.documentTypeName == 'BankTransferOrder' && hasBankFeature )
+                                                                      || (s.documentTypeName == 'Withdraw' && hasBankBankTransactions)
+                                                                      || (s.documentTypeName == 'Deposit' && hasBankBankTransactions)
+                                                                      || (s.documentTypeName == 'ProductionPlan' && hasProductionFeatureProductionPlan)
+                                                                      || (s.documentTypeName !='PhysicalCount' && hasCustomersPhysicalCountFeature)
+                                                                      || (s.documentTypeName !='VendorCredit' && hasVendorsFeatureBills)
+                                                                      || (s.documentTypeName !='CustomerCredit' && hasCustomerInvoiceFeature)
+                                                                      || (s.documentTypeName !='PurchaseOrder' && hasVendorsPurchaseOrderFeature)
+                                                                      || (s.documentTypeName !='SaleOrder' && hasSaleOrderFeature)
+                                                                      ||(s.documentTypeName == 'ProductionOrder' && hasProductionFeature)">
+                                        <div class="row c_border">
+                                            <div class="col-md-6 col-sm-3 margin-top-20px">
+                                                <span
+                                                    *ngIf="s.documentType != 3 && s.documentType != 11">{{l(s.documentTypeName)}}</span>
+                                                <span *ngIf="s.documentType == 11">{{l("PurchaseReturn")}}</span>
+                                                <span *ngIf="s.documentType ==3">{{l("SaleReturn")}}</span>
+                                            </div>
+                                            <div class="col-md-6 col-sm-9 height-55px">
+                                                <div class="form-group">
+                                                    <div class="input-group margin-top-10px">
+                                                        <span *ngIf="s.customFormat">{{s.defaultPrefix}}</span>
+                                                        <span *ngIf="s.customFormat">{{s.yearFormatString}}</span>
+                                                        <span *ngIf="s.customFormat">{{s.symbolFormat}}</span>
+                                                        <span *ngIf="s.customFormat">{{s.numberFormat}}</span>
+                                                        <span *ngIf="!s.customFormat">{{l("Custom")}}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div *ngIf="!model.isAutoSequence">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h5>{{l("UseAutoSequence")}}</h5>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="text-right" *ngIf="!model.isAutoSequence">
+                                        {{l("None")}}
+                                    </div>
+                                    <span *ngIf="model.isAutoSequence" style="float:right;padding-right:25px">
+                                        <label style="width: 20px; height: 20px;" class="m-checkbox">
+                                            <input type="checkbox" id="autoSequence" class="md-check"
+                                                [(ngModel)]="model.isAutoSequence" name="autoSequence">
+                                            <span></span>
+                                        </label>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

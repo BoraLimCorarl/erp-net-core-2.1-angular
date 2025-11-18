@@ -1,0 +1,170 @@
+<div [busyIf]="loading">
+<form #custmerSignUpForm="ngForm"
+    autocomplete="off"
+    class="form form-validation m-form m-form--state"
+    role="form"
+    novalidate
+    *ngIf="active">
+    <div class="modal-header">
+        <h4 class="modal-title">
+            <span>{{l("CreateNewCustomerSignUp")}}</span>
+        </h4>
+        <button type="button" class="close" (click)="close(custmerSignUpForm)" [attr.aria-label]="l('Close')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="col-md-12">
+        <div *ngIf="saving">
+            <div class="alert alert-danger margin-top-15" *ngIf="(!custmerSignUpForm.valid) && (saving)">
+                <h4 class="block">
+                    <strong>
+                        {{l("CreateNewCustomerSignUp")}}
+                        {{l("Error")}}
+                    </strong>
+                </h4>
+                <ul>                           
+                    <li *ngIf="custmerSignUpForm.controls.firstName.invalid">
+                        {{l("FirstNameIsRequired")}}
+                    </li>   
+                    <li *ngIf="custmerSignUpForm.controls.lastName.invalid">
+                        {{l("LastNameIsRequired")}}
+                    </li>                                                            
+                    <li *ngIf="custmerSignUpForm.controls.position.invalid">
+                        {{l("PositionIsRequired")}}
+                    </li>   
+                    <li *ngIf="custmerSignUpForm.controls.email.invalid">
+                        {{l("EmailIsRequired")}}
+                    </li>   
+                    <li *ngIf="custmerSignUpForm.controls.companyOrStoreName.invalid">
+                        {{l("CompanyOrStoreNameRequired")}}
+                    </li>   
+                    <li *ngIf="custmerSignUpForm.controls.phoneNumber.invalid">
+                        {{l("PhoneNumberIsRequired")}}
+                    </li>     
+                    <li *ngIf="custmerSignUpForm.controls.description.invalid">
+                        {{l("BusinessIndustryAndDescriptionIsRequired")}}
+                    </li>                                                                      
+                </ul>
+            </div>
+        </div>
+    </div>
+  
+    <div class="modal-body">
+        
+        <div class="col-md-12">
+            <div class="row">              
+                <div class="col-md-6">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !custmerSignUpForm.value.firstName && saving }">
+                        <label for="firstName" class="form-control-label">
+                            {{l("FirstName")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                                type="text"
+                                name="firstName"
+                                required
+                                [(ngModel)]="model.firstName"
+                                [placeholder]="l('EnterFirstName')">
+                    </div>
+                </div>    
+                <div class="col-md-6">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !custmerSignUpForm.value.lastName && saving }">
+                        <label for="lastName" class="form-control-label">
+                            {{l("LastName")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                                type="text"
+                                name="lastName"
+                                required
+                                [(ngModel)]="model.lastName"
+                                [placeholder]="l('EnterLastName')">
+                    </div>
+                </div>    
+                
+                <div class="col-md-6">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !custmerSignUpForm.value.email && saving }">
+                        <label for="email" class="form-control-label">
+                            {{l("Email")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                                type="text"
+                                name="email"
+                                required
+                                [(ngModel)]="model.email"
+                                [placeholder]="l('EnterEmail')">
+                    </div>
+                </div>
+                <div class="col-md-6">                    
+                    <div class="form-group" [ngClass]="{ 'has-danger': !custmerSignUpForm.value.companyOrStoreName && saving }">
+                        <label for="companyOrStoreName" class="form-control-label">
+                            {{l("CompanyOrStoreName")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                                type="text"
+                                name="companyOrStoreName"
+                                required
+                                [(ngModel)]="model.companyOrStoreName"                         
+                                [placeholder]="l('EnterCompanyOrStoreName')">
+                    </div>
+                </div>   
+                
+                <div class="col-md-6">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !custmerSignUpForm.value.position && saving }">
+                        <label for="position" class="form-control-label">
+                            {{l("Position")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                                type="text"
+                                name="position"
+                                required
+                                [(ngModel)]="model.position"
+                                [placeholder]="l('EnterPosition')">
+                    </div>
+                </div>    
+                
+                <div class="col-md-6">
+                    <div class="form-group" [ngClass]="{'has-danger': !custmerSignUpForm.value.phoneNumber && saving }">
+                        <label for="name" class="form-control-label">
+                            {{l("PhoneNumber")}}<i class="required">*</i>
+                        </label>
+                        <input type="text"
+                               name="phoneNumber"
+                               required
+                               [(ngModel)]="model.phoneNumber"
+                               class="form-control"
+                               ng2TelInput
+                               [ng2TelInputOptions]="{initialCountry: 'kh'}"
+                               (hasError)="hasError($event)"
+                               (ng2TelOutput)="getNumber($event)"
+                               (countryChange)="onCountryChange($event)" />
+                    </div>
+                </div>
+                <div class="form-group col-md-12" [ngClass]="{'has-danger': !custmerSignUpForm.value.description && saving }">
+                    <label for="name" class="form-control-label">
+                        {{l("BusinessIndustryAndDescription")}}  <i class="required">*</i>
+                    </label>
+                    <input type="text"  class="form-control" name="description" [(ngModel)]="model.description" maxlength="100"
+                    required
+                    [placeholder]="l('BusinessIndustryAndDescription')"/>
+                </div> 
+       
+
+           </div>
+        </div>
+    </div>   
+    <div class="col-md-12">
+        <div class="text-right" style="float:right;padding-bottom: 15px;padding-top: 15px;">
+            <button class="btn btn-default" type="button" (click)="close(custmerSignUpForm)">
+                <i class="icon-close"></i>
+                {{l('Discard')}}
+            </button>
+            <button class="btn btn-primary" type="button" (click)="save(custmerSignUpForm)"
+                    [buttonBusy]="isLoading"
+                    [busyText]="l('SavingWithThreeDot')">
+                <i class="fa fa-save"></i>
+                {{l('Save')}}
+            </button>
+
+        </div>
+    </div>
+  </form> 
+</div>

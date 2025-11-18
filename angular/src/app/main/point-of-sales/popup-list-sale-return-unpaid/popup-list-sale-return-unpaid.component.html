@@ -1,0 +1,145 @@
+<div bsModal #ViewPopupPointOfSaleModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog"
+    aria-labelledby="ViewPopupPointOfSaleModal" aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form #viewPointOfSale="ngForm" autocomplete="off" class="form form-validation m-form m-form--state"
+                role="form" novalidate *ngIf="display">
+                <div class="item-back-ground margin-top-10 margin-bottom-10 row"
+                    style="margin-left: 15px;margin-right: 15px; height: 40px; padding-top: 0px !important;background-color: #F4F5FA !important;">
+                    <div class=" col-md-8 col-ms-8 col-8" style="margin-top: 10px;">
+                        {{l("ViewSaleReturn")}}
+                    </div>
+                    <div class="col-md-4 col-ms-4 col-4" style="margin-bottom: 15px; margin-top: 5px;">
+                        <div class="btn-group" style="float: right;">
+                            <a href="javascript:;" style="font-size: 30px;float: right;" class="icon-close-box"
+                                (click)="close1(viewPointOfSale)"></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="align-items-center" [busyIf]="primengTableHelper.isLoading">
+                        <div class="primeng-datatable-container">
+                            <p-table #dataTable [value]="saleReturnList" [scrollable]="true"
+                                [scrollHeight]="innerHeight+'px'"
+                                rows="{{primengTableHelper.defaultRecordsCountPerPage}}" [paginator]="false"
+                                [lazy]="true" [responsive]="primengTableHelper.isResponsive">
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th [style.width]="tableWidth.action"></th>
+
+                                        <th [style.width]="tableWidth.no">
+                                            {{l('No')}}
+                                        </th>
+                                        <th [style.width]="tableWidth.date" pSortableColumn="date">
+                                            {{l('Date')}}
+
+                                        </th>
+                                        <th [style.width]="tableWidth.transactionNo" pSortableColumn="journalNo">
+                                            {{l('TransactionNo')}}
+
+                                        </th>
+                                        <th [style.width]="tableWidth.customer">
+                                            {{l('Customer')}}
+                                        </th>
+                                        <th [style.width]="tableWidth.location">{{l('Location')}} </th>
+                                        <th [style.width]="tableWidth.total" pSortableColumn="total">
+                                            {{l('Total')}}
+
+                                        </th>
+
+                                        <th [style.width]="tableWidth.user">
+                                            {{l('User')}}
+                                        </th>
+                                        <th pSortableColumn="status" [style.width]="tableWidth.status">
+                                            {{l('Status')}}
+
+                                        </th>
+                                        <th style="width: 100px">{{l('Paid')}}</th>
+
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                    <tr>
+                                        <td [style.width]="tableWidth.action">
+                                            <a *ngIf="viewSaleReturn" style="float: right;" href="javascript:;"
+                                                (click)="close1(viewPointOfSale,record)"
+                                                [routerLink]="['/app/main/point-of-sales/viewSaleReturn',record.id]">
+                                                <i class="icon-eye blue"></i>
+                                            </a>
+                                        </td>
+                                        <td [style.width]="tableWidth.no">
+                                            <span class="ui-column-title">{{l('No')}}</span>
+                                            {{i + 1 + indexPage}}
+                                        </td>
+                                        <td [style.width]="tableWidth.date">
+                                            <span class="ui-column-title">{{l('Date')}}</span>
+                                            {{record.date | date: formatDate}}
+                                        </td>
+                                        <td [style.width]="tableWidth.transactionNo">
+                                            <span class="ui-column-title">{{l('TransactionNo')}}</span>
+                                            <span>
+                                                <span>{{record.journalNo}}</span>
+                                                <br class="m--hidden-mobile" />
+                                                <span
+                                                    class="m-badge m-badge--wide default margin-right-10 margin-left-0"
+                                                    *ngIf="record.accountName != null">{{record.accountName}}</span>
+                                            </span>
+                                        </td>
+                                        <td [style.width]="tableWidth.customer">
+                                            <span class="ui-column-title">{{l('Customer')}}</span>
+                                            <span>{{record.customer.customerName}}</span>
+                                        </td>
+                                        <td [style.width]="tableWidth.location">
+                                            <span class="ui-column-title">{{l('Location')}}</span>
+                                            {{record.locationName}}
+                                        </td>
+                                        <td [style.width]="tableWidth.total">
+                                            <span class="ui-column-title">{{l('Total')}}</span>
+                                            <span
+                                                *ngIf="record.typeCode == 8">-</span>{{record.total | numberFilter : false}}
+                                            {{ multiCurrencyCode}}
+                                        </td>
+                                        <td [style.width]="tableWidth.user">
+                                            <span class="ui-column-title">{{l('User')}}</span>
+                                            {{record.user.userName}}
+                                        </td>
+                                        <td [style.width]="tableWidth.status">
+                                            <span class="ui-column-title">{{l('Status')}}</span>
+                                            <journal-color-status [statusCode]="record.status"
+                                                [showMore]="record.status != 3 ? true : false"></journal-color-status>
+                                        </td>
+
+                                        <td  style="width: 100px;">
+                                            <span class="ui-column-title">{{l('PaidStatusCode')}}</span>
+                                            <paid-color-status [paidStatusCode]="record.paidStatus"></paid-color-status>
+                                        </td>
+
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage" let-columns>
+                                    <tr class="tr-color">
+                                        <td style="text-align:center" [attr.colspan]="8">
+                                            {{l("NoData")}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </div>
+                </div>
+                <div class="primeng-datatable-container">
+                    <div class="primeng-paging-container">
+                        <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}" #paginator
+                            (onPageChange)="getLists($event)" [totalRecords]="primengTableHelper.totalRecordsCount"
+                            [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                        </p-paginator>
+                        <span class="total-records-count">
+                            {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                        </span>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm()"></confirm-popup>

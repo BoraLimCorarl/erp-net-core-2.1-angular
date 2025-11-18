@@ -1,0 +1,602 @@
+<div [@routerTransition]>
+    <div class="m-subheader ">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("ViewSaleOrder")}}</span>
+                </h3>
+            </div>
+            <div class="text-right">
+                <button *ngIf="canDelete && model.status != 3 && model.status != 4" class="btn btn-danger"
+                        (click)="delete(model)">
+                    <i class="icon-trash"></i>
+                    {{l('Delete')}}
+                </button>
+                <button *ngIf="canVoid && model.status == 2 && model.receiveStatus == 4"
+                        class="btn btn-warning"
+                        (click)="updateToVoid(model)">
+                    <i class="icon-void icons"></i>
+                    {{l('Void')}}
+                </button>
+                <button *ngIf="canClose && model.status ==2"
+                        class="btn btn-info"
+                        (click)="updateToClose(model)">
+                    <i class="icon-ban icons"></i>
+                    {{l('Close')}}
+                </button>
+                <button *ngIf="canPublish && (model.status == 3 || model.status == 4)"
+                        class="btn btn-primary"
+                        (click)="updateToPublish(model)">
+                    <i class="icon-check icons"></i>
+                    {{l('Publish')}}
+                </button>
+                <button *ngIf="canEdit && model.status != 3 && model.status != 4" class="btn btn-primary"
+                        [routerLink]="['/app/main/sale-orders/edit', model.id]">
+                    <i class="icon-note"></i>
+                    {{l('Edit')}}
+                </button>
+                <button class="btn btn-primary" (click)="printSaleOrder()">
+                    <i class="fa fa-print"></i>
+                    {{l("Print")}}
+                </button>
+                <button class="btn btn-primary" (click)="backToPrevious()">
+                    <i class="icon-action-undo"></i>
+                    {{l('Back')}}
+                </button>
+            </div>
+        </div>
+    </div>
+    <form #createSaleForm="ngForm"
+          autocomplete="off"
+          class="form m-content form-validation"
+          role="form"
+          [busyIf]="loading"
+          novalidate>
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption portlet-custom-header">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l('SaleOrderInfo')}}
+                        <receive-color-status [statusCode]="model.receiveStatus"></receive-color-status>
+                        <journal-color-status [statusCode]="model.status"></journal-color-status>
+                    </h5>
+                </div>
+                <div class="margin-top-20">
+                    <a href="javascript:;" *ngIf="!moreSetting" (click)="moreSetting = !moreSetting">
+                        <i class="icon-settings"></i>
+                        {{l('MoreSettings')}}
+                    </a>
+                    <a href="javascript:;" *ngIf="moreSetting" (click)="moreSetting = !moreSetting">
+                        <i class="icon-settings"></i>
+                        {{l('LessSettings')}}
+                    </a>
+                </div>
+            </div>
+            <div class="m-portlet__body">
+                <div class="align-items-center">
+                    <div class="form-group m-form__group row margin-top-10">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Location")}}:
+                                </label>
+                                <label>
+                                    {{model.location}}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("OrderNumber")}}:
+                                </label>
+                                <label>
+                                    {{model.orderNumber}}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Customer")}}:
+                                </label>
+                                {{model.customer?.customerName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("SaleType")}}:
+                                </label>
+                                {{model.saleTransactionType?.transactionTypeName}}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Reference")}}:
+                                </label>
+                                <label>{{model.reference}}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("OrderDate")}}:
+                                </label>
+                                <label>
+                                    {{orderDate | date: formatDate}}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("ETA")}}:
+                                </label>
+                                <label>
+                                    {{eTd | date: formatDate}}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Currency")}}:
+                                </label>
+                                <label>
+                                    {{model.currency?.code}}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="showExchangeRate">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("UseCurrency")}}:
+                                </label>
+                                {{model.multiCurrency?.code}}
+                            </div>
+                        </div>
+                        <div class="col-md-3 no-padding-rigth" *ngIf="showExchangeRate">
+                            <div class="form-group">
+                                <label for="name" class="form-control-label bold">
+                                    {{l("ExchangeRate")}}:
+                                </label>
+                                {{displayExchangeRate}}
+                            </div>
+                        </div>
+                        <div class="billing-shpping col-md-12" *ngIf="moreSetting">
+                            <hr />
+                            <div class="form-group row">
+                                <div class="col-lg-6 form-group row">
+                                    <label class="col-md-12 bold">
+                                        {{l('BillingAddress')}}
+                                    </label>
+                                    <div class="col-md-12">
+                                        {{model.billingAddress.street}},
+                                        {{model.billingAddress.cityTown}},
+                                        {{model.billingAddress.province}},
+                                        {{model.billingAddress.postalCode}},
+                                        {{model.billingAddress.country}}
+                                    </div>
+                                </div>
+                                <div class="col-lg-6 form-group row">
+                                    <div class="col-md-12 bold">
+                                        {{l('ShippingAddress')}}
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            {{model.shippingAddress.street}},
+                                            {{model.shippingAddress.cityTown}},
+                                            {{model.shippingAddress.province}},
+                                            {{model.shippingAddress.postalCode}},
+                                            {{model.shippingAddress.country}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="m-portlet__body">
+                <div class="align-items-center">
+
+                    <div class="custom-tap">
+                        <span class="corarl-tap"
+                              [ngClass]="[activeTap == 1 ? 'tap-active' : '']"
+                              (click)="tabClick(1)">
+                            {{l('ItemInfo')}}
+                        </span>
+                        <span class="corarl-tap"
+                              [ngClass]="[activeTap == 2 ? 'tap-active' : '']"
+                              (click)="tabClick(2)">
+                            {{l('DeliverySchedule')}}
+                        </span>
+                    </div>
+                    <ng-container *ngIf="activeTap == 1">
+                        <!-- Item Info -->
+                        <div class="flex justify-content-end" *ngIf="IsMultiCurrency">
+                            <a href="javascript:;" *ngIf="!IsCurrency" (click)="IsCurrency = !IsCurrency">
+                                <i class="icon-retweet"></i>
+                                {{symbol}}
+                            </a>
+                            <a href="javascript:;" *ngIf="IsCurrency" (click)="IsCurrency = !IsCurrency">
+                                <i class="icon-retweet"></i>
+                                {{symbolMultiCurrrency}}
+                            </a>
+                        </div>
+                        <div class="align-items-center">
+                            <div class="form-group m-form__group alert alert-warning margin-bottom-15" *ngIf="!model.saleOrderItems || model.saleOrderItems.length == 0">
+                                {{l("NoData")}}
+                            </div>
+                            <div *ngFor="let v of model.saleOrderItems; let i = index; let first = first;"
+                                 class="form-group m-form__group row padding-bottom-0">
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label *ngIf="first" class="m--hidden-mobile bold">
+                                            {{l('Item')}}
+                                        </label>
+                                        <label class="m--visible-mobile bold">
+                                            {{l('Item')}}
+                                        </label>
+                                        <div>{{v.item?.itemCode + ' - ' + v.item?.itemName}}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label *ngIf="first" class="m--hidden-mobile bold">
+                                            {{l('Description')}}
+                                        </label>
+                                        <label class="m--visible-mobile bold">
+                                            {{l('Description')}}
+                                        </label>
+                                        <div>{{v.description}}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label *ngIf="first" class="m--hidden-mobile bold">
+                                            {{l('Tax')}}
+                                        </label>
+                                        <label class="m--visible-mobile bold">
+                                            {{l('Tax')}}
+                                        </label>
+                                        <div>{{v.tax.taxName}}</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-1">
+                                    <div class="form-group">
+                                        <label *ngIf="first" class="m--hidden-mobile bold">
+                                            {{l('Qty')}}
+                                        </label>
+                                        <label class="m--visible-mobile bold">
+                                            {{l('Qty')}}
+                                        </label>
+                                        <div>
+                                            {{v.qty}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-1">
+                                    <div class="form-group">
+                                        <label *ngIf="first" class="m--hidden-mobile bold">
+                                            {{l('Remain')}}
+                                        </label>
+                                        <label class="m--visible-mobile bold">
+                                            {{l('Remain')}}
+                                        </label>
+                                        <div>
+                                            {{v.remain}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-1" *ngIf="canSeePrice && !IsCurrency">
+                                    <div class="form-group">
+                                        <label *ngIf="first" class="m--hidden-mobile bold">
+                                            {{l('UnitCost')}}
+                                        </label>
+                                        <label class="m--visible-mobile bold">
+                                            {{l('UnitCost')}}
+                                        </label>
+                                        <div>
+                                            {{format_Number(v.unitCost, roundingDigitUnitCost) }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-1" *ngIf="canSeePrice && IsCurrency">
+                                    <div class="form-group">
+                                        <label *ngIf="first" class="m--hidden-mobile bold">
+                                            {{l('UnitCost')}}
+                                        </label>
+                                        <label class="m--visible-mobile bold">
+                                            {{l('UnitCost')}}
+                                        </label>
+                                        <div>
+                                            {{v.multiCurrencyUnitCost | numberFilter}}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-1">
+                                    <div class="form-group">
+                                        <label *ngIf="first" class="m--hidden-mobile bold">
+                                            {{l('Discount')}}
+                                        </label>
+                                        <label class="m--visible-mobile bold">
+                                            {{l('Discount')}}
+                                        </label>
+                                        <div>
+                                            {{v.discountRate}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-1" *ngIf="canSeePrice && !IsCurrency">
+                                    <div class="form-group">
+                                        <label *ngIf="first" class="m--hidden-mobile bold">
+                                            {{l('Total')}}
+                                        </label>
+                                        <label class="m--visible-mobile bold">
+                                            {{l('Total')}}
+                                        </label>
+                                        <div>
+                                            {{v.total | numberFilter}}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-1" *ngIf="canSeePrice && IsCurrency">
+                                    <div class="form-group">
+                                        <label *ngIf="first" class="m--hidden-mobile bold">
+                                            {{l('Total')}}
+                                        </label>
+                                        <label class="m--visible-mobile bold">
+                                            {{l('Total')}}
+                                        </label>
+                                        <div>
+                                            {{v.multiCurrencyTotal | numberFilter}}
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="clearfix"></div>
+                            <!-- Sub total item -->
+                            <div class="form-group m-form__group row border-top-1-p10" *ngIf="canSeePrice  && !IsCurrency">
+                                <div class="col-md-9 text-right col-sm-6 bold">
+                                    {{l('SubTotal')}}
+                                </div>
+                                <div class="col-md-3 sub-total col-sm-6">
+                                    {{model.subTotal | numberFilter: true}}
+                                </div>
+                                <div class="col-md-9 text-right col-sm-6 bold">
+                                    {{l('Tax')}}
+                                </div>
+                                <div class="col-md-3 sub-total col-sm-6">
+                                    {{model.tax | numberFilter: true}}
+                                </div>
+                                <div class="col-md-9 text-right col-sm-6 bold">
+                                    {{l('Total')}}
+                                </div>
+                                <div class="col-md-3 total col-sm-6">
+                                    {{model.total | numberFilter: true}}
+                                </div>
+                            </div>
+
+                            <div class="form-group m-form__group row border-top-1-p10" *ngIf="canSeePrice && IsCurrency">
+                                <div class="col-md-9 text-right col-sm-6 bold">
+                                    {{l('SubTotal')}}
+                                </div>
+                                <div class="col-md-3 sub-total col-sm-6">
+                                    {{model.multiCurrencySubTotal | numberFilter: false}} <span>{{symbolMultiCurrrency}}</span>
+                                </div>
+                                <div class="col-md-9 text-right col-sm-6 bold">
+                                    {{l('Tax')}}
+                                </div>
+                                <div class="col-md-3 sub-total col-sm-6">
+                                    {{model.tax | numberFilter: false}} <span>{{symbolMultiCurrrency}}</span>
+                                </div>
+                                <div class="col-md-9 text-right col-sm-6 bold">
+                                    {{l('Total')}}
+                                </div>
+                                <div class="col-md-3 total col-sm-6">
+                                    {{model.multiCurrencyTotal | numberFilter: false}} <span>{{symbolMultiCurrrency}}</span>
+                                </div>
+                            </div>
+
+                            <div class="clearfix"></div>
+                        </div>
+                        <!-- Memo Info -->
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <h5 class="m-portlet__head-text m--font-brand">
+                                    {{l('Memo')}}
+                                </h5>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="col-md-12 row">
+                                <div class="form-group">
+                                    <p [innerHTML]="model.memo"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                    <ng-container *ngIf="activeTap == 2">
+
+                        <div class="item-back-ground p-3 m-0">
+                            <div class="flex justify-content-end">
+                                <a class="btn btn-primary btn-sm"
+                                   [routerLink]="['/app/main/delivery-schedules/create']"
+                                   [queryParams]="{id: model.id}"
+                                   *ngIf="canCreateDeliverySchedule">
+                                    <i class="icon-plus icons"></i>
+                                    {{l('CreateDeliverySchedule')}}
+                                </a>
+                            </div>
+                        </div>
+
+
+                        <div class="m-portlet__body">
+                            <!-- BEGIN PORTLET-->
+                            <div class="row align-items-center pb-5">
+                                <div class="primeng-datatable-container table-responsive">
+                                    <p-table #dataTable
+                                             [value]="deliverySchedules"
+                                             [paginator]="false"
+                                             [scrollable]="true"
+                                             [responsive]="primengTableHelper.isResponsive">
+                                        <ng-template pTemplate="header">
+                                            <tr>
+                                                <th width="90">
+                                                    {{l('Actions')}}
+                                                </th>
+                                                <th width="80">
+                                                    {{l('No')}}
+                                                </th>
+                                                <th>
+                                                    {{l('InitialDeliveryDate')}}
+                                                </th>
+                                                <th>
+                                                    {{l('FinalDeliveryDate')}}
+                                                </th>
+                                                <th>
+                                                    {{l('DeliveryNo')}}
+                                                </th>
+                                                <th>
+                                                    {{l('Reference')}}
+                                                </th>
+                                                <th>
+                                                    {{l('Description')}}
+                                                </th>
+                                                <th>{{l('DeliveryStatus')}}</th>
+                                                <th>{{l('Status')}}</th>
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                            <tr>
+                                                <td width="90">
+                                                    <span class="ui-column-title">{{l('Actions')}}</span>
+                                                    <div class="btn-group dropdown" dropdown>
+                                                        <button dropdownToggle class="dropdown-toggle btn btn-xs btn-primary">
+                                                            <i class="fa fa-cog"></i><span class="caret"></span>
+                                                        </button>
+                                                        <ul class="dropdown-menu" *dropdownMenu>
+                                                            <li *ngIf="canViewDeliverySchedule">
+                                                                <a href="javascript:;" [routerLink]="['/app/main/delivery-schedules/detail/', record.id]">
+                                                                    <i class="icon-eye"></i>
+                                                                    {{l('View')}}
+                                                                </a>
+                                                            </li>
+                                                            <li *ngIf="canEditDeliverySchedule && record.status != 3 && record.status != 4">
+                                                                <a href="javascript:;" [routerLink]="['/app/main/delivery-schedules/edit/', record.id]" [queryParams]="{saleOrderId: model.id}">
+                                                                    <i class="icon-note icons"></i>
+                                                                    {{l('Edit')}}
+                                                                </a>
+                                                            </li>
+                                                            <li *ngIf="canDeleteDeliverySchedule && record.status != 3 && record.status != 4">
+                                                                <a href="javascript:;" (click)="deleteDeliverySchedule(record, i)">
+                                                                    <i class="icon-trash icons"></i>
+                                                                    {{l('Delete')}}
+                                                                </a>
+                                                            </li>
+                                                            <li *ngIf="canCloseDeliverySchedule && record.status == 2">
+                                                                <a href="javascript:;" (click)="updateDeliveryScheduleToClose(record, i)">
+                                                                    <i class="icon-ban icons"></i>
+                                                                    {{l('Close')}}
+                                                                </a>
+                                                            </li>
+                                                            <li *ngIf="canVoidDeliverySchedule && record.status == 2 && record.receiveStatus == 4">
+                                                                <a href="javascript:;" (click)="updateDeliveryScheduleToVoid(record, i)">
+                                                                    <i class="icon-void icons"></i>
+                                                                    {{l('Void')}}
+                                                                </a>
+                                                            </li>
+                                                            <li *ngIf="canPublishDeliverySchedule && (record.status == 3 || record.status == 4)">
+                                                                <a href="javascript:;" (click)="updateDeliveryScheduleToPublish(record, i)">
+                                                                    <i class="icon-check icons"></i>
+                                                                    {{l('Publish')}}
+                                                                </a>
+                                                            </li>
+                                                            <li *ngIf="canUpdateInventoryStatus">
+                                                                <a href="javascript:;" (click)="updateInventoryStatus(record, i)">
+                                                                    <i class="icon-status_approved icons"></i>
+                                                                    {{l('UpdateDeliveryStatus')}}
+                                                                </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </td>
+                                                <td width="80">
+                                                    <span class="ui-column-title">{{l('No')}}</span>
+                                                    {{i + 1 + indexPage}}
+                                                </td>
+                                                <td>
+                                                    <span class="ui-column-title">{{l('InitialDeliveryDate')}}</span>
+                                                    {{record.initialDeliveryDate | date: formatDate}}
+                                                </td>
+                                                <td>
+                                                    <span class="ui-column-title">{{l('FinalDeliveryDate')}}</span>
+                                                    {{record.finalDeliveryDate | date: formatDate}}
+                                                </td>
+                                                <td>
+                                                    <span class="ui-column-title">{{l('DeliveryNo')}}</span>
+                                                    {{record.deliveryNo}}
+                                                </td>
+                                                <td>
+                                                    <span class="ui-column-title">{{l('Reference')}}</span>
+                                                    {{record.reference}}
+                                                </td>
+                                                <td>
+                                                    <span class="ui-column-title">{{l('Description')}}</span>
+                                                    {{record.description}}
+                                                </td>
+                                                <td>
+                                                    <span class="ui-column-title">{{l('DeliveryStatus')}}</span>
+                                                    <receive-color-status [statusCode]="record.receiveStatus"></receive-color-status>
+                                                </td>
+                                                <td>
+                                                    <span class="ui-column-title">{{l('Status')}}</span>
+                                                    <journal-color-status [statusCode]="record.status"
+                                                                          [showMore]="record.status != 3 || record.status != 4 ? true : false"
+                                                                          [canClose]="canClose"
+                                                                          (closeEvent)="updateToClose(record, i)"
+                                                                          (voidEvent)="updateToVoid(record, i)"
+                                                                          (draftEvent)="updateToDraft(record, i)"
+                                                                          (publishEvent)="updateToPublish(record, i)"
+                                                                          [canDraft]="canDraft"
+                                                                          [canVoid]="canVoid"
+                                                                          [canPublish]="canPublish"></journal-color-status>
+                                                </td>
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="emptymessage" let-columns>
+                                            <tr class="tr-color">
+                                                <td style="text-align:center"
+                                                    [attr.colspan]="11">
+                                                    {{l("NoData")}}
+                                                </td>
+                                            </tr>
+                                        </ng-template>
+                                    </p-table>
+
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<!--<print-sale-order #viewSaleOrderPrint></print-sale-order>-->
+<confirm-popup #confirmPopup (onSubmit)="confirm($event)"></confirm-popup>
+<confirm-password-popup #confirmPasswordPopupModal (onSubmit)="confirmPassword($event)"></confirm-password-popup>
+<confirm-popup #confirmDeliverySchedulePopup (onSubmit)="confirmDeliverySchedule($event)"></confirm-popup>
+<confirm-password-popup #confirmPasswordDeliverySchedulePopupModal (onSubmit)="confirmPasswordDeliverySchedule($event)"></confirm-password-popup>

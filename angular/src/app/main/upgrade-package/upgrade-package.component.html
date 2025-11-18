@@ -1,0 +1,111 @@
+
+<div [busyIf]="loading">
+
+    <div class="modal-header">
+        <h4 class="modal-title m-portlet__head-text m--font-brand">
+            <span>{{l("UpgradeInfo")}}</span>
+        </h4>
+        <button type="button" class="close" (click)="close()" [attr.aria-label]="l('Close')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body" style="overflow-x: auto;">
+        <table class="upgrade-package">
+            <tr>
+                <th>
+                    <h3>{{package.name}}</h3>
+                </th>
+                <ng-container *ngFor="let p of package.editions">
+                    <th class="width-130" [ngClass]="{'selected': p.editionId == editionId}" style="position: relative;">
+                        <i class="icon-check-circle"
+                           style="color: green; position: absolute; top: 3px; right: 3px; font-size: 18px;"
+                           *ngIf="p.editionId == editionId"></i>
+
+                        <div class="flex flex-column">
+                            <span class="font-16 startup-color">{{l(p.editionName)}}</span>
+
+                            <span class="business-color" *ngIf="p.discounts">
+                                <s> <span style="color:#333;">${{p.packagePrice}}</span></s>
+                            </span>
+
+                            <div *ngIf="isTrial || isExpired"><span class="font-22">${{p.totalPrice}}/</span> <small>{{l('Year')}}</small></div>
+
+                            <ng-container *ngIf="!isTrial && !isExpired">
+                                <ng-container *ngIf="p.editionId == editionId">
+                                    <div class="flex flex-column">
+                                        <div><span class="font-22">${{p.totalPrice}}/</span> <small>{{l('Year')}}</small></div>
+                                        <span>&nbsp;</span>
+                                    </div>
+                                </ng-container>
+                                <ng-container *ngIf="p.editionId != editionId">
+                                    <ng-container *ngIf="p.freeDayRemaining > 0">
+                                        <div class="flex flex-column">
+                                            <div><span class="font-22">${{p.totalPrice}}/</span> <small>{{l('Year')}}</small></div>
+                                            <small class="business-color" style="margin:0">+ {{l('NDay', p.freeDayRemaining)}}</small>
+                                        </div>
+                                    </ng-container>
+                                    <ng-container *ngIf="p.freeDayRemaining <= 0">
+                                        <div class="flex flex-column">
+                                            <div><span class="font-22">${{p.totalPrice}}</span></div>
+                                            <small class="business-color" style="margin:0">{{p.dayRemaining}} {{l('DayRemaining')}}</small>
+                                        </div>
+                                    </ng-container>
+                                </ng-container>
+                            </ng-container>
+
+                            <span *ngIf="hasExtraMonth">
+                                <ng-container *ngIf="p.upgradeExtraMonth <= 0">&nbsp;</ng-container>
+                                <small *ngIf="p.upgradeExtraMonth > 0" class="unlimited-color">+ {{l("NMonthFree", p.upgradeExtraMonth)}}</small>
+                            </span>
+
+                            <button type="button"
+                                    class="btn btn-primary"
+                                    (click)="select(p)"
+                                    [disabled]="p.sortOrder < selectedEdition.sortOrder"
+                                    *ngIf="isTrial">
+                                {{l('Subscribe')}}
+                            </button>
+                            <button type="button"
+                                    class="btn btn-primary"
+                                    (click)="select(p)"
+                                    [disabled]="p.sortOrder < selectedEdition.sortOrder"
+                                    *ngIf="p.editionId != editionId && !isTrial">
+                                {{l('Upgrade')}}
+                            </button>
+                            <button type="button"
+                                    class="btn btn-primary"
+                                    (click)="select(p)"
+                                    [disabled]="p.dayRemaining > 90"
+                                    *ngIf="p.editionId == editionId && !isTrial">
+                                {{l('Renew')}}
+                            </button>
+                        </div>
+                    </th>
+                </ng-container>
+            </tr>
+
+            <tr *ngFor="let f of package.features; let i=index">
+
+                <td>
+                    <span class="cell">{{l(f.featureName)}}</span>
+                </td>
+                <ng-container *ngFor="let e of package.editions">
+                    <td class="text-center"
+                        [ngClass]="{'selected': e.editionId == editionId}">
+                        <span *ngIf="getFeatureValue(f, e).value==='Yes'" class="cell"><i class="icon-check21" style="color:green;"></i></span>
+                        <span *ngIf="getFeatureValue(f, e).value==='No'" class="cell"><i class="icon-close2" style="color:red;"></i></span>
+                        <span *ngIf="getFeatureValue(f, e).value!=='Yes' && getFeatureValue(f, e).value!=='No'" class="cell">{{l(getFeatureValue(f, e).value)}}</span>
+                    </td>
+                </ng-container>
+            </tr>
+
+        </table>
+
+        <!--<div class="card mt-3 p-3 text-left">
+            <div><span class="red d-inline-block" style="width: 20px;">*</span> {{l('AdditionalUserPrice', "$12")}} </div>
+            <div><span class="red d-inline-block" style="width: 20px;">**</span> {{l('SetupAndTrainingPrice', "$15")}} </div>
+        </div>-->
+
+    </div>
+
+</div>

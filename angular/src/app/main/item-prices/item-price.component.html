@@ -1,0 +1,151 @@
+<div [@routerTransition]>
+    <div class="margin-top-15 margin-bottom-15"> </div>
+        <!-- Search Section-->
+        <filter-saction #filterSaction 
+                        [display]="display"
+                        (submitChange)="filterSubmit($event)"
+                        [filterText]="filter?.filter"
+                        [displayTransactionSaleType] = "true"
+                        [displayLocationFilter] = "true"
+                        [displayItemFilter]= "true"
+                        [displayCurrency] = "true"
+       ></filter-saction>
+   
+    <div class="m-portlet">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption portlet-custom-header">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text m--font-brand">
+                        <span>{{l('ItemPriceList')}}</span>
+                    </h3>
+                </div>
+
+                <div class="margin-top-button-list">
+                    <button type="button"
+                            (click)="display = true"
+                            class="btn btn-primary"
+                            [title]="l('Filter')">
+                        <i class="icon-filter"></i>
+                    </button>&nbsp;
+                    <div class="btn-group dropdown" dropdown *ngIf="canCreate || canViewItem">
+                        <button dropdownToggle class="dropdown-toggle btn btn-primary">
+                            <i class="fa fa-cog"></i><span class="caret"></span>
+                            {{l("ItemPrice")}}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                            <li *ngIf="canCreate">
+                                <a [routerLink]="['/app/main/item-price/create']">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateItemPrice')}}
+                                </a>
+                            </li>
+
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="m-portlet__body">
+            <!-- BEGIN PORTLET-->
+            <div class="align-items-center table-responsive" [busyIf]="primengTableHelper.isLoading">
+                <div class="table-responsive">
+                    <div class="primeng-datatable-container"  style="min-height:innerHeight+'px';">
+                        <p-table #dataTable
+                                 (onLazyLoad)="getLists($event)"
+                                 [value]="primengTableHelper.records"
+                                 rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                 [paginator]="false"
+                                 [scrollable]="true"
+                                 [scrollHeight]="innerHeight+'px'"
+                                 [lazy]="true"
+                                 [responsive]="primengTableHelper.isResponsive">
+                            <ng-template pTemplate="header">
+                                <tr>
+                                    <th style="width: 15%;">{{l('Actions')}}</th>
+                                    <th style="width: 15%;">
+                                        {{l('No')}}
+                                    </th>
+                                    <th>
+                                        {{l('SaleType')}}
+                                    </th>
+                                    <th>
+                                        {{l('CustomerType')}}
+                                    </th>
+                                    <th >
+                                        {{l('Location')}}
+                                    </th>
+
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                <tr>
+                                    <td style="width: 15%;">
+                                        <span class="ui-column-title">{{l('Actions')}}</span>
+                                        <div class="btn-group dropdown" dropdown>
+                                            <button dropdownToggle class="dropdown-toggle btn btn-xs btn-primary">
+                                                <i class="fa fa-cog"></i><span class="caret"></span>
+                                            </button>
+                                            <ul class="dropdown-menu" *dropdownMenu>
+                                                <li *ngIf="canEdit">
+                                                    <a [routerLink]="['/app/main/item-price/edit/', record.id]">
+                                                        <i class="icon-note icons"></i>
+                                                        {{l('Edit')}}
+                                                    </a>
+                                                </li>
+                                                <li *ngIf="canDelete">
+                                                    <a (click)="delete(record, i)" href="javascript:;">
+                                                        <i class="icon-trash icons"></i>
+                                                        {{l('Delete')}}
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                    <td style="width: 15%;">
+                                        <span class="ui-column-title">{{l('No')}}</span>
+                                        {{i + 1 + indexPage}}
+                                    </td>
+                                    <td>
+                                        <span class="ui-column-title">{{l('SaleType')}}</span>
+                                        {{record.saleType?.transactionTypeName}}
+                                    </td>
+                                    <td>
+                                        <span class="ui-column-title">{{l('CustomerType')}}</span>
+                                        {{record.customerType?.customerTypeName}}
+                                    </td>
+                                    <td>
+                                        <span class="ui-column-title">{{l('Location')}}</span>
+                                        {{record.location?.locationName}}
+                                    </td>
+
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="emptymessage" let-columns>
+                                <tr class="tr-color">
+                                    <td style="text-align:center"
+                                        [attr.colspan]="8">
+                                        {{l("NoData")}}
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+
+                        <div class="primeng-paging-container">
+                            <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                         #paginator
+                                         (onPageChange)="getLists($event, true)"
+                                         [totalRecords]="primengTableHelper.totalRecordsCount"
+                                         [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                            </p-paginator>
+                            <span class="total-records-count">
+                                {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- END PORTLET-->
+        </div>
+    </div>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm()"></confirm-popup>

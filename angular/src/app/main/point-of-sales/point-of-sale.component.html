@@ -1,0 +1,953 @@
+<div [@routerTransition] class="m-subheader" [busyIf]="loading">
+    <div class="row">           
+        <app-customer-pos [locationId]="locationId" *ngIf="isCustomer"></app-customer-pos>
+        <div  class="col-md-12" *ngIf="isSetting" style="margin-top: 10px;">
+            <div class="m-portlet">
+                <div class="m-portlet__head">
+                    <div class="m-portlet__head-caption portlet-custom-header">
+                        <div class="m-portlet__head-title">
+                            <h3 class="m-portlet__head-text m--font-brand">
+                                <span>{{l('Setting')}}</span>
+                            </h3>
+                        </div>
+                    </div>
+                </div>
+                <!-- BEGIN PORTLET-->
+                <div class="m-portlet__body">
+                    <div class="align-items-center primeng-datatable-container">
+                        <div class="primeng-datatable-container">
+                            <div (scroll)="onScroll($event)"
+                                 [ngStyle]="{'overflow': 'auto', 'height': innerHeight + 100 +'px', 'width': '100%', 'border':'1px dotted #ededed;' }">                               
+                               
+                                    <div class="col-md-6" >                    
+                                        <label class="m-checkbox">
+                                            <input type="checkbox"
+                                                   id="allowSelectCustomer"
+                                                   class="md-check"
+                                                   [(ngModel)]="modelCard.allowSelectCustomer"
+                                                   name="allowSelectCustomer">
+                                            <span></span>
+                                            {{l('AllowSelectCustomer')}}
+                                        </label>
+                                    </div>                                                             
+                                    <div class="col-md-6" >                    
+                                        <label class="m-checkbox">
+                                            <input type="checkbox"
+                                                   id="useMemberCard"
+                                                   class="md-check"
+                                                   [(ngModel)]="modelCard.useMemberCard"
+                                                   name="useMemberCard">
+                                            <span></span>
+                                            {{l('UseMemberCard')}}
+                                        </label>
+                                    </div> 
+                                                                 
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                    <footer-modal [saving]="loading"
+                                  [isUpdate]="true"
+                                  (saveClose)="savePOSSetting()"></footer-modal>
+                </div>
+            </div>
+        </div>
+       
+        <div class="col-md-12">
+            <div class="row">
+                <!--<div class="col-md-8" style="padding-right: 10px;">-->
+                <div class="col-md-8">
+                    <div class="row" *ngIf="!isPay && isPOS">
+                        <div class="col-md-12" style="margin-bottom: 10px; margin-top: 10px;">
+                            <div class="form-group m-form__group">
+                                <div class="input-group">
+                                    <div class="btn-group dropdown" dropdown style="border-left-width: 0px;border-right-width: 0px;
+                                                 border-top-right-radius: 0rem;
+                                                 border-bottom-right-radius:0rem;
+                                                 border-color: white;">
+                                        <button dropdownToggle class="dropdown-toggle btn btn-default" style="border-left-width: 0px;border-right-width: 0px;
+                                                         border-color: white;
+                                                         border-top-right-radius: 0rem;
+                                                         border-bottom-right-radius:0rem">
+                                            {{l(fitlerType)}}
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                                            <li>
+                                                <a href="javascript:;"
+                                                   (click)="fitlerType = 'Exact'">{{l('Exact')}}</a>
+                                            </li>
+                                            <li>
+                                                <a href="javascript:;"
+                                                   (click)="fitlerType = 'StartWith'">{{l('StartWith')}}</a>
+
+                                            </li>
+                                            <li>
+                                                <a href="javascript:;"
+                                                   (click)="fitlerType = 'Contain'">{{l('Contain')}}</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <input type="text" class="form-control"
+                                           style="border-left-width:  0px;border-right-width: 0px;
+                                                    border-top-left-radius: 0rem;border-bottom-left-radius:0rem; border-color: white;"
+                                           [placeholder]="l('SearchItemByCodeOrName')" [(ngModel)]="model.filter"
+                                           name="filter" (keyup.enter)="filterSubmit(model);" />
+                                    <span class="input-group-btn" style="padding-right:5px;">
+                                        <button type="button" class="btn btn-primary"
+                                                (click)="filterSubmit(model);">
+                                            <i class="icon-search"></i>
+                                        </button>
+                                    </span>
+                                    <button class="btn btn-primary" (click)="card = !card; setCache();"
+                                            type="button" [title]="l('BrowseItem')">
+                                        <i class="icon-grid" *ngIf="card"></i>
+                                        <i class="icon-list" *ngIf="!card"></i>
+                                    </button>
+                                    <button class="btn btn-primary" (click)="addBatch();" *ngIf="useBatchNo">
+                                        <i class="icon-Batch-No"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div *ngIf="itembuttons.length > 0">
+                                <p-scrollPanel [style]="{width: '100%', height: '50px'}"
+                                               styleClass="custom-scroll-bar">
+                                    <div>
+                                        <div class="item-box"
+                                             *ngFor="let g of itembuttons; trackBy: trackByFn ;let c = index; let first = first; ">
+                                            <button [ngClass]="[g.isfilter? 'btn btn-sm btn-primary' : 'btn btn-sm btn-default']"
+                                                    name="Category_{{c}}" id="Category_{{c}}"
+                                                    (click)="btnClick(c,g,model)">
+                                                {{g.value}}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </p-scrollPanel>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-12" *ngIf="card && isPOS">
+                            <div class="align-items-center primeng-datatable-container">
+                                <div class="primeng-datatable-container" [busyIf]="primengTableHelper.isLoading">
+                                    <div (scroll)="onScroll($event)"
+                                         [ngStyle]="{'overflow': 'auto', 'height': innerHeight + 162 +'px', 'width': '100%', 'border':'1px dotted #ededed;' }">
+                                        <div *ngFor="let v of itemLists; trackBy: trackByFn ;let i = index; let first = first;  ">
+                                            <div class="box-card-item-none" (click)="addItemFromNone(v)">
+                                                <div class="item-card">
+                                                    <img [src]="v.imageUrl | safeResourceUrl" alt="Blank Imge"
+                                                         style="width: 100%;" #image>
+                                                    <div class="content">
+                                                        <div title="{{v.itemName}}" class="multi-line-ellisis" style="-webkit-box-orient: vertical;">
+                                                            {{v.itemName}}
+                                                        </div>
+                                                        <div title="{{v.itemCode}}" class="zobookk-color">
+                                                            {{v.batchNumber && v.batchNumber != '' ? v.batchNumber: v.itemCode}}
+                                                            <span class="float-right"
+                                                                  title="{{v.qtyOnHand}}"><b>{{v.qtyOnHand}}</b></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12" *ngIf="!card && isPOS">
+                            <div class="align-items-center" [busyIf]="primengTableHelper.isLoading">
+                                <div class="primeng-datatable-container">
+                                    <p-table #dataTable (onLazyLoad)="loadDataFirtPage($event)" [value]="itemLists"
+                                             [rows]="itemLists.length" [paginator]="false" [scrollable]="true"
+                                             [scrollHeight]="(innerHeightList + 10) +'px'" [lazy]="true"
+                                             [responsive]="false" class="virtual-scroll">
+                                        <ng-template pTemplate="header">
+                                            <tr>
+                                                <th style="width: 10%;">
+                                                    {{l('No')}}
+                                                </th>
+                                                <th style="width: 20%;">
+                                                    {{l('ItemCode')}}
+                                                </th>
+                                                <th style="width: 50%;">
+                                                    {{l('ItemName')}}
+                                                </th>
+                                                <th style="width: 20%;">
+                                                    {{l('Qty')}}
+                                                </th>
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                            <tr>
+                                                <td style="width: 10%;">
+                                                    <span class="ui-column-title"></span>
+                                                    <a style="color: #333333;" href="javascript:;"
+                                                       (click)="addItemFromNone(record)">
+                                                        {{i + 1}}
+                                                    </a>
+                                                </td>
+                                                <td style="width: 20%;">
+                                                    <span class="ui-column-title"></span>
+                                                    <a style="color: #333333;" href="javascript:;"
+                                                       (click)="addItemFromNone(record)">
+                                                        {{record.batchNumber && record.batchNumber != '' ? record.batchNumber: record.itemCode}}
+                                                    </a>
+                                                </td>
+                                                <td style="width: 50%;">
+                                                    <span class="ui-column-title"></span>
+                                                    <a style="color: #333333;" href="javascript:;"
+                                                       (click)="addItemFromNone(record)">
+                                                        {{record.itemName}}
+                                                    </a>
+                                                </td>
+                                                <td style="width: 20%;">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.qtyOnHand}}
+                                                </td>
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="emptymessage" let-columns>
+                                            <tr class="tr-color">
+                                                <td style="text-align:center" [attr.colspan]="8">
+                                                    {{l("NoData")}}
+                                                </td>
+                                            </tr>
+                                        </ng-template>
+                                    </p-table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div *ngIf="isPay && isPOS" style="padding-bottom: 200px;">
+                        <pos-payment [(paymentList)]="paymentList" [(paymentListCrdit)]="paymentListCredit"
+                                     [symbolCurrency]="multiCurrencySymbol"
+                                     [invoiceBalance]="modelInvoice.multiCurrencyTotal" [(dispayCharge)]="dispayCharge"
+                                     [exchangeRate]="exchangeRate" (checkOut)="checkOut($event)" (paymore)="payMore($event)"
+                                     (discard)="discard()" [(disabledOwe)]="isWalkIn" (owe)="owe()" [locationId]="locationId"
+                                     [customerId]="customerId"></pos-payment>
+                    </div>
+                    <div class="row" *ngIf="isSaleReturn && !isRefund"
+                         style="margin-bottom: 10px; margin-top: 10px;" >
+                        <div class="col-md-12" *ngIf="isSaleReturn">
+                            <div style="padding: 5px 5px 0px; background-color: #ffff; border-radius: 3px;">
+                                <div class="row">
+                                    <div class="col-md-6 form-group m-form__group m-form__group">
+                                        <div class="row">
+                                            <div class="col-md-4" style="padding-top: 10px;">
+                                                {{l('DateRange')}}
+                                            </div>
+                                            <div class="col-md-8" style="padding-right: 20px;">
+                                                <ng-select [items]="dateLists" bindLabel="label" bindValue="value"
+                                                           [clearable]="false" [disabled]="disableDateRageSelected"
+                                                           (change)="selectDate($event)" placeholder="{{l('SelectDate')}}"
+                                                           [(ngModel)]="selectDefaultDateName">
+                                                </ng-select>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div class="col-md-3 form-group m-form__group m-form__group">
+                                        <input type="text" class="form-control" disabled name="asOfToday"
+                                               [style.display]="selectDefaultDateName=='asOfToday' ? 'block' : 'none'"
+                                               [value]="l('AsOfToday')" />
+                                        <input type="text" class="form-control" disabled name="asOf"
+                                               [style.display]="selectDefaultDateName=='asOf' ? 'block' : 'none'"
+                                               [value]="l('AsOf')" />
+                                        <div class="m-input-icon  m-input-icon--right"
+                                             [style.display]="selectDefaultDateName!='asOfToday' && selectDefaultDateName!='asOf' ? 'block' : 'none'">
+                                            <corarl-date-picker [(date)]="model.fromDate"
+                                                                [disabled]="selectDefaultDateName == 'custom'?false:true"
+                                                                (dateChange)="compareFromDate($event)"
+                                                                [placeholder]="l('FromDate')">
+                                            </corarl-date-picker>
+                                            <span class="m-input-icon__icon m-input-icon__icon--right">
+                                                <span><i class="flaticon-calendar"></i></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 form-group m-form__group m-form__group">
+                                        <div class="m-input-icon  m-input-icon--right">
+                                            <corarl-date-picker [(date)]="model.toDate"
+                                                                [disabled]="selectDefaultDateName == 'custom' || selectDefaultDateName == 'asOf' ?false:true"
+                                                                (dateChange)="compareToDate($event)" [placeholder]="l('ToDate')">
+                                            </corarl-date-picker>
+                                            <span class="m-input-icon__icon m-input-icon__icon--right">
+                                                <span><i class="flaticon-calendar"></i></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>                           
+                        </div>
+
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group" style="padding-top: 5px;">
+                                <div class="input-group">
+                                    <div class="btn-group dropdown" dropdown style="border-left-width: 0px;border-right-width: 0px;
+                                                 border-top-right-radius: 0rem;
+                                                 border-bottom-right-radius:0rem;
+                                                 border-color: white;">
+                                        <button dropdownToggle class="dropdown-toggle btn btn-default" style="border-left-width: 0px;border-right-width: 0px;
+                                                         border-color: white;
+                                                         border-top-right-radius: 0rem;
+                                                         border-bottom-right-radius:0rem">
+                                            {{l(fitlerType)}}
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                                            <li>
+                                                <a href="javascript:;"
+                                                   (click)="fitlerType = 'Exact'">{{l('Exact')}}</a>
+                                            </li>
+                                            <li>
+                                                <a href="javascript:;"
+                                                   (click)="fitlerType = 'StartWith'">{{l('StartWith')}}</a>
+
+                                            </li>
+                                            <li>
+                                                <a href="javascript:;"
+                                                   (click)="fitlerType = 'Contain'">{{l('Contain')}}</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <input type="text" class="form-control"
+                                           style="border-left-width:  0px;border-right-width: 0px;
+                                                    border-top-left-radius: 0rem;border-bottom-left-radius:0rem; border-color: white;"
+                                           [placeholder]="l('SearchSaleReturnBy')" [(ngModel)]="model.filter"
+                                           name="returnFilter" (keyup.enter)="filterSubmit(model);" />
+                                    <span class="input-group-btn" style="padding-right:5px;">
+                                        <button type="button" class="btn btn-primary"
+                                                (click)="filterSubmit(model);">
+                                            <i class="icon-search"></i>
+                                        </button>
+                                    </span>
+                                    <button class="btn btn-primary" (click)="card = !card; setCache();"
+                                            type="button" [title]="l('BrowseItem')">
+                                        <i class="icon-grid" *ngIf="card"></i>
+                                        <i class="icon-list" *ngIf="!card"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12" *ngIf="card">
+                            <div class="align-items-center primeng-datatable-container">
+                                <div class="primeng-datatable-container" [busyIf]="primengTableHelper.isLoading">
+                                    <div (scroll)="onScroll($event)"
+                                         [ngStyle]="{'overflow': 'auto', 'height': innerHeight + 152 +'px', 'width': '100%', 'border':'1px dotted #ededed;' }">
+                                        <a href="javascript:;" style="color:black">
+                                            <div *ngFor="let i of itemListsReceiptIssues; trackBy: trackByFn ;let iv = index; let first = first;">
+                                                <div class="box-card-item"
+                                                     [style.border-style]="i.isCheck ? 'solid' : null"
+                                                     [style.border-color]="i.isCheck ? 'blue' : null"
+                                                     style="width: 150px;background-color: #ffffff;"
+                                                     (click)="addItemFromIssueSale(i.itemIssueSaleId,i,iv)">
+                                                    <div class="row margin-top-5">
+                                                        <div class="col-md-12 col-xs-12 bold text-trail"
+                                                             style="padding-bottom: 10px;" title="{{i.receiptNo}}">
+                                                            {{i.receiptNo}}
+                                                        </div>
+
+                                                        <div class="col-md-12 col-xs-12 text-trail">
+                                                            <i class="icon-user"
+                                                               style="padding-right: 5px;"></i>{{i.customer?.customerName}}
+                                                        </div>
+                                                        <div class="col-md-12 col-xs-12">
+                                                            <i class="icon-calendar"
+                                                               style="padding-right: 5px;"></i>
+                                                            {{i.date | date: formatDate}}
+                                                        </div>
+
+                                                        <div class="col-md-12 col-xs-12 text-trail "
+                                                             style="padding-bottom: 10px;">
+                                                            <i class="icon-m-item-list"
+                                                               style="padding-right: 5px;"></i>
+                                                            {{i.countItems}}
+                                                        </div>
+                                                    </div>
+                                                    <div class="text-trail"
+                                                         style="font-weight: bold;border-top: 1px solid #ddd;padding-top: 10px;">
+                                                        {{i.total | numberFilter : false}}{{ i.symbolMultiCurrrency?.code}}
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </a>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12" *ngIf="!card">
+                            <div class="align-items-center" [busyIf]="primengTableHelper.isLoading">
+                                <div class="primeng-datatable-container">
+                                    <p-table #dataTable (onLazyLoad)="loadDataFirtPage($event)"
+                                             [value]="itemListsReceiptIssues" [rows]="itemListsReceiptIssues.length"
+                                             [paginator]="false" [scrollable]="true"
+                                             [scrollHeight]="(innerHeightList) +'px'" [lazy]="true" [responsive]="false"
+                                             class="virtual-scroll">
+                                        <ng-template pTemplate="header">
+                                            <tr>
+                                                <th style="width: 10%;">
+                                                    {{l('No')}}
+                                                </th>
+                                                <th style="width: 20%;">
+                                                    {{l("InvoiceNo")}}
+                                                </th>
+
+                                                <th style="width: 20%;">
+                                                    {{l("Customer")}}
+                                                </th>
+
+                                                <th style="width: 20%;">
+                                                    {{l('Date')}}
+                                                </th>
+                                                <th style="width: 10%;">
+                                                    {{l('Count')}}
+                                                </th>
+                                                <th style="width: 20%;">
+                                                    {{l('Total')}}
+                                                </th>
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                            <tr>
+                                                <td style="width: 10%;"
+                                                    [style.color]="record.isCheck ? 'blue' : null"
+                                                    (click)="addItemFromIssueSale(record.itemIssueSaleId,record,i)">
+                                                    <span class="ui-column-title"></span>
+                                                    <a [style.color]="record.isCheck ? 'blue' : '#333333'"
+                                                       href="javascript:;">
+                                                        {{i + 1}}
+                                                    </a>
+                                                </td>
+                                                <td style="width: 20%;"
+                                                    (click)="addItemFromIssueSale(record.itemIssueSaleId,record,i)">
+                                                    <a [style.color]="record.isCheck ? 'blue' : '#333333'"
+                                                       href="javascript:;">
+                                                        {{record.receiptNo}}
+                                                    </a>
+
+                                                </td>
+                                                <td style="width: 20%;"
+                                                    (click)="addItemFromIssueSale(record.itemIssueSaleId,record,i)">
+                                                    <a [style.color]="record.isCheck ? 'blue' : '#333333'"
+                                                       href="javascript:;">
+                                                        {{record.customer?.customerName}}
+                                                    </a>
+
+                                                </td>
+
+                                                <td style="width: 20%;"
+                                                    (click)="addItemFromIssueSale(record.itemIssueSaleId,record,i)">
+                                                    <span class="ui-column-title"></span>
+                                                    <a [style.color]="record.isCheck ? 'blue' : '#333333'"
+                                                       href="javascript:;">
+                                                        {{record.date | date: formatDate}}
+                                                    </a>
+                                                </td>
+
+                                                <td style="width: 10%;"
+                                                    (click)="addItemFromIssueSale(record.itemIssueSaleId,record,i)">
+                                                    <span class="ui-column-title"></span>
+                                                    <a [style.color]="record.isCheck ? 'blue' : '#333333'"
+                                                       href="javascript:;">
+                                                        {{record.countItems}}
+                                                    </a>
+                                                </td>
+                                                <td style="width: 20%;"
+                                                    (click)="addItemFromIssueSale(record.itemIssueSaleId,record,i)">
+                                                    <span class="ui-column-title"></span>
+                                                    <a [style.color]="record.isCheck ? 'blue' : '#333333'"
+                                                       href="javascript:;">
+                                                        {{record.total | numberFilter : false}}
+                                                        {{ record.symbolMultiCurrrency?.code}}
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="emptymessage" let-columns>
+                                            <tr class="tr-color">
+                                                <td style="text-align:center" [attr.colspan]="8">
+                                                    {{l("NoData")}}
+                                                </td>
+                                            </tr>
+                                        </ng-template>
+                                    </p-table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="isRefund && isSaleReturn" style="padding-bottom: 200px;">
+                        <refund [(paymentList)]="paymentListSaleReturn" [symbolCurrency]="multiCurrencySymbol"
+                                [saleReturnBalance]="modelSaleReturn.multiCurrencyTotal"
+                                [(dispayCharge)]="dispaySaleReturnCharge" [exchangeRate]="exchangeRate"
+                                (checkOut)="checkOutSaleReturn($event)" (paymore)="payMoreSaleReurn($event)"
+                                (discardSaleReturn)="discardSaleReturn()" [(disabledOwe)]="isWalkInSaleReturn"
+                                (owe)="saveSaleReturn()" [locationId]="locationId" [customerId]="customerId"></refund>
+                    </div>
+                    <!-- Button switch  -->
+                    <div *ngIf="(!isPay && isPOS) ||  (isSaleReturn && !isRefund) || isCustomer || (isSetting)">
+                        <div style="height: 60px;">
+                            <div class=" buttonswitch"
+                                 *ngFor="let b of ButtonTypes; trackBy: trackByFn ;let i = index; let first = first;">
+                                <button *ngIf="b.cancreate"
+                                        [ngClass]="[b.isSelect ? 'btn btn-primary' : 'btn btn-default']"
+                                        name="Button_{{i}}" id="Button_{{i}}" (click)="btnClickType(i,b)">
+                                    <i class="{{b.icon}}"></i>
+                                    {{b.name}}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4  m-portlet" *ngIf="isPOS">
+                    <div class="item-back-ground margin-top-10 margin-bottom-10 row"
+                         style="margin-left: 5px; margin-right: 5px; padding-top: 0px !important ; background-color: #F4F5FA !important; ">
+                        <div class="col-md-12 col-ms-12 col-12">
+                            <span style="margin-top: 10px; font-size: 16px; font-weight: bold;">{{l("OrderList")}}</span>
+                            <a href="javascript:;" style="font-size: 24px; float: right; padding-top: 7px;"
+                               class="icon-add-new-plus" (click)="ResetNew()"></a>
+                        </div>
+                        <div class="col-md-12 col-ms-12 col-12" style="padding-bottom: 5px; padding-top: 3px;">
+                            <span *ngIf="countLocation <= 1"
+                                  style="font-size: 12px; font-weight: 400;">
+                                {{locationName}}
+                            </span>
+                            <a *ngIf="countLocation > 1" href="javascript:;"
+                               style="background-color: transparent; border: 1px solid #716aca; font-size: 10px;"
+                               class="btn btn-default btn-sm" (click)="selectLocation();">
+                                {{locationName}} <i class="icon-pencil" style="margin-left: 5px; color: #007ad9"></i>
+                            </a>
+
+                            <a *ngIf="!canCreateCustomer && modelCard.allowSelectCustomer" href="javascript:;"
+                               style="padding-top: 7px;padding-bottom: 7px; float:right; background-color: transparent; border: 1px solid #716aca; font-size: 10px;"
+                               class="btn btn-default btn-sm" (click)="selectCustomer();">
+                                {{customerName}} <i class="icon-pencil" style="margin-left: 5px; color: #007ad9;font-size: 14px;"></i>
+                           </a>                            
+                           <a *ngIf="!modelCard.allowSelectCustomer" href="javascript:;"
+                                    style="padding-top: 7px;padding-bottom: 7px; float:right; background-color: transparent; border: 1px solid #716aca; font-size: 10px;"
+                                    class="btn btn-default btn-sm">
+                                        {{customerName}}
+                           </a>  
+                            <div class="btn-group" style="float: right;" *ngIf="canCreateCustomer && modelCard.allowSelectCustomer">
+                                <button (click)="createNewCustomer();" class="btn btn-sm btn-primary">
+                                    <i style="font-size: 14px; margin: 0px; " class="icon-user-plus"></i>
+                                </button>
+                                <button (click)="selectCustomer();" class="btn btn-sm"
+                                        style="background-color: transparent; border: 1px solid #716aca; font-size: 10px;">
+                                    <span style="color: #007ad9;">
+                                        {{customerName}}<i style="padding-left: 5px;"
+                                                           class="icon-pencil"></i>
+                                    </span>
+                                </button>
+                            </div>
+
+                            <a  *ngIf="modelCard.useMemberCard" href="javascript:;"
+                                 style="padding-top: 7px;padding-bottom: 7px;float:right; background-color: transparent; border: 1px solid #716aca; font-size: 10px; margin-left: 5px; margin-right: 5px;"
+                                 class="btn btn-default btn-sm" (click)="selectCard();">
+                                 <i class="icon-scanner" style="margin-right: 5px; color: #007ad9;font-size: 14px;"></i>{{l("RedeemMembership")}} 
+                           </a>                      
+                        </div>
+                    </div>
+                    <div class="m-portlet__body " style="padding-top: 0px !important; ">
+                        <div class="row align-items-center full-height">
+                            <div class="align-items-center" [busyIf]="primengTableHelper.isLoading">
+                                <div class="primeng-datatable-container">
+                                    <p-table #dataTable [value]="modelInvoice.invoiceItems" rows="{{100}}"
+                                             [paginator]="false" [scrollable]="true"
+                                             [scrollHeight]="innerHeightAdd +'px'" [lazy]="true" [responsive]="false">
+                                        <ng-template pTemplate="header">
+                                            <tr style="background-color: #F4F5FA !important;">
+                                                <th style="width: 50% ; background-color: #F4F5FA !important">
+                                                    {{l('Product')}}
+                                                </th>
+                                                <th style="width: 50% ; background-color: #F4F5FA !important">
+                                                    {{l('Qty')}}
+                                                </th>
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="body" let-record="$implicit" let-g="rowIndex">
+                                            <tr style="background-color: #ffffff !important; border-bottom:0px #F4F5FA  !important; border-bottom: 0px !important">
+                                                <td colspan="2" style="padding: 0px 10px !important;">
+                                                    <span style="font-weight: bold; font-size: 12px;">{{record.item?.itemName}}</span>
+                                                </td>
+                                            </tr>
+                                            <tr style="background-color: #ffffff !important; border-bottom:solid 1px #F4F5FA  !important">
+
+                                                <td colspan="1" style="width: 50% ; padding: 0px 10px !important; ">
+                                                    <span class="ui-column-title"></span>
+
+                                                    <span>{{record.multiCurrencyUnitCost | numberFilter}}</span>
+                                                </td>
+                                                <td colspan="1" style="width: 50%;padding: 0px 10px !important;">
+                                                    <div *ngIf="!isPay" class="d-flex">
+                                                        <div class="mx-3">
+                                                            <a href="javascript:;" (click)="increaseValse(g, record);">
+                                                                <i class="icon-plus icons"></i>
+                                                            </a>
+                                                        </div>
+                                                        <div class="flex-grow-1">
+                                                            <input class="form-control customtexbox"
+                                                                   mask="comma_separator" type="text" required
+                                                                   step="any" (input)="qtyChange(record, $event)" min="1"
+                                                                   name="Qty_{{g}}" [(ngModel)]="record.qty"
+                                                                   [placeholder]="l('Qty')" />
+                                                        </div>
+                                                        <div class="mx-3">
+                                                            <a href="javascript:;"
+                                                               (click)="descreaseValse(g,record);">
+                                                                <i class="icon-minus-square-o icons"></i>
+                                                            </a>
+                                                        </div>
+
+                                                        <div *ngIf="!isPay">
+                                                            <a href="javascript:;"
+                                                               (click)="editItemBatchNos(record,g)" *ngIf="record.useBatchNo || record.trackSerial || record.trackExpiration" class="mx-2">
+                                                                <i class="icon-Batch-No"></i>
+                                                            </a>
+                                                            <a *ngIf="canSeePrice " 
+                                                               href="javascript:;" (click)="editItem(record, g)" class="mx-2">
+                                                                <i class="icon-note"></i>
+                                                            </a>
+                                                            <a href="javascript:;"
+                                                               (click)="deleteItem(record,g)" class="ml-2">
+                                                                <i class="icon-trash red"></i>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+
+                                                    <span *ngIf="isPay">{{record.qty}}</span>
+                                                </td>
+
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="emptymessage" let-columns>
+                                            <tr class="tr-color">
+                                                <td style="text-align:center" [attr.colspan]="8">
+                                                    {{l("NoData")}}
+                                                </td>
+                                            </tr>
+                                        </ng-template>
+                                    </p-table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                    <div class="m-protlet__footer ">
+                        <div class="form-group m-form__group row border-top-1-p10"
+                             style="background-color: #F4F5FA; margin-left: 0px;  margin-right: 0px">
+                            <div class="col-md-5 text-left col-xs-6">
+                                {{l('SubTotal')}}
+                            </div>
+                            <div class="col-md-7 col-xs-6">
+                                <span style="float:right;">
+                                    {{modelInvoice.multiCurrencySubTotal | numberFilter : false}}
+                                    {{ symbolMultiCurrrency}}
+                                </span>
+                            </div>
+                            <div class="col-md-5 text-left col-xs-6">
+                                {{l('Tax')}}
+                            </div>
+                            <div class="col-md-7  col-xs-6">
+                                <span style="float:right;">
+                                    {{modelInvoice.multiCurrencyTax | numberFilter : false}}
+                                    {{ symbolMultiCurrrency}}
+                                </span>
+                            </div>
+                            <div class="col-md-5 text-left col-xs-6" style="font-size: 14px;font-weight: bold; ">
+                                {{l('TotalAmount')}}
+                            </div>
+                            <div class="col-md-7  col-xs-6">
+                                <span style="font-size: 14px;font-weight: bold; float:right;">
+                                    {{modelInvoice.multiCurrencyTotal | numberFilter : false}}
+                                    {{ symbolMultiCurrrency}}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <div class="row border-top-1-p10"
+                             style="background-color: #F4F5FA; margin-left: 0px;  margin-right: 0px">
+                            <div class="col-md-5 text-left col-xs-6">
+                                <span style="font-weight: bold; font-size: 14px;">{{l('Paid')}}</span>
+                            </div>
+                            <div class="col-md-7 col-xs-6">
+                                <span style="font-weight: bold; font-size: 14px; text-align: right; float:right;">
+                                    {{dispayCharge | numberFilter : false}}
+                                    {{ symbolMultiCurrrency}}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="row border-top-1-p10"
+                             style="background-color: #F4F5FA; margin-left: 0px;  margin-right: 0px;padding-top: 5px;padding-bottom: 5px; margin-top: 5px;">
+                            <div class="col-md-5 text-left col-xs-6">
+                                <span style="font-weight: bold; font-size: 20px;">{{l('Balance')}}</span>
+                            </div>
+                            <div class="col-md-7 col-xs-6">
+                                <span style="font-weight: bold; font-size: 20px; text-align: right; float:right;">
+                                    {{balance | numberFilter : false}}
+                                    {{ symbolMultiCurrrency}}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="row margin-top-10">
+                            <div class="col-4" style="padding-left: 0px; padding-right: 0px;">
+                                <div class=" col-6 btn-group" style="padding-right: 0px;" *ngIf="canGet">
+                                    <button class="btn btn-default btn-sm" (click)="viewPOS()">
+                                        <i class="icon-clock"></i>
+                                    </button>
+                                </div>
+                                <div class="col-6 btn-group" style="padding-right: 0px; padding-left: 0px;">
+                                    <button class="btn btn-default btn-sm" (click)="viewUnPaidInvoice()">
+                                        <i class="icon-Invoice"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-8 row" style="padding-right: 0px;padding-left: 0px;">
+                                <button class="btn btn-primary btn-sm" style="width:150px"
+                                        *ngIf="!isPay && canCreate" [disabled]="modelInvoice.multiCurrencyTotal <= 0"
+                                        style="width: 100%;" (click)="pay();">
+                                    <i class="icon-check"></i>
+                                    {{l("Pay")}}
+                                </button>
+
+                            </div>
+                        </div>
+                        <div style="margin-bottom: 10px;"></div>
+                    </div>
+                </div>
+                <div class="col-md-4  m-portlet" *ngIf="isSaleReturn">
+                    <div class="item-back-ground margin-top-10 margin-bottom-10 row"
+                         style="margin-left: 5px; margin-right: 5px; padding-top: 0px !important ; background-color: #F4F5FA !important; ">
+                        <div class="col-md-12 col-ms-12 col-12">
+                            <span style="margin-top: 10px; font-size: 16px; font-weight: bold;">{{l("ReturnOrderList")}}</span>
+                            <a href="javascript:;" style="font-size: 24px; float: right; padding-top: 7px;"
+                               class="icon-add-new-plus" (click)="clearFormSaleReturn()"></a>
+                        </div>
+                        <div class="col-md-12 col-ms-12 col-12" style="padding-bottom: 5px; padding-top: 3px;">
+                            <span *ngIf="countLocation <= 1"
+                                  style="font-size: 12px; font-weight: 400;">
+                                {{locationName}}
+                            </span>
+                            <a *ngIf="countLocation > 1"
+                               style="background-color: transparent; border: 1px solid #716aca; font-size: 10px; color: #007ad9;"
+                               class="btn btn-default btn-sm">
+                                {{locationName}} <i style="margin-left: 5px;"></i>
+                            </a>
+
+                            <a style="float:right; background-color: transparent; border: 1px solid #716aca; font-size: 10px; color: #007ad9;"
+                               class="btn btn-default btn-sm">
+                                {{customerName}} <i style="margin-left: 5px;"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="m-portlet__body " style="padding-top: 0px !important; ">
+                        <div class="row align-items-center full-height">
+                            <div class="align-items-center" [busyIf]="primengTableHelper.isLoading">
+                                <div class="primeng-datatable-container">
+                                    <p-table #dataTable [value]="modelSaleReturn.customerCreditDetail"
+                                             rows="{{100}}" [paginator]="false" [scrollable]="true"
+                                             [scrollHeight]="innerHeightAddSaleReturn +'px'" [lazy]="true"
+                                             [responsive]="false">
+                                        <ng-template pTemplate="header">
+                                            <tr style="background-color: #F4F5FA !important;">
+                                                <th style="width: 50% ; background-color: #F4F5FA !important">
+                                                    {{l('Product')}}
+                                                </th>
+                                                <th style="width: 50% ; background-color: #F4F5FA !important">
+                                                    {{l('Qty')}}
+                                                </th>
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="body" let-record="$implicit" let-g="rowIndex">
+                                            <tr style="background-color: #ffffff !important; border-bottom:0px #F4F5FA  !important; border-bottom: 0px !important">
+                                                <td colspan="2" style="padding: 0px 10px !important;">
+                                                    <span style="font-weight: bold; font-size: 12px;">{{record.item?.itemName}}</span>
+                                                </td>
+                                            </tr>
+                                            <tr style="background-color: #ffffff !important; border-bottom:solid 1px #F4F5FA  !important">
+
+                                                <td colspan="1" style="width: 50% ; padding: 0px 10px !important; ">
+                                                    <span class="ui-column-title"></span>
+
+                                                    <span> - {{record.multiCurrencyUnitCost | numberFilter}}</span>
+                                                </td>
+                                                <td colspan="1" style="width: 50%;padding: 0px 10px !important;">
+                                                    <div *ngIf="!isRefund" class="d-flex">
+                                                        <div class="mx-3">
+                                                            <a href="javascript:;" (click)="increaseValse(g);">
+                                                                <i class="icon-plus icons"></i>
+                                                            </a>
+                                                        </div>
+                                                        <div class="flex-grow-1">
+                                                            <number-input id="Qty_{{g}}" [placeholder]="l('Qty')"
+                                                                          [(value)]="record.qty" [required]="true"
+                                                                          [decimalDigit]="0"
+                                                                          [style]="{'color': '#575962', 'width':'100%', 'height':'16px','border':'0.70px solid #ced4da','border-radius':'3px'}"
+                                                                          [format]="'NegativeNumber'">
+                                                            </number-input>
+                                                        </div>
+                                                        <div class="mx-3">
+                                                            <a href="javascript:;"
+                                                               (click)="descreaseValse(g,record);">
+                                                                <i class="icon-minus-square-o icons"></i>
+                                                            </a>
+                                                        </div>
+
+                                                        <div>
+                                                            <a href="javascript:;"
+                                                               (click)="editItemBatchNos(record,g)" *ngIf="record.useBatchNo || record.trackSerial || record.trackExpiration" class="mx-2">
+                                                                <i class="icon-Batch-No"></i>
+                                                            </a>
+                                                            <a *ngIf="canSeePrice " 
+                                                               href="javascript:;" (click)="editItem(record, g)" class="mx-2">
+                                                                <i class="icon-note"></i>
+                                                            </a>
+                                                            <a href="javascript:;"
+                                                               (click)="deleteItem(record,g)" class="ml-2">
+                                                                <i class="icon-trash red"></i>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                    <div *ngIf="isRefund"> -{{record.qty}}</div>
+
+                                                </td>
+
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="emptymessage" let-columns>
+                                            <tr class="tr-color">
+                                                <td style="text-align:center" [attr.colspan]="8">
+                                                    {{l("NoData")}}
+                                                </td>
+                                            </tr>
+                                        </ng-template>
+                                    </p-table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                    <div class="m-protlet__footer ">
+                        <div class="form-group m-form__group row border-top-1-p10"
+                             style="background-color: #F4F5FA; margin-left: 0px;  margin-right: 0px">
+                            <div class="col-md-5 text-left col-xs-6">
+                                {{l('SubTotal')}}
+                            </div>
+                            <div class="col-md-7 col-xs-6">
+                                <span style="float:right;">
+                                    -
+                                    {{modelSaleReturn.multiCurrencySubTotal | numberFilter : false}}
+                                    {{ symbolMultiCurrrency}}
+                                </span>
+                            </div>
+                            <div class="col-md-5 text-left col-xs-6">
+                                {{l('Tax')}}
+                            </div>
+                            <div class="col-md-7  col-xs-6">
+                                <span style="float:right;">
+                                    {{modelSaleReturn.multiCurrencyTax | numberFilter : false}}
+                                    {{ symbolMultiCurrrency}}
+                                </span>
+                            </div>
+                            <div class="col-md-5 text-left col-xs-6" style="font-size: 14px;font-weight: bold; ">
+                                {{l('TotalAmount')}}
+                            </div>
+                            <div class="col-md-7  col-xs-6">
+                                <span style="font-size: 14px;font-weight: bold; float:right;">
+                                    - {{modelSaleReturn.multiCurrencyTotal | numberFilter : false}}
+                                    {{ symbolMultiCurrrency}}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+
+                        <div class="row border-top-1-p10"
+                             style="background-color: #F4F5FA; margin-left: 0px;  margin-right: 0px">
+                            <div class="col-md-5 text-left col-xs-6">
+                                <span style="font-weight: bold; font-size: 14px;">{{l('Refund')}}</span>
+                            </div>
+                            <div class="col-md-7 col-xs-6">
+                                <span style="font-weight: bold; font-size: 14px; text-align: right; float:right;">
+                                    - {{dispaySaleReturnCharge | numberFilter : false}}
+                                    {{ symbolMultiCurrrency}}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="row border-top-1-p10"
+                             style="background-color: #F4F5FA; margin-left: 0px;  margin-right: 0px;padding-top: 5px;padding-bottom: 5px; margin-top: 5px;">
+                            <div class="col-md-5 text-left col-xs-6">
+                                <span style="font-weight: bold; font-size: 20px;">{{l('Balance')}}</span>
+                            </div>
+                            <div class="col-md-7 col-xs-6">
+                                <span style="font-weight: bold; font-size: 20px; text-align: right; float:right;">
+                                    -
+                                    {{balanceSaleReturn | numberFilter : false}}
+                                    {{ symbolMultiCurrrency}}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="row margin-top-10">
+                            <div class="col-2" style="padding-right: 5px;" *ngIf="getListSaleReturn">
+                                <button class="btn btn-default btn-sm" (click)="viewSaleReturnList()">
+                                    <i class="icon-clock"></i>
+                                </button>
+                            </div>
+                            <div class="col-2" style="padding-right: 5px;" *ngIf="getListSaleReturnUnpaid">
+                                <button class="btn btn-default btn-sm" (click)="viewSaleReturnListUnPaid()">
+                                    <i class="icon-Invoice"></i>
+                                </button>
+                            </div>
+
+                            <div class="col-4" style="padding-right: 0px;padding-left: 5px; padding-left: 10px;"
+                                 *ngIf="createSaleReturn && !isRefund">
+                                <button class="btn btn-primary btn-sm" style="width:140px" style="width: 95%;"
+                                        [disabled]="modelSaleReturn.customerCreditDetail.length <= 0"
+                                        (click)="isRefund = true ; pay();">
+                                    <i class="icon-refresh"></i>
+                                    {{l("Refund")}}
+                                </button>
+
+                            </div>
+
+                            <div class="col-4" style="padding-right: 10px;padding-left: 5px;"
+                                 *ngIf="createSaleReturn && !isRefund">
+                                <button class="btn btn-primary btn-sm" style="width:140px" style="width: 95%;"
+                                        [disabled]="modelSaleReturn.customerCreditDetail.length <= 0"
+                                        (click)="saveSaleReturn();">
+                                    <i class="icon-check"></i>
+                                    {{l("Save")}}
+                                </button>
+
+                            </div>
+
+                        </div>
+                        <div style="margin-bottom: 10px;"></div>
+                    </div>
+                </div>
+               
+            </div>
+
+        </div>
+    </div>
+    <view-popup-point-of-sale #viewPopupPointOfSaleModal></view-popup-point-of-sale>
+    <popup-list-sale-return #viewPopupSaleReturnModal></popup-list-sale-return>
+    <view-popup-unpaid-invoice #ViewPopupUnpaidInvoiceModal></view-popup-unpaid-invoice>
+    <edit-production-pos #editPopupPointOfSaleModal (modalSave)="updateItem($event, index)"></edit-production-pos>
+    <edit-item-sale-return #editPopupSaleReturnModal (modalSave)="updateItem($event, index)"></edit-item-sale-return>
+
+    <select-customer #selectCustomerModal (modalSave)="updateCustomer($event);getlistsSaleReturn($event)">
+    </select-customer>
+    <scan-card #scanCardHereModal (modalSave)="updateCustomer($event);getlistsSaleReturn($event)">
+    </scan-card>
+    <select-location #selectLocationModal (modalSave)="updateLocation($event);getlistsSaleReturn($event)">
+    </select-location>
+    <app-customer-create-pos #createModal></app-customer-create-pos>
+
+    <popup-list-sale-return-unpaid #viewPopupSaleReturnUnpaidModal></popup-list-sale-return-unpaid>

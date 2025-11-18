@@ -1,0 +1,317 @@
+<div [@routerTransition] class="m-subheader">
+    <div class="margin-top-15 margin-bottom-15"> </div>
+   
+    <!-- Search Section-->
+    <filter-saction #filterSaction
+                    [(display)]="display"
+                    (submitChange)="filterSubmit($event)"
+                    [displayDateFilter]="displayDateFilter"
+                    [selectDefaultDateName]="selectDefaultDateName"
+                    [displayItemFilter]="displayItemFilter"
+                    [filterText]="filter.filter"
+                    [displayStatus]="displayStatus"
+                    [displayLocationFilter]="true"
+                    [displayJournalStatus]="true"
+                    [fromDate]="filter?.fromDate"
+                    [displayUserFilter]="true"
+                    [toDate]="filter?.toDate"
+                    [disableToDate]="disableToDate"
+                    [displayCalculationState]="true"
+                    [displayProductionLine]="true"
+                    [displayProductionProcess]="true"
+                    [displayProductionProcessType]="true"
+                    [displayProductionPlanStatus]="true"
+                    [displayProductionPlan]="true"
+                    [displayShowCalculationState] ="canViewCalculateState"
+                    [(showCalculationState)] ="showCalculateState"
+                    [disableFromDate]="disableFromDate"></filter-saction>
+ 
+    <div class="m-portlet">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption portlet-custom-header">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text m--font-brand">
+                        <span>{{l('ProductionOrders')}}</span>
+                    </h3>
+                </div>
+                <div class="margin-top-button-list">
+                    <button type="button"
+                            (click)="showSummary = !showSummary"
+                            class="btn btn-primary"
+                            [title]="l('BalanceSummary')"
+                            *ngIf="summaryByNetWeight || summaryByQty">
+                        <i class="icon-caret-down" *ngIf="!showSummary"></i>
+                        <i class="icon-caret-up" *ngIf="showSummary"></i>
+                    </button>&nbsp;
+                    <button type="button"
+                            (click)="display = true"
+                            class="btn btn-primary"
+                            [title]="l('Filter')">
+                        <i class="icon-filter"></i>
+                    </button>&nbsp;
+                    <div class="btn-group dropdown" dropdown *ngIf="canCreate">
+                        <button dropdownToggle class="dropdown-toggle btn btn-primary">
+                            <i class="fa fa-cog"></i><span class="caret"></span>
+                            {{l("ProductionOrder")}}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                            <li>
+                                <a [routerLink]="['/app/main/product-orders/create']">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateNewProductionOrder')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canCalculate">
+                                <a href="javascript:;" (click)="calculate()">
+                                    <i class="fa fa-calculator"></i>
+                                    {{l("Calculate")}}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="m-portlet__body" *ngIf="showSummary">
+            <div class="" >
+                <ngu-carousel [inputs]="carouselTile" [dataSource]="summary">
+
+                    <ngu-tile *nguCarouselDef="let i; let j = index" class="header-summary-background" style="flex: 0 0 33%;">
+
+                        <div class="col-md-12 bold header-title text-trail">
+                            {{i.group ? i.group : l('Other')}}
+                        </div>
+
+                        <div class="col-md-12 margin-bottom-5" *ngFor="let g of i.items">
+                            <span class="label-summary">
+                                {{g.key}}
+                            </span>
+                            <span class="pull-right label-summary-total bold">
+                                {{g.value}}
+                            </span>
+                        </div>
+                    </ngu-tile>
+                    <button NguCarouselPrev class="leftRs">&lt;</button>
+                    <button NguCarouselNext class="rightRs">&gt;</button>
+                </ngu-carousel>
+                <div class="alert alert-warning col-md-12" *ngIf="summary.length == 0">
+                    {{l('NoData')}}
+                </div>
+            </div>
+        </div>
+
+        <!-- BEGIN PORTLET-->
+        <div class="m-portlet__body">
+            <div class="row align-items-center">
+                <div class="primeng-datatable-container table-responsive" [busyIf]="primengTableHelper.isLoading">
+                    <p-table #dataTable
+                             (onLazyLoad)="getLists($event)"
+                             [value]="primengTableHelper.records"
+                             rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                             [paginator]="false"
+                             [scrollable]="true"
+                             [scrollHeight]="innerHeight+'px'"
+                             [lazy]="true"
+                             [responsive]="primengTableHelper.isResponsive">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th [style.width]="tableWidth.action">{{l('Actions')}}</th>
+                                <th [style.width]="tableWidth.no">
+                                    {{l('No')}}
+                                </th>
+                                <th [style.width]="tableWidth.productionDate" pSortableColumn="productionDate">
+                                    {{l('Date')}}
+                                    <p-sortIcon field="productionDate"></p-sortIcon>
+                                </th>
+                                <th [style.width]="tableWidth.productionNo" pSortableColumn="productionNo">
+                                    {{l('ProductionNo')}}
+                                    <p-sortIcon field="productionNo"></p-sortIcon>
+                                </th>
+                                <th [style.width]="tableWidth.processName">
+                                    {{l('ProductionProcess')}}
+                                </th>
+                                <th [style.width]="tableWidth.fromLocation" pSortableColumn="fromLocation">
+                                    {{l('Location')}}
+                                    <p-sortIcon field="fromLocation"></p-sortIcon>
+                                </th>
+                              
+                                <th pSortableColumn="receiveStatus" [style.width]="tableWidth.receiveStatus">
+                                    {{l('ReceivedStatus')}}
+                                    <p-sortIcon field="receiveStatus"></p-sortIcon>
+                                </th>
+                                <th pSortableColumn="calculationState" [style.width]="tableWidth.calculationState" *ngIf="showCalculateState">
+                                    {{l('CalculationState')}}
+                                    <p-sortIcon field="calculationState"></p-sortIcon>
+                                </th>
+                                <th [style.width]="tableWidth.total" *ngIf="summaryByQty">
+                                    {{l('IssueQty')}}/ {{l('ReceiptQty')}}
+                                </th>
+                                <th [style.width]="tableWidth.total" *ngIf="summaryByNetWeight">
+                                    {{l('IssueNetWeight')}}/ {{l('ReceiptNetWeight')}}
+                                </th>
+                                <th [style.width]="tableWidth.standardCostGroupIssue" *ngIf="summaryByQty || summaryByNetWeight">
+                                    {{l('StandardCostGroupIssue')}}
+                                </th>
+                                <th [style.width]="tableWidth.standardCostGroup" *ngIf="summaryByQty || summaryByNetWeight">
+                                    {{l('StandardCostGroup')}}
+                                </th>
+                                <th [style.width]="tableWidth.user">
+                                    {{l('User')}}
+                                </th>
+                                <th pSortableColumn="statusCode" [style.width]="tableWidth.status">
+                                    {{l('Status')}}
+                                    <p-sortIcon field="statusCode"></p-sortIcon>
+                                </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                            <tr>
+                                <td [style.width]="tableWidth.action">
+                                    <span class="ui-column-title">{{l('Actions')}}</span>
+                                    <div class="btn-group dropdown" dropdown>
+                                        <button dropdownToggle class="dropdown-toggle btn btn-xs btn-primary">
+                                            <i class="fa fa-cog"></i><span class="caret"></span>
+                                        </button>
+                                        <ul class="dropdown-menu" *dropdownMenu>
+                                            <li>
+                                                <a [routerLink]="['/app/main/product-orders/detail/', record.id]">
+                                                    <i class="icon-eye"></i>
+                                                    {{l('View')}}
+                                                </a>
+                                            </li>
+                                            <li *ngIf="canEdit  && record.statusCode != 3">
+                                                <a [routerLink]="['/app/main/product-orders/edit/', record.id]">
+                                                    <i class="icon-note icons"></i>
+                                                    {{l('Edit')}}
+                                                </a>
+                                            </li>
+                                            <li *ngIf="canDelete && record.statusCode != 3">
+                                                <a (click)="delete(record, i)" href="javascript:;">
+                                                    <i class="icon-trash icons"></i>
+                                                    {{l('Delete')}}
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                                <td [style.width]="tableWidth.no">
+                                    <span class="ui-column-title">{{l('No')}}</span>
+                                    {{i + 1 + indexPage}}
+                                </td>
+                                <td [style.width]="tableWidth.productionDate">
+                                    <span class="ui-column-title">{{l('Date')}}</span>
+                                    {{record.productionDate | date: formatDate}}
+                                </td>
+                                <td [style.width]="tableWidth.productionNo">
+                                    <span class="ui-column-title">{{l('ProductionNo')}}</span>
+                                    {{record.productionNo}}
+                                    <ng-container *ngIf="record.reference">
+                                        <br />
+                                        <span class="m-badge m-badge--warning m-badge--wide">{{record.reference}}</span>
+                                    </ng-container>
+                                </td>
+                                <td [style.width]="tableWidth.processName">
+                                    <span class="ui-column-title">{{l('ProductionProcess')}}</span>
+                                    {{record.productionProcess?.processName}}
+                                    <ng-container *ngIf="record.productionPlanNo">
+                                        <br />
+                                        <span class="m-badge m-badge--primary m-badge--wide">{{record.productionPlanNo}}</span>
+                                    </ng-container>
+                                </td>
+                                <td [style.width]="tableWidth.fromLocation">
+                                    <span class="ui-column-title">{{l('Location')}}</span>
+                                    {{record.fromLocation?.locationName}}<br />
+                                    {{record.toLocation?.locationName}}
+                                </td>
+                              
+                                <td [style.width]="tableWidth.receiveStatus">
+                                    <span class="ui-column-title">{{l('ReceiveStatus')}}</span>
+                                    <transfer-color-status [statusCode]="record.receiveStatus"></transfer-color-status>
+                                </td>
+                                <td [style.width]="tableWidth.calculationState" *ngIf="showCalculateState">
+                                    <span class="ui-column-title">{{l('CalculationState')}}</span>
+                                    <span *ngIf="record.calculationState == 0" class="m-badge m-badge--wide m-badge--light">{{l("NotSync")}}</span>
+                                    <span *ngIf="record.calculationState == 1" class="m-badge m-badge--wide m-badge--info">{{l("Synced")}}</span>
+                                    <span *ngIf="record.calculationState == 2" class="m-badge m-badge--wide m-badge--success">{{l("Calculated")}}</span>
+                                    <span *ngIf="record.calculationState == 3" class="m-badge m-badge--wide m-badge--danger">{{l("CalculateErr")}}</span>
+                                    <span *ngIf="record.calculationState == 4" class="m-badge m-badge--wide m-badge--warning">{{l("CalculateAdj")}}</span>
+                                </td>
+                                <td [style.width]="tableWidth.total" *ngIf="summaryByQty">
+                                    <span class="ui-column-title">{{l('IssueQty')}}/{{l('ReceiptQty')}}</span>
+                                    {{format_Number(record.totalIssueQty, 2)}}<br />
+                                    {{format_Number(record.totalReceiptQty, 2)}}
+                                </td>
+                                <td [style.width]="tableWidth.total" *ngIf="summaryByNetWeight">
+                                    <span class="ui-column-title">{{l('IssueNetWeight')}}/{{l('ReceiptNetWeight')}}</span>
+                                    {{format_Number(record.totalIssueNetWeight, 2)}}<br />
+                                    {{format_Number(record.totalReceiptNetWeight, 2)}}
+                                </td>
+
+                                <td [style.width]="tableWidth.standardCostGroupIssue" *ngIf="summaryByQty || summaryByNetWeight">
+                                    <span class="ui-column-title">{{l('StandardCostGroupIssue')}}</span>
+                                    <div *ngFor="let g of record.issueStandardGroups">
+                                        <span>{{g.groupName}}: </span>
+                                        <span *ngIf="summaryByQty" [title]="format_Number(g.totalQty, 2)">{{format_Number(g.totalQty, 2)}}</span>
+                                        <ng-container *ngIf="summaryByQty && summaryByNetWeight">|</ng-container>
+                                        <span *ngIf="summaryByNetWeight" [title]="format_Number(g.totalNetWeight, 2)+'Kg'">{{format_Number(g.totalNetWeight, 2)}}Kg</span>
+                                    </div>
+                                </td>
+                                
+                                <td [style.width]="tableWidth.standardCostGroup" *ngIf="summaryByQty || summaryByNetWeight">
+                                    <span class="ui-column-title">{{l('StandardCostGroup')}}</span>
+                                    <div *ngFor="let g of record.standardGroups">
+                                        <span>{{g.groupName}}: </span>
+                                        <span *ngIf="summaryByQty" [title]="format_Number(g.totalQty, 2)">{{format_Number(g.totalQty, 2)}}</span>
+                                        <ng-container *ngIf="summaryByQty && summaryByNetWeight">|</ng-container>
+                                        <span *ngIf="summaryByNetWeight" [title]="format_Number(g.totalNetWeight, 2)+'Kg'">{{format_Number(g.totalNetWeight, 2)}}Kg</span>
+                                    </div>
+                                </td>
+
+                                <td [style.width]="tableWidth.user">
+                                    <span class="ui-column-title">{{l('User')}}</span>
+                                    {{record.user.userName}}
+                                </td>
+                                <td [style.width]="tableWidth.status">
+                                    <span class="ui-column-title">{{l('Status')}}</span>
+                                    <journal-color-status [statusCode]="record.statusCode"
+                                                          [showMore]="record.statusCode != 3 ? true : false"
+                                                          (voidEvent)="updateToVoid(record, i)"
+                                                          (draftEvent)="updateToDraft(record, i)"
+                                                          (publishEvent)="updateToPublish(record, i)"
+                                                          [canDraft]="canDraft && record.canDrafOrVoid"
+                                                          [canVoid]="canVoid && record.canDrafOrVoid"
+                                                          [canPublish]="canPublish"></journal-color-status>
+                                </td>
+                            </tr>
+                        </ng-template>
+
+                        <ng-template pTemplate="emptymessage" let-columns>
+                            <tr class="tr-color">
+                                <td style="text-align:center"
+                                    [attr.colspan]="10">
+                                    {{l("NoData")}}
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+
+                    <div class="primeng-paging-container">
+                        <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                     #paginator
+                                     (onPageChange)="getLists($event, true)"
+                                     [totalRecords]="primengTableHelper.totalRecordsCount"
+                                     [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                        </p-paginator>
+                        <span class="total-records-count">
+                            {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <!-- END PORTLET-->
+        </div>
+    </div>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm($event)"></confirm-popup>
+<confirm-password-popup #confirmPasswordPopupModal (onSubmit)="confirmPassword($event)"></confirm-password-popup>

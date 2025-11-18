@@ -1,0 +1,31 @@
+<div [@routerTransition] class="m-content">
+
+    <div class="custom-tap">
+        <span class="corarl-tap" *ngIf="canviewTenantList" [ngClass]="{'tap-active' : activeTap == 'tenantList'}"
+            (click)="tabClick('tenantList')">
+            {{l('Tenants')}}
+        </span>
+        <span class="corarl-tap" *ngIf="canviewCustomerList"
+            [ngClass]="[activeTap == 'customerList' ? 'tap-active' : '']" (click)="tabClick('customerList')">
+            {{l('Customers')}}
+        </span>
+        <span class="corarl-tap" *ngIf="canviewSubScriptionHistory"
+            [ngClass]="[activeTap == 'subScriptionHistoryList' ? 'tap-active' : '']" (click)="tabClick('subScriptionHistoryList')">
+            {{l('SubscriptionHistory')}}
+        </span>
+    </div>
+    <div [ngSwitch]="activeTap">
+        <div *ngSwitchCase="'tenantList'">
+            <admin-tenant></admin-tenant>
+        </div>
+        <div *ngSwitchCase="'customerList'">
+            <customer-sign-up></customer-sign-up>
+        </div>
+
+        <div *ngSwitchCase="'subScriptionHistoryList'">
+            <subScription-history></subScription-history>
+        </div>
+
+    </div>
+
+</div>

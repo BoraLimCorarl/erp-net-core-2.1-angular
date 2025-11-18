@@ -1,0 +1,1244 @@
+<div [@routerTransition]>
+    <div class="m-subheader ">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("EditBill")}}</span>
+                </h3>
+            </div>
+            <div class="text-right">
+                <button class="btn btn-primary" (click)="backToPrevious()">
+                    <i class="icon-action-undo"></i>
+                    {{l('Back')}}
+                </button>
+            </div>
+        </div>
+    </div>
+    <form #billingForm="ngForm" [busyIf]="loading" autocomplete="off"
+        class="form form-validation m-content m-form m-form--state m-form m-form--label-align-right" role="form"
+        novalidate>
+        <div class="">
+            <div *ngIf="isSubmitted">
+                <div class="alert alert-danger margin-top-15"
+                    *ngIf="(!model.billNo && isAutoSequence) || itemList.length == 0 || !billingForm.valid || (!model.reference && requireReference)">
+                    <h4 class="block">
+                        <strong>
+                            {{l("CreateNewBill")}}
+                            {{l("Error")}}
+                        </strong>
+                    </h4>
+                    <ul>
+                        <li *ngIf="!model.vendorId">
+                            {{l("VendorIsRequired")}}
+                        </li>
+                        <li *ngIf="!model.clearanceAccountId">
+                            {{l("AccountIsRequired")}}
+                        </li>
+                        <li *ngIf="!locationId">
+                            {{l("LocationIsRequired")}}
+                        </li>
+                        <li *ngIf="!classId">
+                            {{l("ClassIsRequired")}}
+                        </li>
+                        <li *ngIf="!model.billNo && isAutoSequence">
+                            {{l("BillNoIsRequired")}}
+                        </li>
+                        <li *ngIf="!model.reference && requireReference">
+                            {{l("RequireReferenceNo")}}
+                        </li>
+                        <li *ngIf="itemList.length == 0">
+                            {{l("ItemInfoIsRequired")}}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption portlet-custom-header">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l('ReceiveFrom')}}
+                        <publish-draft-status-combo [(status)]="modelEdit.status"
+                            (selectedChange)="updateStatus($event)"></publish-draft-status-combo>
+                    </h5>
+                </div>
+                <div class="margin-top-20">
+                    <a href="javascript:;" *ngIf="!moreSetting" (click)="moreSetting = !moreSetting">
+                        <i class="icon-settings"></i>
+                        {{l('MoreSettings')}}
+                    </a>
+                    <a href="javascript:;" *ngIf="moreSetting" (click)="moreSetting = !moreSetting">
+                        <i class="icon-settings"></i>
+                        {{l('LessSettings')}}
+                    </a>
+                </div>
+            </div>
+
+            <div class="m-portlet__body">
+                <div class="row">
+                    <div class="text-center col-md-2">
+                        <div class="receive-from cursor-pointer" (click)="clearItem(); disabledItem = false;"
+                            [ngClass]="{'active-selected': model.receiveFrom == 1}">
+                            <span class="icon-None">
+                                <span class="path1"></span><span class="path2"></span>
+                            </span>
+                        </div>
+                        {{l('None')}}
+                    </div>
+                    <div class="text-center col-md-2" *ngIf="canPO">
+                        <div class="receive-from cursor-pointer"
+                            (click)="getTotalBalancePurcahseItem(); disabledItem = true;"
+                            [ngClass]="{'active-selected': model.receiveFrom == 2}">
+                            <span class="icon-Purchase-Order">
+                                <span class="path1"></span><span class="path2"></span><span class="path3"></span><span
+                                    class="path4"></span><span class="path5"></span><span class="path6"></span><span
+                                    class="path7"></span>
+                            </span>
+                        </div>
+                        {{l('PurchaseOrder')}}
+                    </div>
+                    <div class="text-center col-md-2" *ngIf="!disableAutoConvert && canItemReceipt">
+                        <div class="receive-from cursor-pointer"
+                            (click)="getItemReceiptItem(); disabledItem = false; model.convertToItemReceipt = false"
+                            [ngClass]="{'active-selected': model.receiveFrom == 3}">
+                            <span class="icon-Item-Receipt">
+                                <span class="path1"></span><span class="path2"></span><span class="path3"></span>
+                            </span>
+                        </div>
+                        {{l('ItemReceiptPurchases')}}
+                    </div>
+                </div>
+                <hr />
+                <div [hidden]="model.receiveFrom == 3 || model.receiveFrom == 1">
+                    <div class="input-group margin-bottom-15">
+                        <input type="text" class="form-control col-lg-3" [placeholder]="l('Filter')" name="po"
+                            [(ngModel)]="purchaseOrderInput.filter" />
+                        <span class="input-group-btn">
+                            <button (click)="getPurchaseList()" class="btn btn-primary">
+                                <i class="icon-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                    <div class="scroll-list">
+                        <div *ngFor="let i of purchaseBalanceItemList; trackBy: trackByFn">
+                            <div class="box-card-item">
+                                <div class="row margin-top-5">
+                                    <div class="col-md-5 col-xs-5 bold">
+                                        {{l('OrderNo')}}
+                                    </div>
+                                    <div class="col-md-7 col-xs-7 bold text-trail text-right" title="{{i.orderNumber}}">
+                                        {{i.orderNumber}}
+                                    </div>
+                                    <div class="col-md-6 col-xs-6 text-trail">
+                                        {{i.vendor?.vendorName}}
+                                    </div>
+                                    <div class="col-md-6 col-xs-6 text-trail text-right">
+                                        <span *ngIf="canSeePrice">
+                                            {{i.total | numberFilter : true}}
+                                        </span>
+                                        <span *ngIf="!canSeePrice">
+                                            ***
+                                        </span>
+                                    </div>
+                                    <div class="col-md-6 col-xs-6 text-trail">
+                                        {{i.countPurchaseOrderItems}} {{l('Items')}}
+                                    </div>
+                                    <div class="col-md-6 col-xs-6 text-trail text-right">
+                                        {{i.orderDate | date: formatDate}}
+                                    </div>
+                                </div>
+                                <div class="order-description text-trail" title="{{i.memo}}">
+                                    {{i.memo ? i.memo : "N\A"}}
+                                </div>
+                                <div class="row box-link-padding">
+                                    <div class="col-md-5 col-xs-5 text-trail">
+                                        <a href="javascript:;" class="box-link"
+                                            (click)="viewOrder(i.id)">{{l('ViewOrder')}}</a>
+                                    </div>
+                                    <div class="col-md-7 col-xs-7 text-right text-trail">
+                                        <a href="javascript:;" class="box-link"
+                                            (click)="addItemFromPurchase(i.id)">{{l('AddToItemBill')}}</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-warning" *ngIf="purchaseBalanceItemList.length == 0">
+                        {{l('NoData')}}
+                    </div>
+                    <hr />
+                    <div class="primeng-datatable-container">
+                        <div class="primeng-paging-container">
+                            <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}" #paginator
+                                (onPageChange)="getPurchaseList($event)" [totalRecords]="totalPO"
+                                [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                            </p-paginator>
+                            <span class="total-records-count">
+                                {{l('TotalRecordsCount', totalPO)}}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div [hidden]="model.receiveFrom == 2 || model.receiveFrom == 1">
+                    <div class="input-group margin-bottom-15">
+                        <input type="text" class="form-control col-lg-3" [placeholder]="l('Filter')"
+                            name="itemReceiptInput" [(ngModel)]="itemReceiptInput.filter" />
+                        <span class="input-group-btn">
+                            <button (click)="getItemReceiveListHeader()" class="btn btn-primary">
+                                <i class="icon-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                    <div class="scroll-list">
+                        <div *ngFor="let i of itemReceiptListItem; trackBy: trackByFn">
+
+                            <div class="box-card-item">
+                                <div class="row margin-top-5">
+                                    <div class="col-md-5 col-xs-5 bold">
+                                        {{l('ReceiptNo')}}
+                                    </div>
+                                    <div class="col-md-7 col-xs-7 bold text-trail text-right"
+                                        title="{{i.itemReceiptNo}}">
+                                        {{i.itemReceiptNo}}
+                                    </div>
+                                    <div class="col-md-6 col-xs-6 text-trail">
+                                        {{i.vendor?.vendorName}}
+                                    </div>
+                                    <div class="col-md-6 col-xs-6 text-trail text-right">
+                                        <span *ngIf="canSeePrice">
+                                            {{i.total | numberFilter : true}}
+                                        </span>
+                                        <span *ngIf="!canSeePrice">
+                                            ***
+                                        </span>
+                                    </div>
+                                    <div class="col-md-6 col-xs-6 text-trail">
+                                        {{i.countItems}} {{l('Items')}}
+                                    </div>
+                                    <div class="col-md-6 col-xs-6 text-right text-right">
+                                        {{i.date | date: formatDate}}
+                                    </div>
+                                </div>
+                                <div class="order-description text-trail" title="{{i.memo}}">
+                                    {{i.memo ? i.memo : "N\A"}}
+                                </div>
+                                <div class="row box-link-padding">
+                                    <div class="col-md-5 col-xs-5 text-trail">
+                                        <a href="javascript:;" class="box-link"
+                                            (click)="viewItemReceipt(i.id)">{{l('ViewItemReceipt')}}</a>
+                                    </div>
+                                    <div class="col-md-7 col-xs-7 text-right text-trail">
+                                        <a href="javascript:;" class="box-link" (click)="addItemFromReceipt(i.id)"
+                                            *ngIf="!hide">{{l('AddToItemBill')}}</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-warning" *ngIf="itemReceiptListItem.length == 0">
+                        {{l('NoData')}}
+                    </div>
+                    <hr />
+                    <div class="primeng-datatable-container">
+                        <div class="primeng-paging-container">
+                            <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}" #paginatorReceipt
+                                (onPageChange)="getItemReceiveListHeader($event)" [totalRecords]="totalItemReceipt"
+                                [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                            </p-paginator>
+                            <span class="total-records-count">
+                                {{l('TotalRecordsCount', totalItemReceipt)}}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <hr *ngIf="model.receiveFrom == 2 || model.receiveFrom == 3" />
+                <!-- Receipt Info -->
+                <div class="modal-header margin-bottom-15 portlet-title row">
+                    <h5 class="color-primary">
+                        <span>{{l('BillInfo')}}</span>
+                    </h5>
+                </div>
+                <div class="">
+                    <div class="row">
+                        <div class="col-md-3 no-padding-rigth">
+                            <div class="form-group" [ngClass]="{ 'has-danger': !locationId && isSubmitted }">
+                                <label for="name" class="form-control-label">
+                                    {{l("Location")}}<i class="required">*</i>
+                                </label>
+                                <location-combo [(selectedLocation)]="locationId" [locationData]="locationData"
+                                    #location [isValidate]="!locationId && isSubmitted"
+                                    (selectedLocationChange)="locationChange($event)"></location-combo>
+                            </div>
+                        </div>
+                        <div class="col-md-3 no-padding-rigth" *ngIf="disableDisplayCombo">
+                            <div class="form-group" [ngClass]="{ 'has-danger': !model.vendorId && isSubmitted }">
+                                <label for="name" class="form-control-label">
+                                    {{l("Vendor")}}<i class="required">*</i>
+                                </label>
+                                <vendor-combo [(selectedVendor)]="model.vendorId" [vendorObj]="vendorObj"
+                                    [locations]="locationIds" #vendorCombo [isValidate]="!model.vendorId && isSubmitted"
+                                    (getVendorObjChange)="getVendorObjChange($event)"></vendor-combo>
+                            </div>
+                        </div>
+                        <div class="col-md-3 no-padding-rigth" *ngIf="canViewAccount">
+                            <div class="form-group"
+                                [ngClass]="{ 'has-danger': !model.clearanceAccountId && isSubmitted }">
+                                <label for="name" class="form-control-label">
+                                    {{l("APAccount")}}<i class="required">*</i>
+                                </label>
+                                <chart-account-combo [(selectedChartOfAccount)]="model.clearanceAccountId"
+                                    (updateAccountId)="getAccountId($event)" #chartOfAccount
+                                    [disabled]="!canEditAccount" [(chartOfAccountObj)]="chartOfAccountObj"
+                                    [isValidate]="!model.clearanceAccountId && isSubmitted"></chart-account-combo>
+                            </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="hasClassFeature">
+                            <div class="form-group" [ngClass]="{ 'has-danger': !classId && isSubmitted }">
+                                <label for="name" class="form-control-label">
+                                    {{l("Class")}}<i class="required">*</i>
+                                </label>
+                                <class-combo [(selectedClass)]="classId"
+                                    [isValidate]="!classId && isSubmitted"></class-combo>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3" *ngIf="isAutoSequence">
+                            <div class="form-group row  customPandding0">
+                                <div class="col-md-6 no-padding-rigth">
+                                    <div class="form-group"
+                                         [ngClass]="{ 'has-danger': !billingForm.value.billNo && isSubmitted }">
+                                        <label for="name" class="form-control-label">
+                                            {{l("BillNo")}}<i class="required">*</i>
+                                        </label>
+                                        <input class="form-control" type="text" name="billNo" [(ngModel)]="model.billNo"
+                                               required [placeholder]="l('EnterBillNo')">
+                                    </div>
+                                </div>
+                                <div class="col-md-6 no-padding-rigth">
+                                    <div class="form-group"
+                                         [ngClass]="{ 'has-danger': !model.reference && requireReference && isSubmitted }">
+                                        <label for="name" class="form-control-label">
+                                            {{l("Reference")}}
+                                            <i class="required" *ngIf="requireReference">*</i>
+                                        </label>
+                                        <input class="form-control" type="text" name="reference"
+                                               [attr.required]="requireReference ? 'required' : false"
+                                               [(ngModel)]="model.reference" [placeholder]="l('EnterReferenceNo')">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="!isAutoSequence">
+                            <div class="form-group row  customPandding0">
+                                <div class="col-md-12 no-padding-rigth" *ngIf="referenceSameAsGoodsMovement()">
+                                    <div class="form-group"
+                                         [ngClass]="{ 'has-danger': !model.reference && requireReference && isSubmitted }">
+                                        <label for="name" class="form-control-label">
+                                            {{l("Reference")}}
+                                            <i class="required" *ngIf="requireReference">*</i>
+                                        </label>
+                                        <input class="form-control" type="text" name="reference"
+                                               [attr.required]="requireReference ? 'required' : false"
+                                               [(ngModel)]="model.reference" [placeholder]="l('EnterReferenceNo')">
+                                    </div>
+                                </div>
+                                <div class="col-md-6 no-padding-rigth" *ngIf="!referenceSameAsGoodsMovement()">
+                                    <div class="form-group"
+                                         [ngClass]="{ 'has-danger': !model.reference && requireReference && isSubmitted }">
+                                        <label for="name" class="form-control-label">
+                                            {{l("Reference")}}
+                                            <i class="required" *ngIf="requireReference">*</i>
+                                        </label>
+                                        <input class="form-control" type="text" name="reference"
+                                               [attr.required]="requireReference ? 'required' : false"
+                                               [(ngModel)]="model.reference" [placeholder]="l('EnterReferenceNo')">
+                                    </div>
+                                </div>
+                                <div class="col-md-6 no-padding-rigth" *ngIf="!referenceSameAsGoodsMovement()">
+                                    <div class="form-group">
+                                        <label for="name" class="form-control-label">
+                                            {{l("GRReference")}}
+                                        </label>
+                                        <input class="form-control" type="text" name="itemReceiptReference" readonly
+                                               [(ngModel)]="model.itemReceiptReference" [placeholder]="l('GRReference')">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group row customPandding0">
+                                <div class="col-md-6 no-padding-rigth"
+                                     [ngClass]="{ 'has-danger': !date && isSubmitted }">
+                                    <div class="form-group">
+                                        <label for="email" class="form-control-label">
+                                            {{l("BillDate")}}
+                                        </label>
+                                        <div class="m-input-icon  m-input-icon--right">
+                                            <corarl-date-picker [(date)]="date"
+                                                                (dateChange)="onDateChangedBillDate($event)"
+                                                                [placeholder]="l('BillDate')"></corarl-date-picker>
+                                            <span class="m-input-icon__icon m-input-icon__icon--right">
+                                                <span><i class="flaticon-calendar"></i></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 no-padding-rigth"
+                                     [ngClass]="{ 'has-danger': !eTa && isSubmitted }">
+                                    <div class="form-group">
+                                        <label for="email" class="form-control-label">
+                                            {{l("ETA")}}
+                                        </label>
+                                        <div class="m-input-icon  m-input-icon--right">
+                                            <corarl-date-picker [(date)]="eTa" (dateChange)="onEtdChange($event)"
+                                                                [placeholder]="l('ETA')"></corarl-date-picker>
+                                            <span class="m-input-icon__icon m-input-icon__icon--right">
+                                                <span><i class="flaticon-calendar"></i></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 no-padding-rigth" [ngClass]="{'has-danger': !dueDate && isSubmitted }">
+                            <div class="form-group">
+                                <label for="email" class="form-control-label">
+                                    {{l("DueDate")}}
+                                </label>
+                                <div class="m-input-icon  m-input-icon--right">
+                                    <corarl-date-picker [(date)]="dueDate" (dateChange)="onDateChangedDueDate($event)"
+                                                        [placeholder]="l('DueDate')"></corarl-date-picker>
+                                    <span class="m-input-icon__icon m-input-icon__icon--right">
+                                        <span><i class="flaticon-calendar"></i></span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="form-control-label">
+                                    {{l("Currency")}}
+                                </label>
+                                <input type="text" disabled [value]="currency" class="form-control" name="currency"
+                                       [placeholder]="l('EnterCurrency')" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 no-padding-rigth" *ngIf="IsMultiCurrency">
+                            <div class="form-group">
+                                <label for="name" class="form-control-label">
+                                    {{l("UseCurrency")}}
+                                </label>
+                                <multi-currency-combo [(selectedMultiCurrency)]="multiCurrencyId"
+                                                      (getMultiCurrencyChange)="getMultiCurrencyChangeObj($event)"></multi-currency-combo>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 no-padding-rigth" *ngIf="showExchangeRate">
+                            <div class="form-group">
+                                <label for="name" class="form-control-label">
+                                    {{l("ExchangeRate")}}<i class="required">*</i>
+                                    <span class="icons icon-pencil px-2" (click)="editExchangeRate()" *ngIf="displayExchangeRate && canEditExchangeRate"></span>
+                                </label>
+                                <input type="text" disabled [value]="displayExchangeRate" class="form-control" name="exchangeRate" *ngIf="displayExchangeRate" />
+                                <div class="form-control red" disabled *ngIf="!displayExchangeRate">{{l("IsRequired", l("ExchangeRate"))}}</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 no-padding-rigth" *ngIf="model.receiveFrom == 3">
+                            <div class="form-group">
+                                <label for="email" class="form-control-label">
+                                    {{l("ReceivingDate")}}
+                                </label>
+                                <div class="m-input-icon  m-input-icon--right">
+                                    <corarl-date-picker [(date)]="itemReceiptDate"
+                                                        (dateChange)="onDateChangedReceivingDate($event)"
+                                                        [placeholder]="l('ReceiptDate')"></corarl-date-picker>
+                                    <span class="m-input-icon__icon m-input-icon__icon--right">
+                                        <span><i class="flaticon-calendar"></i></span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="billing-shpping" *ngIf="moreSetting">
+                        <hr />
+                        <div class="form-group row">
+                            <div class="col-lg-6 form-group row">
+                                <label class="col-md-12">
+                                    {{l('BillingAddress')}}
+                                </label>
+                                <div class="col-md-8 no-padding-rigth">
+                                    <div class="form-group">
+                                        <input class="form-control" type="text"
+                                            [(ngModel)]="model.billingAddress.street" name="billingStreet"
+                                            [placeholder]="l('EnterStreet')">
+                                    </div>
+                                </div>
+                                <div class="col-md-4 no-padding-rigth">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control"
+                                            [(ngModel)]="model.billingAddress.cityTown" name="billingcity"
+                                            [placeholder]="l('EnterCity')" />
+                                    </div>
+                                </div>
+                                <div class="col-md-5 no-padding-rigth">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control"
+                                            [(ngModel)]="model.billingAddress.province" name="billingstateProvince"
+                                            [placeholder]="l('EnterStateProvince')" />
+                                    </div>
+                                </div>
+                                <div class="col-md-2 no-padding-rigth">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control"
+                                            [(ngModel)]="model.billingAddress.postalCode" name="billingPostalCode"
+                                            [placeholder]="l('EnterPostalCode')" />
+                                    </div>
+                                </div>
+                                <div class="col-md-5 no-padding-rigth">
+                                    <div class="form-group">
+                                        <country-combo [(selectedCountry)]="model.billingAddress.country"
+                                            [name]="'billingcountry'"></country-combo>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-6 form-group row no-padding-rigth">
+                                <div class="col-md-12">
+                                    {{l('ShippingAddress')}}
+                                    <div class="pull-right">
+                                        <div class="same-as">
+                                            <label style="width:100%"
+                                                class="form-form-form-form-control-label m-checkbox m-checkbox--solid m-checkbox--single m-checkbox--brand">
+                                                <input type="checkbox" id="useSameAs" class="md-check"
+                                                    [(ngModel)]="model.sameAsShippingAddress" name="useSameAs">
+                                                <span></span>
+                                                {{l('SameAsShippingAddress')}}
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-8 no-padding-rigth">
+                                    <div class="form-group">
+                                        <input class="form-control" [disabled]="model.sameAsShippingAddress"
+                                            [(ngModel)]="model.shippingAddress.street" type="text" name="shippingStreet"
+                                            [placeholder]="l('EnterStreet')">
+                                    </div>
+                                </div>
+                                <div class="col-md-4 no-padding-rigth">
+                                    <div class="form-group">
+                                        <input type="text" [disabled]="model.sameAsShippingAddress"
+                                            [(ngModel)]="model.shippingAddress.cityTown" class="form-control"
+                                            name="shippingcity" [placeholder]="l('EnterCity')" />
+                                    </div>
+                                </div>
+                                <div class="col-md-5 no-padding-rigth">
+                                    <div class="form-group">
+                                        <input type="text" [disabled]="model.sameAsShippingAddress"
+                                            [(ngModel)]="model.shippingAddress.province" class="form-control"
+                                            name="shippingstateProvince" [placeholder]="l('EnterStateProvince')" />
+                                    </div>
+                                </div>
+                                <div class="col-md-2 no-padding-rigth">
+                                    <div class="form-group">
+                                        <input type="text" [disabled]="model.sameAsShippingAddress"
+                                            [(ngModel)]="model.shippingAddress.postalCode" class="form-control"
+                                            name="shippingPostalCode" [placeholder]="l('EnterPostalCode')" />
+                                    </div>
+                                </div>
+                                <div class="col-md-5 no-padding-rigth">
+                                    <div class="form-group">
+                                        <country-combo [(selectedCountry)]="model.shippingAddress.country"
+                                            [isDisabled]="model.sameAsShippingAddress"
+                                            [name]="'shippingcountry'"></country-combo>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" *ngIf="(model.receiveFrom == 1 && activeTap == 0) || model.receiveFrom == 2">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="same-as">
+                                        <label style="width:100%" class="m-checkbox">
+                                            <input type="checkbox" id="convertToItemReceipt" class="md-check"
+                                                [disabled]="disableAutoConvert" [(ngModel)]="model.convertToItemReceipt"
+                                                (ngModelChange)="onAutoInventory($event)" name="convertToItemReceipt">
+                                            <span></span>
+                                            {{l('AutoInventory')}}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-3 no-padding-rigth" *ngIf="model.convertToItemReceipt">
+                                    <div class="m-input-icon  m-input-icon--right">
+                                        <corarl-date-picker [(date)]="itemReceiptDate"
+                                            (dateChange)="onDateChangedReceivingDate($event)"
+                                            [placeholder]="l('ReceiveDate')"></corarl-date-picker>
+                                        <span class="m-input-icon__icon m-input-icon__icon--right">
+                                            <span><i class="flaticon-calendar"></i></span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <!-- Tap Info -->
+                <div class="custom-tap">
+                    <span class="corarl-tap" [ngClass]="[activeTap == 0 ? 'tap-active' : '']"
+                        (click)="switchAccount(0);model.convertToItemReceipt = true;">
+                        {{l('ItemInfo')}}
+                    </span>
+                    <span class="corarl-tap" [ngClass]="[activeTap == 1 ? 'tap-active' : '']"
+                        *ngIf="model.receiveFrom == 1 && canChooseAccount"
+                        (click)="switchAccount(1);model.convertToItemReceipt = false;">
+                        {{l('AccountInfo')}}
+                    </span>
+                </div>
+                <!-- Item Info -->
+                <div *ngIf="activeTap == 0">
+                    <div class="item-back-ground">
+                        <div class="flex flex-wrap gap-1">
+                            <div class="btn-group dropdown" dropdown style="height: 36px; border-color: white; margin-left: 15px;">
+                                <button dropdownToggle class="dropdown-toggle btn btn-default" style="border-left-width: 0px;border-right-width: 0px;
+                                        border-color: white;
+                                        border-top-right-radius: 0rem;
+                                        border-bottom-right-radius:0rem">
+                                    {{l(filterTypeName)}}
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                                    <li>
+                                        <a href="javascript:;" (click)="fitlerTypeSubmit(3)">{{l('Exact')}}</a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript:;" (click)="fitlerTypeSubmit(2)">{{l('StartWith')}}</a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript:;" (click)="fitlerTypeSubmit(1)">{{l('Contain')}}</a>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-5 d-flex">
+                                <div class="flex-grow-1">
+                                    <div class="form-group">
+                                        <item-combo [(selectedItem)]="itemId" [isDisabled]="disabledItem"
+                                            [includeService]="true" #itemCombo [locations]="locationIds"
+                                            (getSelectedItemChange)="getSelectedItemChange($event)"
+                                            [filterType]="filterType"
+                                            [isPurchasePrice]="true"
+                                            [vendorId]="model.vendorId"
+                                            [currencyId]="IsMultiCurrency ? multiCurrencyId : model.currencyId"
+                                            (resultFetch)="resultFetch($event)"></item-combo>
+                                    </div>
+                                </div>
+
+                                <div class="d-block btn-group ml-2" *ngIf="!disabledItem">
+                                    <button class="btn btn-primary btn-sm" [disabled]="isDisabled"
+                                        (click)="BrowseItem()">
+                                        <i class="icon-server"></i>
+                                        {{l('BrowseItem')}}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <label for="name" class="form-control-label col-md-1">
+                                {{l("Qty")}}
+                            </label>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <input mask="comma_separator" type="text" class="form-control" [(ngModel)]="qty"
+                                        min="1" step="any" name="unit" [placeholder]="l('Qty')" />
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="btn-group">
+                                    <button class="btn btn-primary btn-sm" [attr.disabled]="!qty ? '': null"
+                                        (click)="addItem(itemObj)">
+                                        <i class="icon-plus"></i>
+                                        {{l('AddItem')}}
+                                    </button>
+                                    <button class="btn btn-danger btn-sm" (click)="deleteAllItem()">
+                                        <i class="icon-trash"></i>
+                                        {{l('ClearAllItem')}}
+                                    </button>
+                                    <ng-container *ngIf="!hideMultiCurrency && !model.useExchangeRate">
+                                        <button class="btn btn-primary btn-sm" *ngIf="!Iscurrency && IsMultiCurrency"
+                                            (click)="Iscurrency = !Iscurrency">
+                                            <i class="icon-retweet"></i>
+                                            {{currency}}
+                                        </button>
+
+                                        <button class="btn btn-primary btn-sm" *ngIf="Iscurrency && IsMultiCurrency "
+                                            (click)="Iscurrency = !Iscurrency">
+                                            <i class="icon-retweet"></i>
+                                            {{symbolMultiCurrrency}}
+                                        </button>
+                                    </ng-container>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+
+                    <!-- Item List -->
+                    <div class="alert alert-warning" *ngIf="!itemList || itemList.length == 0">
+                        <span>{{l("NoData")}}</span>
+                    </div>
+                    <ng-container *ngFor="let v of itemList; trackBy: trackByFn; let i = index; let first = first;">
+                        <div *ngIf="!v.parentId || v.display" class="form-group m-form__group row padding-bottom-0">
+
+                            <div class="no-padding-rigth col-md-1" *ngIf="model.receiveFrom == 2 || hasOrder()">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('OrderNo')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('OrderNo')}}
+                                    </label>
+                                    <input type="text" disabled class="form-control" [value]="v.orderNumber"
+                                        name="orderNo_{{i}}" />
+                                </div>
+                            </div>
+                            <div class="no-padding-rigth col-md-3">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('Item')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('Item')}}
+                                    </label>
+                                    <input type="text" disabled class="form-control"
+                                        [value]="v.item?.itemCode + ' - ' + v.item?.itemName" name="itemName_{{i}}"
+                                        [title]="v.item?.itemCode + ' - ' + v.item?.itemName" />
+                                </div>
+                            </div>
+                            <div class=" no-padding-rigth col-md-2">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('Lot')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('Lot')}}
+                                    </label>
+                                    <lot-combo [(selectedLot)]="v.lotId" *ngIf="v.displayInventoryAccount"
+                                        (selectedLotChange)="lotSelectedChange" [locations]="locationIds"></lot-combo>
+                                </div>
+                            </div>
+
+                            <div class="no-padding-rigth col-md-2">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('Description')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('Description')}}
+                                    </label>
+                                    <input class="form-control" type="text" name="description_{{i}}"
+                                        [(ngModel)]="v.description" [placeholder]="l('Description')" />
+                                </div>
+                            </div>
+
+                            <div class="no-padding-rigth col-md-1">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('Qty')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('Qty')}}
+                                    </label>
+                                    <input class="form-control" mask="comma_separator" type="text" step="any"
+                                        *ngIf="!v.orderNumber"
+                                        [attr.disabled]="(!canEditQty && model.receiveFrom == 3 && v.isItemReceipt) || v.parentId? '' : null"
+                                        required (input)="qtyChange(v)" min="0" name="Qty_{{i}}" [(ngModel)]="v.qty"
+                                        [placeholder]="l('Qty')" />
+                                    <div class="input-icon" *ngIf="v.orderNumber">
+                                        <input class="form-control" type="number" step="any"
+                                            [attr.disabled]="(!canEditQty && v.itemReceiptId) || v.parentId ? '' : null"
+                                            (input)="calculateTotalItem()" min="0" name="Qty_{{i}}" [(ngModel)]="v.qty"
+                                            [placeholder]="l('Qty')" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="no-padding-rigth col-md-1" *ngIf="canSeePrice && !Iscurrency">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('UnitCost')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('UnitCost')}}
+                                    </label>
+                                    <corarl-input-number [(corarlModel)]="v.unitCost" *ngIf="!v.parentId"
+                                        name="unit_cost_{{i}}" [className]="'form-control'"
+                                        [placeholder]="l('UnitCost')" [useCostRounding]="true"
+                                        [allowNegative]="v.item?.itemTypeId == 3"
+                                        (corarlModelChange)="calculateTotalItem()">
+                                    </corarl-input-number>
+                                </div>
+                            </div>
+
+                            <div class="no-padding-rigth col-md-1" *ngIf="canSeePrice && Iscurrency">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('UnitCost')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('UnitCost')}}
+                                    </label>
+                                    <corarl-input-number [(corarlModel)]="v.multiCurrencyUnitCost" *ngIf="!v.parentId"
+                                        name="multCurrencyunit_cost_{{i}}" [className]="'form-control'"
+                                        [placeholder]="l('UnitCost')" [useCostRounding]="true"
+                                        [allowNegative]="v.item?.itemTypeId == 3"
+                                        (corarlModelChange)="calculateMultiCurrencyTotalItem()">
+                                    </corarl-input-number>
+                                </div>
+                            </div>
+
+                            <div *ngIf="!Iscurrency" [ngClass]="{'no-padding-rigth': !disabledItem}" class="col-md-2">
+                                <div class="row">
+                                    <div class="form-group col-md-8" *ngIf="canSeePrice">
+                                        <label *ngIf="first" class="m--hidden-mobile">
+                                            {{l('Total')}}
+                                        </label>
+                                        <label class="m--visible-mobile">
+                                            {{l('Total')}}
+                                        </label>
+                                        <input class="form-control" *ngIf="!v.parentId" mask="comma_separator"
+                                            type="text" disabled step="any" min="0" name="total_{{i}}"
+                                            [value]="formatTotalValue(v.total)" [placeholder]="l('Total')" />
+                                    </div>
+                                    <div class="no-padding-rigth col-md-4"
+                                        [ngStyle]="{'padding-top': first ? '30px' : '5px'}" *ngIf="!v.parentId">
+
+                                        <div class="btn-group dropdown" dropdown>
+                                            <button dropdownToggle class="dropdown-toggle btn btn-xs btn-primary">
+                                                <i class="fa fa-cog"></i><span class="caret"></span>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                                                <li
+                                                    *ngIf="(model.receiveFrom == 3 && canEditQty) || model.convertToItemReceipt || !v.isItemReceipt">
+                                                    <a href="javascript:;" (click)="deleteItem(i)"
+                                                        style="margin-right: 5px;">
+                                                        <i class="icon-trash red"></i>
+                                                        {{l("Delete")}}
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a href="javascript:;" (click)="editItem(v, i)"
+                                                        style="margin-right: 5px;">
+                                                        <i class="icon-note"></i>
+                                                        {{l("Edit")}}
+                                                    </a>
+                                                </li>
+                                                <li *ngIf="model.receiveFrom == 3 && model.vendorId">
+                                                    <a href="javascript:;" (click)="showOrderItem(v)"
+                                                        style="margin-right: 5px;">
+                                                        <i class="fas fa-link"></i>
+                                                        {{l("Link")}}
+                                                    </a>
+                                                </li>
+                                                <li *ngIf="model.receiveFrom == 3 && v.orderNumber && model.vendorId">
+                                                    <a href="javascript:;" (click)="removeOrderItem(v)">
+                                                        <i class="fas fa-unlink"></i>
+                                                        {{l("Unlink")}}
+                                                    </a>
+                                                </li>
+                                                <li *ngIf="v.key && !v.item.showSubItems">
+                                                    <a href="javascript:;" (click)="editSubitem(v)"
+                                                        style="margin-right: 5px;">
+                                                        <i class="icon-list-ul"></i>
+                                                        {{l("Subitems")}}
+                                                    </a>
+                                                </li>
+                                                <li *ngIf="(v.useBatchNo || v.trackSerial || v.trackExpiration) && (model.receiveFrom == 3 || model.convertToItemReceipt)">
+                                                    <a href="javascript:;" (click)="editItemBatchNos(v)">
+                                                        <i class="icon-Batch-No"></i>
+                                                        {{l("BatchNo")}}
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="col-md-2" *ngIf="Iscurrency"
+                                [ngClass]="{'no-padding-rigth': !hide, 'has-danger': v.multiCurrencyTotal == null && isSubmitted ? true : null}">
+                                <div class="row">
+                                    <div class="form-group col-md-8" *ngIf="canSeePrice">
+                                        <label *ngIf="first" class="m--hidden-mobile">
+                                            {{l('Total')}}
+                                        </label>
+                                        <label class="m--visible-mobile">
+                                            {{l('Total')}}
+                                        </label>
+                                        <input class="form-control" *ngIf="!v.parentId" mask="comma_separator"
+                                            type="text" disabled step="any" min="0" name="multiCurrencyTotal_{{i}}"
+                                            [value]="formatTotalValue(v.multiCurrencyTotal)"
+                                            [placeholder]="l('Total')" />
+                                    </div>
+                                    <div class="no-padding-rigth col-md-4"
+                                        [ngStyle]="{'padding-top': first ? '30px' : '5px'}" *ngIf="!v.parentId">
+
+                                        <div class="btn-group dropdown" dropdown>
+                                            <button dropdownToggle class="dropdown-toggle btn btn-xs btn-primary">
+                                                <i class="fa fa-cog"></i><span class="caret"></span>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                                                <li
+                                                    *ngIf="(model.receiveFrom == 3 && canEditQty) || model.convertToItemReceipt || !v.isItemReceipt">
+                                                    <a href="javascript:;" (click)="deleteItem(i)"
+                                                        style="margin-right: 5px;">
+                                                        <i class="icon-trash red"></i>
+                                                        {{l("Delete")}}
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a href="javascript:;" (click)="editItem(v, i)"
+                                                        style="margin-right: 5px;">
+                                                        <i class="icon-note"></i>
+                                                        {{l("Edit")}}
+                                                    </a>
+                                                </li>
+                                                <li *ngIf="model.receiveFrom == 3 && model.vendorId">
+                                                    <a href="javascript:;" (click)="showOrderItem(v)"
+                                                        style="margin-right: 5px;">
+                                                        <i class="fas fa-link"></i>
+                                                        {{l("Link")}}
+                                                    </a>
+                                                </li>
+                                                <li *ngIf="model.receiveFrom == 3 && v.orderNumber && model.vendorId">
+                                                    <a href="javascript:;" (click)="removeOrderItem(v)">
+                                                        <i class="fas fa-unlink"></i>
+                                                        {{l("Unlink")}}
+                                                    </a>
+                                                </li>
+                                                <li *ngIf="v.key && !v.item.showSubItems">
+                                                    <a href="javascript:;" (click)="editSubitem(v)"
+                                                        style="margin-right: 5px;">
+                                                        <i class="icon-list-ul"></i>
+                                                        {{l("Subitems")}}
+                                                    </a>
+                                                </li>
+                                                <li *ngIf="(v.useBatchNo || v.trackSerial || v.trackExpiration) && (model.receiveFrom == 3 || model.convertToItemReceipt)">
+                                                    <a href="javascript:;" (click)="editItemBatchNos(v)">
+                                                        <i class="icon-Batch-No"></i>
+                                                        {{l("BatchNo")}}
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                    </ng-container>
+                    <div class="clearfix"></div>
+                    <!-- Sub total item -->
+                    <div class="form-group m-form__group row border-top-1-p10" *ngIf="canSeePrice && !Iscurrency">
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('SubTotal')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.subTotal | numberFilter : true}}
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Tax')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.tax | numberFilter : true}}
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Total')}}
+                        </div>
+                        <div class="col-md-3 total col-xs-6">
+                            {{model.total | numberFilter : true}}
+                        </div>
+                    </div>
+
+                    <div class="form-group m-form__group row border-top-1-p10" *ngIf="canSeePrice && Iscurrency">
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('SubTotal')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.multiCurrencySubTotal | numberFilter : false}} <span>{{
+                                symbolMultiCurrrency}}</span>
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Tax')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.multiCurrencyTax | numberFilter : false}} <span>{{ symbolMultiCurrrency}}</span>
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Total')}}
+                        </div>
+                        <div class="col-md-3 total col-xs-6">
+                            {{model.multiCurrencyTotal | numberFilter : false}} <span>{{ symbolMultiCurrrency}}</span>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- account tap info -->
+                <div *ngIf="activeTap == 1 && canChooseAccount">
+                    <div class="item-back-ground">
+                        <div class="form-group m-form__group row col-md-12">
+                            <label for="name" class="form-control-label col-md-1">
+                                {{l("Account")}}
+                            </label>
+                            <div class="col-md-5">
+                                <div class="form-group">
+                                    <chart-account-combo [(selectedChartOfAccount)]="accountId" #chartOfAccountInfo
+                                        (selectedChange)="selectedAccount($event)"></chart-account-combo>
+                                </div>
+                            </div>
+                            <label for="name" class="form-control-label col-md-1">
+                                {{l("Qty")}}
+                            </label>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <input mask="comma_separator" type="text" class="form-control" [(ngModel)]="qty"
+                                        min="1" step="any" name="unit" [placeholder]="l('Qty')" />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="btn-group">
+                                    <button class="btn btn-primary btn-sm" [attr.disabled]="!qty ? '': null"
+                                            (click)="addAccount()">
+                                        <i class="icon-plus"></i>
+                                        {{l('AddAccount')}}
+                                    </button>
+                                    <button class="btn btn-danger btn-sm" (click)="deleteAllItem()">
+                                        <i class="icon-trash"></i>
+                                        {{l('ClearAllAccount')}}
+                                    </button>
+                                    <ng-container *ngIf="!hideMultiCurrency && !model.useExchangeRate">
+                                        <button class="btn btn-primary btn-sm" *ngIf="!Iscurrency && IsMultiCurrency"
+                                                (click)="Iscurrency = !Iscurrency">
+                                            <i class="icon-retweet"></i>
+                                            {{currency}}
+                                        </button>
+
+                                        <button class="btn btn-primary btn-sm" *ngIf="Iscurrency && IsMultiCurrency "
+                                                (click)="Iscurrency = !Iscurrency">
+                                            <i class="icon-retweet"></i>
+                                            {{symbolMultiCurrrency}}
+                                        </button>
+                                    </ng-container>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Item List -->
+                    <div class="alert alert-warning" *ngIf="!itemList || itemList.length == 0">
+                        <span>{{l("NoData")}}</span>
+                    </div>
+                    <div *ngFor="let v of itemList; trackBy: trackByFn; let i = index; let first = first;"
+                        class="form-group m-form__group row padding-bottom-0">
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Account')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Account')}}
+                                </label>
+                                <input type="text" disabled class="form-control"
+                                    [value]="v.inventoryAccount?.accountName" name="itemName_{{i}}" />
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Description')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Description')}}
+                                </label>
+                                <input class="form-control" type="text" name="description_{{i}}"
+                                    [(ngModel)]="v.description" [placeholder]="l('Description')" />
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Tax')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Tax')}}
+                                </label>
+                                <input type="text" disabled class="form-control" [value]="v.tax?.taxName"
+                                    name="taxName_{{i}}" />
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1">
+                            <div class="form-group" [ngClass]="{'has-danger': !v.qty && isSubmitted ? true : null}">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Qty')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Qty')}}
+                                </label>
+                                <input class="form-control" mask="comma_separator" type="text" step="any"
+                                    (input)="calculateTotalItem();calculateMultiCurrencyTotalItem()" min="0" name="Qty_{{i}}" [(ngModel)]="v.qty"
+                                    [placeholder]="l('Qty')" />
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1" *ngIf="canSeePrice && !Iscurrency">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('UnitAmount')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('UnitAmount')}}
+                                </label>
+                                <input class="form-control" mask="comma_separator" type="text"
+                                    (input)="calculateTotalItem()" step="any" min="0" name="unit_cost_{{i}}"
+                                    [(ngModel)]="v.unitCost" [placeholder]="l('UnitCost')" />
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1" *ngIf="canSeePrice && Iscurrency">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('UnitAmount')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('UnitAmount')}}
+                                </label>
+                                <input class="form-control" mask="comma_separator" type="text"
+                                    (input)="calculateMultiCurrencyTotalItem()" step="any" min="0"
+                                    name="multCurrencyunit_cost_{{i}}" [(ngModel)]="v.multiCurrencyUnitCost"
+                                    [placeholder]="l('UnitCost')" />
+                            </div>
+                        </div>
+
+                        <div class="no-padding-rigth col-md-1"
+                            [ngClass]="{'has-danger': v.discountRate == null && isSubmitted ? true : null}">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Discount')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Discount')}}
+                                </label>
+                                <input class="form-control" mask="comma_separator" type="text" step="any" min="0"
+                                    max="100" (input)="calculateTotalItem();calculateMultiCurrencyTotalItem()" name="discount_{{i}}"
+                                    [(ngModel)]="v.discountRate" [placeholder]="l('Discount')" />
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-2" *ngIf="canSeePrice && !Iscurrency">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Total')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Total')}}
+                                </label>
+                                <input class="form-control" mask="comma_separator" type="text" disabled step="any"
+                                    min="0" name="total_{{i}}" [value]="formatTotalValue(v.total)"
+                                    [placeholder]="l('Total')" />
+                            </div>
+                        </div>
+                        <div class="col-md-2" *ngIf="canSeePrice && Iscurrency"
+                            [ngClass]="{'no-padding-rigth': !hide, 'has-danger': v.multiCurrencytotal == null && isSubmitted ? true : null}">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Total')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Total')}}
+                                </label>
+                                <input class="form-control" mask="comma_separator" type="text" disabled step="any"
+                                    min="0" name="multiCurrencyTotal_{{i}}"
+                                    [value]="formatTotalValue(v.multiCurrencyTotal)" [placeholder]="l('Total')" />
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1" [ngStyle]="{'padding-top': first ? '30px' : '5px'}">
+                            <a href="javascript:;" (click)="deleteItem(i)">
+                                <i class="icon-trash red"></i>
+                            </a>
+                            <a href="javascript:;" (click)="editItem(v, i)">
+                                <i class="icon-note"></i>
+                            </a>
+                        </div>
+                        <div class="clearfix"></div>
+                    </div>
+                    <div class="clearfix"></div>
+                    <!-- Sub total item -->
+                    <div class="form-group m-form__group row border-top-1-p10" *ngIf="canSeePrice && !Iscurrency">
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('SubTotal')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.subTotal | numberFilter : true}}
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Tax')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.tax | numberFilter : true}}
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Total')}}
+                        </div>
+                        <div class="col-md-3 total col-xs-6">
+                            {{model.total | numberFilter : true}}
+                        </div>
+                    </div>
+
+                    <div class="form-group m-form__group row border-top-1-p10" *ngIf="canSeePrice && Iscurrency">
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('SubTotal')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.multiCurrencySubTotal | numberFilter : false}} <span>{{
+                                symbolMultiCurrrency}}</span>
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Tax')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.multiCurrencyTax | numberFilter : false}} <span>{{ symbolMultiCurrrency}}</span>
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Total')}}
+                        </div>
+                        <div class="col-md-3 total col-xs-6">
+                            {{model.multiCurrencyTotal | numberFilter : false}} <span>{{ symbolMultiCurrrency}}</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Memo -->
+                <div class="form-group m-form__group row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <textarea class="form-control" name="remark" [(ngModel)]="model.memo" rows="4"
+                                [placeholder]="l('EnterMemo')"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group m-form__group row">
+                    <div class="form-group col-md-12">
+                        <footer-save [saving]="saving" [isUpdate]="true" (saveClose)="onSubmit(billingForm, false)"
+                            (cancel)="close(billingForm)"></footer-save>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<view-order-popup #viewOrderItem></view-order-popup>
+<view-item-receipt-popup #viewItemReceiptModal></view-item-receipt-popup>
+<bill-item-edit-popup #billEditItem (modalSave)="updateItem($event, index)"></bill-item-edit-popup>
+<confirm-password-popup #confirmPasswordPopupModal
+    (onSubmit)="confirmPassword(billingForm, false, $event)"></confirm-password-popup>

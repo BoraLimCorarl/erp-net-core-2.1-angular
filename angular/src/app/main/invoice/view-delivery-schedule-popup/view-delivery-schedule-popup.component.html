@@ -1,0 +1,146 @@
+<div bsModal #viewDeliverySchedulePopupItemModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="viewDeliverySchedulePopupItemModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form #viewOrderItem="ngForm"
+                  autocomplete="off"
+                  class="form form-validation"
+                  role="form"
+                  [busyIf]="loading"
+                  novalidate>
+                <header-modal [title]="'ViewDeliverySchedule'" (cancel)="close(viewOrderItem)"></header-modal>               
+                <div class="col-md-12 margin-top-10">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <span for="name" class="control-label bold">
+                                    {{l("Customer")}}:
+                                </span>
+                                {{model.customer.customerName}}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div for="name" class="control-label bold">
+                                    {{l("DeliveryNo")}}
+                                </div>
+                                <div>
+                                    {{model.deliveryNo}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("InitialDeliveryDate")}}
+                                </label>
+                                <div>
+                                    {{initialDeliveryDate | date: formatDate}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("FinalDeliveryDate")}}
+                                </label>
+                                <div>
+                                    {{finalDeliveryDate | date: formatDate}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Reference")}}
+                                </label>
+                                <div>{{model.reference}}</div>
+                            </div>
+                        </div>                   
+                    </div>                 
+                    <div class="clearfix"></div>
+                    <hr class="row" />
+                    <!-- Item Info -->
+                    <div class="modal-header row">
+                        <h5 class="color-primary">
+                            <span>{{l('ItemInfo')}}</span>
+                        </h5>                    
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th width="{{hNo}}px">
+                                        {{l("No")}}
+                                    </th>
+                                    <th width="{{hItem}}px">
+                                        {{l("OrderNumber")}}
+                                    </th>
+                                    <th width="{{hItem}}px">
+                                        {{l("DeliveryNo")}}
+                                    </th>
+                                    <th width="{{hItem}}px">
+                                        {{l("Item")}}
+                                    </th>
+                                    <th width="{{hDescription}}px">
+                                        {{l("Description")}}
+                                    </th>
+                                   
+                                    <th width="{{hQty}}px">
+                                        {{l("Qty")}}
+                                    </th>
+                                    <th width="{{hRemain}}px">
+                                        {{l("Remain")}}
+                                    </th>                                   
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let v of model.items; let i = index; let first = first;">
+                                    <td>
+                                        {{i+1}}
+                                    </td>
+                                    <td>
+                                        {{v.saleOrderNumber}}
+                                    </td>
+                                    <td>
+                                        {{v.deliveryNo}}
+                                    </td>
+                                    <td>
+                                        {{v.item.itemName}}
+                                    </td>
+                                    <td>
+                                        {{v.description}}
+                                    </td>
+                                    
+                                    <td>
+                                        {{v.qty | number}}
+                                    </td>
+                                    <td>
+                                        {{v.remain | number}}
+                                    </td>
+                                    
+                                </tr>
+                            </tbody>                          
+                        </table>
+                    </div>
+                    <!-- Memo Info -->
+                    <div class="modal-header margin-bottom-15 portlet-title row">
+                        <h4 class="caption-subject font-blue-sharp bold uppercase">
+                            <span>{{l('Memo')}}</span>
+                        </h4>
+                    </div>
+                    <div class="col-md-12 row">
+                        <div class="form-group">
+                            <p [innerHTML]="model.memo"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+                <footer-modal [isUpdate]="false"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

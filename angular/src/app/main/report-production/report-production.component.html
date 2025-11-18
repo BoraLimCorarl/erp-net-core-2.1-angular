@@ -1,0 +1,359 @@
+<div [@routerTransition] class="m-subheader" [style.max-width.px]="pdfSizePrintLandscape">
+    <div class="d-flex align-items-center margin-top-15"></div>
+
+    <!-- Search Section-->
+    <filter-saction #filterSaction
+                    [(display)]="display"
+                    (submitChange)="filterSubmit($event)"
+                    [displayAdvanceFilterReport]="true"
+                    [disableAdvanceFilterReport]="!isCreateUpdate"
+                    [isUpdateDate]="isUpdateDate"
+                    [displayReportProductionTemplate]="true"
+                    [displayAdvanceFilterGeneral]="false"
+                    [selectDefaultDateName]="selectDefaultDateName"
+                    [isFilterByAuto]="true"
+                    [reportTemplateId]="templateId"></filter-saction>
+
+    <div class="m-portlet m-portlet--mobile" [busyIf]="loading">
+        <div class="m-portlet__body report-template">
+            <div class="margin-top-button-report">
+                <div class="report-right-button">
+                    <button type="button"
+                            (click)="display = true"
+                            class="btn btn-primary"
+                            [title]="l('Filter')">
+                        <i class="icon-filter"></i>
+                    </button>&nbsp;
+
+                    <div class="btn-group dropdown" dropdown>
+                        <button dropdownToggle class="btn btn-primary">
+                            <i class="fa fa-cog"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                            <li *ngIf="canExportExcel">
+                                <a href="javascript:;" (click)="exportExcel()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('ExportExcel')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canExportPDF">
+                                <a href="javascript:;" (click)="exportPdf()">
+                                    <i class="icon-file-pdf-o"></i>
+                                    {{l('ExportPDF')}}
+                                </a>
+                            </li>
+                            <!-- meaning default -->
+                            <li *ngIf="canCalculate">
+                                <a href="javascript:;" (click)="calculate()">
+                                    <i class="fa fa-calculator"></i>
+                                    {{l("Calculate")}}
+                                </a>
+                            </li>
+                            <li *ngIf="!templateId">
+                                <a href="javascript:;" (click)="saveNewPopup()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('Save')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canCreate && templateId && templatePermission">
+                                <a href="javascript:;" (click)="savePopup()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('Save')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canUpdate && templateId && templatePermission">
+                                <a href="javascript:;" (click)="saveNewPopup()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('SaveNew')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canDelete && templateId && templatePermission">
+                                <a href="javascript:;" (click)="deleteTemplate()">
+                                    <i class="fa fa-trash"></i>
+                                    {{l("DeleteTemplate")}}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>&nbsp;
+                    <button class="btn btn-primary" [title]="l('Back')" (click)="backToPrevious()">
+                        <i class="icon-action-undo"></i>
+                    </button>
+                </div>
+            </div>
+            <div>
+                <h5 class="text-center bold">{{companyName}}</h5>
+                <h5 class="text-center bold" *ngIf="!editTitleHeader">
+                    {{reportFilter?.reportTemplate?.headerTitle}}
+                    <i class="flaticon-edit cursor-pointer"
+                       *ngIf="(canCreate || canUpdate) && templatePermission"
+                       (click)="editTitleHeader = !editTitleHeader"></i>
+                </h5>
+                <div class="col-md-12" *ngIf="editTitleHeader">
+                    <div class="form-group m-form__group row m-form__group row">
+                        <div class="col-md-4 col-lg-5"></div>
+                        <div class="col-md-4 col-lg-2">
+                            <input name="headerTitle" style="width: 100%"
+                                   [(ngModel)]="reportFilter.reportTemplate.headerTitle" />
+                            <span *ngIf="(canCreate || canUpdate) && templatePermission" class="icon-check close-cursor cursor-pointer icon-cycle-check-font"
+                                  (click)="editTitleHeader = !editTitleHeader"></span>
+                        </div>
+                        <div class="col-md-4 col-lg-5"></div>
+                    </div>
+                </div>
+                <h5 class="text-center bold">
+                    <span *ngIf="isAsOf">
+                        {{l("AsOf")}}
+                    </span>
+                    <span *ngIf="!isAsOf">
+                        {{filter.fromDate | date: 'MMM - dd, yyyy'}} -
+                    </span>
+                    {{filter.toDate | date: 'MMM - dd, yyyy'}}
+                </h5>
+                <p-table [columns]="cols"
+                         [value]="groupItem"
+                         [reorderableColumns]="true"
+                         [tableStyle]="{'width':totalFullWidth+'px', 'min-height': innerHeight+'px !important'}"
+                         (onColResize)="colResize($event)"
+                         (onColReorder)="colReorder($event)"
+                         [resizableColumns]="true"
+                         columnResizeMode="expand"
+                         [scrollable]="true"
+                         [scrollHeight]="innerHeight+'px'"
+                         [lazy]="true"
+                         [rowTrackBy]="trackByFn"
+                         rows="model.items.length"
+                         [totalRecords]="totalCount"
+                         class="virtual-scroll">
+
+                    <ng-template pTemplate="colgroup" let-columns>
+                        <colgroup>
+                            <col *ngFor="let col of cols"
+                                 [style.width]="col.columnLength+'px'">
+                        </colgroup>
+                    </ng-template>
+                    <ng-template pTemplate="header" let-columns>
+                        <tr>
+                            <th *ngFor="let col of cols; let index = index"
+                                pReorderableColumn
+                                pResizableColumn
+                                class="th-color"
+                                [style.width]="col.columnLength+'px'">
+                                <div *ngIf="!col.edit" [title]="col.columnTitle"
+                                     [class.text-center]="col.columnName=='NetWeight' || col.columnName=='PartnerName' || col.columnName=='Memo' || col.columnName=='TotalQty'">
+                                    <span *ngIf=" (canCreate || canUpdate) && templatePermission"
+                                          class="flaticon-edit cursor-pointer font-10"
+                                          (click)="col.edit = !col.edit"></span>
+                                    {{col.columnTitle}}
+                                </div>
+                                <div *ngIf="col.edit">
+                                    <input name="col_{{index}}"
+                                           [style.width]="col.columnLength - thMinusWidthDefault +'px'"
+                                           [(ngModel)]="col.columnTitle" />
+                                    <span *ngIf="(canCreate || canUpdate) && templatePermission"
+                                          class="icon-check close-cursor cursor-pointer icon-cycle-check-font"
+                                          (click)="col.edit = !col.edit"></span>
+                                </div>
+                            </th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body"
+                                 let-rowData
+                                 let-columns="columns"
+                                 let-rowIndex="rowIndex"
+                                 let-index="rowIndex">
+                        <tr [style.height.px]="defaultVirtualScroll"
+                            class="tr-color tr-height" *ngIf="hasGroupBy">
+                            <td [style.width]="totalFullWidth+'px'"
+                                [colSpan]="cols.length"
+                                class="td-color group-header-tr">
+                                <span class="bold">
+                                    {{rowData.name}}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr *ngIf="rowData.values.length == 0">
+                            <td [attr.colspan]="cols.length"><div style="text-align:center;">{{l('NoRecords')}}</div></td>
+                        </tr>
+                        <ng-container *ngIf="rowData.values.length > 0">
+                            <tr [style.height.px]="defaultVirtualScroll"
+                                *ngFor="let row of rowData.values; let index = index; let last = last;"
+                                class="tr-color">
+                                <td *ngFor="let col of columns"
+                                    [style.width]="col.columnLength+'px'"
+                                    [ngClass]="{'text-right': col.columnType == 2 || col.columnType == 14, 'padding-left-35': col.columnName == cols[0].columnName && hasGroupBy}"
+                                    class="td-color">
+                                    <span *ngIf="col.columnType == 8" [title]="displayPropertyName(row, col.columnName)">
+                                        {{index +1}}
+                                    </span>
+                                    <span *ngIf="col.columnType == 4" [title]="displayPropertyName(row, col.columnName)">
+                                        {{displayPropertyName(row, col.columnName)}}
+                                    </span>
+                                    <span *ngIf="col.columnType == 2"
+                                          [title]="displayPropertyName(row, col.columnName) | numberFilter">
+                                        {{format_Number(displayPropertyName(row, col.columnName), 2)}}
+                                    </span>
+                                    <span *ngIf="col.columnType == 14"
+                                          [title]="displayPropertyName(row, col.columnName) | numberFilter">
+                                        {{format_Number(displayPropertyName(row, col.columnName), 2)}}%
+                                    </span>
+                                    <span *ngIf="col.columnType == 5"
+                                          [title]="displayPropertyName(row.unit, 'value')">
+                                        {{displayPropertyName(row.unit, 'value')}}
+                                    </span>
+                                    <span *ngIf="col.columnType == 1"
+                                          [title]="displayPropertyName(row, col.columnName) | date: formatDate">
+                                        {{displayPropertyName(row, col.columnName) | date: formatDate}}
+                                    </span>
+                                    <div *ngIf="col.columnName == 'ProductionLine'"
+                                         [title]="row.productionLineName">
+                                        {{row.productionLineName}}
+                                    </div>
+                                    <div *ngIf="col.columnName == 'Location'"
+                                         [title]="row.locationName">
+                                        {{row.locationName}}
+                                    </div>
+                                    <div *ngIf="col.columnName == 'User'"
+                                         [title]="row.userName">
+                                        {{row.userName}}
+                                    </div>
+                                    <span *ngIf="col.columnType == 13"
+                                          [title]="getPropertyNameInArray(row.properties, col.columnName)">
+                                        {{getPropertyNameInArray(row.properties, col.columnName)}}
+                                    </span>
+                                    <ng-container *ngIf="col.columnName == 'StandardCostGroups' || col.columnName == 'StandardCostGroupsKg'">
+                                        <ng-container *ngIf="row.standardCostGroups && row.standardCostGroups.length">
+                                            <div *ngFor="let b of row.standardCostGroups; let bi=index" style="white-space: pre-wrap;">
+                                                <span>{{b.groupName}}: </span>
+                                                <ng-container *ngIf="col.columnName=='StandardCostGroups'">
+                                                    {{format_Number(b.totalQty, 2)}} = {{format_Number(b.qtyPercentage, 2)}}%
+                                                </ng-container>
+                                                <ng-container *ngIf="col.columnName=='StandardCostGroupsKg'">
+                                                    {{format_Number(b.totalNetWeight, 2)}}Kg = {{format_Number(b.netWeightPercentage, 2)}}%
+                                                </ng-container>
+                                            </div>
+                                        </ng-container>
+                                    </ng-container>
+                                    <ng-container *ngIf="col.columnName == 'IssueStandardCostGroups' || col.columnName == 'IssueStandardCostGroupsKg'">
+                                        <ng-container *ngIf="row.issueStandardCostGroups && row.issueStandardCostGroups.length">
+                                            <div *ngFor="let b of row.issueStandardCostGroups; let bi=index" style="white-space: pre-wrap;">
+                                                <span>{{b.groupName}}: </span>
+                                                <ng-container *ngIf="col.columnName=='IssueStandardCostGroups'">
+                                                    {{format_Number(b.totalQty, 2)}} = {{format_Number(b.qtyPercentage, 2)}}%
+                                                </ng-container>
+                                                <ng-container *ngIf="col.columnName=='IssueStandardCostGroupsKg'">
+                                                    {{format_Number(b.totalNetWeight, 2)}}Kg = {{format_Number(b.netWeightPercentage, 2)}}%
+                                                </ng-container>
+                                            </div>
+                                        </ng-container>
+                                    </ng-container>
+                                </td>
+                            </tr>
+                        </ng-container>
+                        <!-- Sub total Footer Item -->
+                        <tr [style.height.px]="defaultVirtualScroll"
+                            class="tr-color" *ngIf="hasGroupBy">
+                            <td *ngFor="let col of columns"
+                                [style.width]="col.columnLength+'px'"
+                                class="td-color">
+                                <div class="bold border-top-2">
+                                    <div [title]="format_Number(displayPropertyName(rowData, col.columnName), 2)"
+                                         class="text-right"
+                                         *ngIf="(col.columnType == 2 || col.columnType == 14 ) && col.allowFunction">
+                                        {{format_Number(displayPropertyName(rowData, col.columnName), 2)}}
+                                        <span *ngIf="col.columnType == 14">%</span>
+                                    </div>
+
+                                    <ng-container *ngIf="(col.columnName == 'StandardCostGroups' || col.columnName=='StandardCostGroupsKg') && col.allowFunction">
+                                        <ng-container *ngIf="rowData.standardGroups && rowData.standardGroups.length">
+                                            <div *ngFor="let b of rowData.standardGroups; let bi=index" style="white-space: pre-wrap;">
+                                                <span>{{b.groupName}}: </span>
+                                                <ng-container *ngIf="col.columnName=='StandardCostGroups'">
+                                                    {{format_Number(b.totalQty, 2)}} = {{format_Number(b.qtyPercentage, 2)}}%
+                                                </ng-container>
+                                                <ng-container *ngIf="col.columnName=='StandardCostGroupsKg'">
+                                                    {{format_Number(b.totalNetWeight, 2)}}Kg = {{format_Number(b.netWeightPercentage, 2)}}%
+                                                </ng-container>
+                                            </div>
+                                        </ng-container>
+                                    </ng-container>
+                                    <ng-container *ngIf="(col.columnName == 'IssueStandardCostGroups' || col.columnName=='IssueStandardCostGroupsKg') && col.allowFunction">
+                                        <ng-container *ngIf="rowData.issueStandardGroups && rowData.issueStandardGroups.length">
+                                            <div *ngFor="let b of rowData.issueStandardGroups; let bi=index" style="white-space: pre-wrap;">
+                                                <span>{{b.groupName}}: </span>
+                                                <ng-container *ngIf="col.columnName=='IssueStandardCostGroups'">
+                                                    {{format_Number(b.totalQty, 2)}} = {{format_Number(b.qtyPercentage, 2)}}%
+                                                </ng-container>
+                                                <ng-container *ngIf="col.columnName=='IssueStandardCostGroupsKg'">
+                                                    {{format_Number(b.totalNetWeight, 2)}}Kg = {{format_Number(b.netWeightPercentage, 2)}}%
+                                                </ng-container>
+                                            </div>
+                                        </ng-container>
+                                    </ng-container>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="footer" let-columns>
+                        <tr class="tr-color font-bold">
+                            <td [colSpan]="2" class="td-color text-uppercase bold" valign="top">
+                                {{l("Total")}}
+                            </td>
+                            <ng-container *ngFor="let col of columns; let i = index">
+                                <td [style.width]="col.columnLength+'px'"
+                                    *ngIf="i > 1"
+                                    class="td-color" valign="top">
+                                    <div class="bold text-right"
+                                         [title]="format_Number(model.totalResult[col.columnName], 2)"
+                                         *ngIf="col.columnType != 9 && col.allowFunction">
+                                        {{format_Number(model.totalResult[col.columnName], 2) }}
+                                        <span *ngIf="col.columnType == 14">%</span>
+                                    </div>
+
+                                    <ng-container *ngIf="(col.columnName == 'StandardCostGroups' || col.columnName == 'StandardCostGroupsKg')  && col.allowFunction">
+                                        <ng-container *ngIf="model.standardGroups && model.standardGroups.length">
+                                            <div *ngFor="let b of model.standardGroups; let bi=index" style="white-space: pre-wrap;" class="bold">
+                                                <span>{{b.productionPlan}}: </span>
+                                                <ng-container *ngIf="col.columnName=='StandardCostGroups'">
+                                                    {{format_Number(b.totalReceiptQty, 2)}} = {{format_Number(b.qtyYield, 2)}}%
+                                                </ng-container>
+                                                <ng-container *ngIf="col.columnName=='StandardCostGroupsKg'">
+                                                    {{format_Number(b.totalReceiptNetWeight, 2)}}Kg = {{format_Number(b.netWeightYield, 2)}}%
+                                                </ng-container>
+                                            </div>
+                                        </ng-container>
+                                    </ng-container>
+                                    <ng-container *ngIf="(col.columnName == 'IssueStandardCostGroups' || col.columnName == 'IssueStandardCostGroupsKg')  && col.allowFunction">
+                                        <ng-container *ngIf="model.issueStandardGroups && model.issueStandardGroups.length">
+                                            <div *ngFor="let b of model.issueStandardGroups; let bi=index" style="white-space: pre-wrap;" class="bold">
+                                                <span>{{b.productionPlan}}: </span>
+                                                <ng-container *ngIf="col.columnName=='IssueStandardCostGroups'">
+                                                    {{format_Number(b.totalIssueQty, 2)}} = {{format_Number(b.qtyYield, 2)}}%
+                                                </ng-container>
+                                                <ng-container *ngIf="col.columnName=='IssueStandardCostGroupsKg'">
+                                                    {{format_Number(b.totalIssueNetWeight, 2)}}Kg = {{format_Number(b.netWeightYield, 2)}}%
+                                                </ng-container>
+                                            </div>
+                                        </ng-container>
+                                    </ng-container>
+                                </td>
+                            </ng-container>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage" let-columns>
+                        <tr class="tr-color">
+                            <td [style.width]="totalFullWidth+'px'"
+                                class="td-color"
+                                style="text-align:center"
+                                [attr.colspan]="columns.length">
+                                {{l("NoData")}}
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+                <div class="m--padding-bottom-20"></div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<save-template-popup #saveTemplate (modalSave)="saveTemplatePopup($event)"></save-template-popup>

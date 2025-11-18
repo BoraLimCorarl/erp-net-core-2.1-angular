@@ -1,0 +1,50 @@
+<div [busyIf]="primengTableHelper.isLoading">
+
+    <div class="modal-header">
+        <h4 class="modal-title">
+            <span>{{l("ImportExcel")}}</span>
+        </h4>
+        <button type="button" class="close" (click)="close()" [attr.aria-label]="l('Close')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body modal-body-overflow">
+        <div *ngIf="canExportExcel" style="font-size: 16px; padding-bottom: 15px;">
+            {{l("DownloadExcelTemplate")}} <span style="padding-right: 30px;"> * </span>
+            <button class="btn btn-primary" (click)="exportExcel()">
+                {{l('DownloadTemplate')}}
+            </button>
+        </div>
+
+        <div class="alert alert-info">
+            <strong>{{l("Note")}}:</strong>
+            {{l("ImportInfo", l('PhysicalCount'))}}
+        </div>
+        <br />
+        <input type="file" name="file"
+               ng2FileSelect
+               [uploader]="uploader"
+               accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+               class="d-none"
+               #fileUploader
+               (change)="onFileChange($event, fileUploader, fileName)"
+               id="fileInput" />
+        <div class="file-upload-container">
+            <button class="btn-upload" (click)="fileUploader.click()">
+                <i class="icon-cloud-upload2 icons"></i>
+            </button>
+            <div #fileName class="text-center" href="javascript:;" id="fileName">{{l('SelectTemplate')}}</div>
+        </div>
+    </div>
+
+    <div class="modal-footer form-actions">
+        <button class="btn btn-primary" (click)="save()"
+                [busyText]="l('SavingWithThreeDot')"
+                [buttonBusy]="uploader.isUploading">
+            <i class="fa fa-upload"></i>
+            {{l('Upload')}}
+        </button>
+    </div>
+
+
+</div>

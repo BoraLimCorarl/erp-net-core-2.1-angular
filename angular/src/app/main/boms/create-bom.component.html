@@ -1,0 +1,293 @@
+<div [busyIf]="loading">
+
+    <form #BomForm="ngForm" autocomplete="off" class="form form-validation m-form m-form--state" role="form"novalidate
+        novalidate *ngIf="active">
+        <div class="modal-header">
+            <h4 class="modal-title">             
+                <span>{{l("CreateNewBOM")}}</span>              
+            </h4>
+            <button type="button" class="close" (click)="close(BomForm)" [attr.aria-label]="l('Close')">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">                 
+            <div class="col-md-12">
+                <div *ngIf="isSubmitted">
+                    <div class="alert alert-danger margin-top-15" *ngIf="!BomForm.valid || this.itemList.length == 0 || !this.model.itemId ">
+                        <h4 class="block">
+                            <strong>
+                                <span>{{l("CreateNewBOM")}}</span>                              
+                                {{l("Error")}}
+                            </strong>
+                        </h4>
+                        <ul>
+                            <li *ngIf="!BomForm.value.name">
+                                {{l("BOMNameIsRequired")}}
+                            </li>
+                            <li *ngIf="this.itemList.length == 0">
+                                {{l("SubItemIsRequired")}}
+                            </li> 
+                            <li *ngIf="!this.model.itemId">
+                                {{l("MainItemIsRequired")}}
+                            </li> 
+                            <li *ngIf="!BomForm.value.qty">
+                                {{l("QtyIsRequired")}}
+                            </li>                                                                                        
+                        </ul>
+                    </div>
+                </div>               
+            </div>  
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-6" >
+                        <div class="form-group"
+                            [ngClass]="{ 'has-danger': !BomForm.value.name && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("BOMName")}}<i class="required">*</i>
+                            </label>
+                            <input class="form-control" type="text" name="name" [(ngModel)]="model.name"
+                                required [placeholder]="l('BOMName')">
+                        </div>
+                    </div>
+                    <div class="col-md-6">                       
+                            <div class="flex flex-wrap gap-1">
+                                <div class="form-group">
+                                    <div>
+                                        <label for="mainItem" *ngIf="!model.itemId && isSubmitted" style="color: red;"> {{l("MainOutputItem")}} <i class="required">*</i></label>
+                                        <label for="mainItem" *ngIf="!isSubmitted || (model.itemId && isSubmitted)"> {{l("MainOutputItem")}} <i class="required">*</i></label>                        
+                                    </div>
+                                   <div>
+                                    <div class="btn-group dropdown" dropdown style="height: 36px; border: 1px solid #ccc;">
+                                        <button dropdownToggle class="dropdown-toggle btn btn-default" style="border-left-width: 0px;border-right-width: 0px;
+                                                border-color: white;
+                                                border-top-right-radius: 0rem;
+                                                border-bottom-right-radius:0rem;
+                                                min-width: 120px"
+                                                >
+                                            {{l(filterTypeNameMainItem)}}
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                                            <li>
+                                                <a href="javascript:;" (click)="fitlerTypeSubmitMainItem(3)">{{l('Exact')}}</a>
+                                            </li>
+                                            <li>
+                                                <a href="javascript:;"
+                                                    (click)="fitlerTypeSubmitMainItem(2)">{{l('StartWith')}}</a>
+                                            </li>
+                                            <li>
+                                                <a href="javascript:;"
+                                                    (click)="fitlerTypeSubmitMainItem(1)">{{l('Contain')}}</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                   </div>                              
+                                </div>
+                                
+                                <div class="flex-grow-1 ml-2 mr-2 sm-min-200">
+                                    <div class="form-group">                                   
+                                        <div style="margin-top: 7px;">
+                                            <label for="mainItem"></label>
+                                        </div>                                                         
+                                        <item-bom-combo [(selectedItem)]="model.itemId"
+                                                        [filterType]="filterTypeMainItem"   
+                                                        [isValidate] ="!model.itemId && isSubmitted"
+                                                        [isOnlyTypeItem] ="false"></item-bom-combo>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="margin-top: 7px;">
+                                        <label for="mainItem"></label>
+                                    </div>
+                                    <div class="d-block btn-group px-2">
+                                        <button class="btn btn-primary btn-sm" (click)="BrowseMainItem()">
+                                            <i class="icon-server"></i>
+                                            {{l('BrowseItem')}}
+                                        </button>
+                                    </div>
+                                </div>                              
+                                </div>                                                                  
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group "[ngClass]="{ 'has-danger': !BomForm.value.qty && isSubmitted }">
+                            <label for="qty">
+                                {{l("Qty")}} <i class="required">*</i>
+                            </label>                  
+                                <div class="form-group">
+                                    <input mask="comma_separator" type="text" class="form-control"
+                                        required
+                                        [(ngModel)]="model.qty" min="1" step="any" name="qty"
+                                        [placeholder]="l('Qty')" />
+                                </div>      
+                        </div>                                        
+                    </div>
+                    <div class="col-md-6" style="padding-top: 30px;">                    
+                        <label class="m-checkbox">
+                            <input type="checkbox"
+                                   id="isDefault"
+                                   class="md-check"
+                                   [(ngModel)]="model.isDefault"
+                                   name="isDefault">
+                            <span></span>
+                            {{l('Default')}}
+                        </label>
+                    </div>   
+                </div>      
+                <div class="row">
+                    <div class="col-md-12">                
+                        <label for="description">
+                            {{l("Description")}}
+                        </label>
+                        <textarea class="form-control" name="description" rows="4" [(ngModel)]="model.description"
+                        [placeholder]="l('Description')"></textarea>
+                    </div>   
+                </div> 
+                <div class="row" style="margin-top: 10px;">
+                    <div class="col-md-12"> {{l("InputComponents")}}</div>
+                </div>
+                <div class="row" style="margin-top: 15px;">
+                    <div class="col-md-12">                  
+                        <div class="item-back-ground">
+                            <div class="row">                              
+                                <div class="col-md-12" >
+                                    <div style="padding-bottom:10px; margin-left: 15px;padding-right: 15px;">
+                                        <div class="flex flex-wrap gap-1">                                         
+                                            <div class="btn-group dropdown" dropdown style="height: 36px; border-color: white;">
+                                                <button dropdownToggle class="dropdown-toggle btn btn-default" style="border-left-width: 0px;border-right-width: 0px;
+                                                        border-color: white;
+                                                        border-top-right-radius: 0rem;
+                                                        border-bottom-right-radius:0rem">
+                                                    {{l(filterTypeName)}}
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                                                    <li>
+                                                        <a href="javascript:;" (click)="fitlerTypeSubmit(3)">{{l('Exact')}}</a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="javascript:;"
+                                                            (click)="fitlerTypeSubmit(2)">{{l('StartWith')}}</a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="javascript:;"
+                                                            (click)="fitlerTypeSubmit(1)">{{l('Contain')}}</a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            <div class="flex-grow-1 ml-2 mr-2 sm-min-200">
+                                                <div class="form-group">                                                  
+                                                        <item-bom-combo     
+                                                        [filterType]="filterType"   
+                                                        [(selectedItem)]="itemId"                              
+                                                        (getSelectedItemChange)="getSelectedItemChange($event)"                                    
+                                                        [isOnlyTypeItem] ="true"></item-bom-combo>
+
+                                                </div>
+                                            </div>
+                                            <div class="d-block btn-group px-2" *ngIf="!disableItem">
+                                                <button class="btn btn-primary btn-sm" (click)="BrowseItemItemType()">
+                                                    <i class="icon-server"></i>
+                                                    {{l('BrowseItem')}}
+                                                </button>
+                                            </div>
+                                            <div class="flex flex-wrap gap-2">
+                                                <label for="name" class="form-control-label px-2 sm-min-200">
+                                                    {{l("Qty")}}
+                                                </label>
+                                                <div class="px-2 flex-grow-1">
+                                                    <div class="form-group">
+                                                        <input mask="comma_separator" type="text" class="form-control"
+                                                            [(ngModel)]="qty" min="1" step="any" name="unit"
+                                                            [placeholder]="l('Qty')" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="px-2">
+                                                <div class="btn-group">
+                                                    <button class="btn btn-primary btn-sm" (click)="addItem(itemObj);">
+                                                        <i class="icon-plus"></i>
+                                                        {{l('AddItem')}}
+                                                    </button>
+                                                    <button class="btn btn-danger btn-sm" (click)="deleteAllItem();">
+                                                        <i class="icon-trash"></i>
+                                                        {{l('ClearAllItem')}}
+                                                    </button>
+                                                </div>
+                                            </div>
+        
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>               
+                <div class="alert alert-warning" *ngIf="!itemList || itemList.length == 0">
+                    <span>{{l("NoData")}}</span>
+                </div> 
+                
+                <div *ngIf="itemList.length > 0">
+                    <div *ngFor="let v of itemList;trackBy:trackByFn; let i = index; let first = first;"
+                         class="form-group m-form__group row padding-bottom-0" style="padding-top: 0px;">
+                        <div class="no-padding-rigth col-md-3">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('ItemCode')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('ItemCode')}}
+                                </label>
+                                <input class="form-control"
+                                       type="text"
+                                       readonly
+                                       name="ItemCode_{{i}}"
+                                       [(ngModel)]="v.itemCode"
+                                        disabled />
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-6">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('ItemName')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('ItemName')}}
+                                </label>
+                                <input class="form-control"
+                                       type="text"
+                                       readonly
+                                       name="ItemName_{{i}}"
+                                       [(ngModel)]="v.itemName"
+                                        disabled />
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Qty')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Qty')}}
+                                </label>                                
+                                <input mask="comma_separator" type="text" class="form-control"
+                                            [(ngModel)]="v.qty" min="0.00001" step="any"   name="qty_{{i}}"
+                                            [placeholder]="l('Qty')" />
+                            </div>
+                        </div>                  
+                        <div class="col-md-1" [ngStyle]="{'padding-top': first ? '30px' : '5px'}">
+                            <a href="javascript:;" class="red" (click)="deleteItem(i)">
+                                <i class="icon-trash"></i>
+                            </a>
+                        </div>
+                        <div class="clearfix"></div>
+                    </div>
+                </div>
+            </div>  
+        </div>
+        <div>
+            <footer-modal (saveNew)="onSubmit(BomForm,true)" [saving]="saving" [isCreate]="true"
+                          (saveClose)="onSubmit(BomForm, false)"></footer-modal>
+        </div>
+        
+        
+    </form>
+</div>

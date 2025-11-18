@@ -1,0 +1,82 @@
+
+  
+
+  /* Responsive columns */
+  @media screen and (max-width: 600px) {
+    .column {
+      min-width: 150px;
+      display: block;
+      margin-bottom: 20px;
+    }
+  }
+  
+  /* Style the counter cards */
+  .card {    
+    text-align: center;
+    background-color: #fff;
+  
+  }
+
+  .app-item{
+    width: 150px;
+    height: 150px;
+    padding: 15px;
+    color: #000;
+  }
+
+  .app-icon {
+    font-size: 45px ;
+    height: 50px;
+  }
+
+.promotion-container {
+    position: relative;
+}
+
+.promotion-content {
+    position: fixed;
+    bottom: 3px;
+    right: 15px;
+    left: 15px;
+    background-color: rgba(88, 103, 221, 0.9);
+    color: #ffffff;
+    border-radius: 5px;
+    padding: 15px 15px 15px 35px;
+}
+
+@media (min-width: 800px) {
+    .promotion-content {
+        left: 270px;
+    }
+}
+
+.promotion-content .icon-close {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    cursor: pointer;
+}
+
+.promotion-content button {
+    color: #5867dd;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+
+.facebook-join-container {
+    position: relative;
+}
+
+.facebook-join-content {   
+    background-color: rgba(88, 103, 221, 1);
+    color: #ffffff;
+    border-radius: 5px;
+    padding: 15px 15px 15px 35px;
+}
+
+.facebook-join-content button, .facebook-join-content .btn {
+    color: #5867dd;
+    font-weight: bold;
+    cursor: pointer;
+}

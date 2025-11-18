@@ -1,0 +1,190 @@
+<div [busyIf]="primengTableHelper.isLoading">
+
+
+
+    <div class="modal-header">
+        <h4 class="modal-title">
+            <span>{{l("OrderItem")}}</span>
+        </h4>
+        <button type="button" class="close" (click)="close()" [attr.aria-label]="l('Close')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="row" *ngIf="item != undefined">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="vnedor" class="form-control-label">
+                        {{l("ItemCode")}}
+                    </label>
+                    <div class="form-control" disabled>{{item.itemCode}}</div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="form-group">
+                    <label for="location" class="form-control-label">
+                        {{l("ItemName")}}
+                    </label>
+                    <div class="form-control" disabled>{{item.itemName}}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="vnedor" class="form-control-label">
+                        {{l("Customer")}}
+                    </label>
+                    <input class="form-control"
+                           type="text"
+                           readonly
+                           name="customerName"
+                           [ngModel]="customerName"
+                           [placeholder]="l('Customer')">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="location" class="form-control-label">
+                        {{l("Location")}}
+                    </label>
+                    <location-combo [(selectedLocation)]="locationIds" [isMultiSelect]="true"></location-combo>
+                </div>
+            </div>
+
+            <div class="col-md-4" *ngIf="isMultiCurrency">
+                <div class="form-group">
+                    <label for="name" class="form-control-label">
+                        {{l("UseCurrency")}}
+                    </label>
+                    <multi-currency-combo [(selectedMultiCurrency)]="currencyIds" [isMultiSelect]="true"></multi-currency-combo>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="form-group m-form__group">
+            <div class="input-group">
+                <input type="text" class="form-control"
+                       [placeholder]="l('Filter')"
+                       name="filter"
+                       (keydown.enter)="getListsItem(null)"
+                       [(ngModel)]="filter.filter" />
+                <span class="input-group-btn">
+                    <button (click)="getListsItem(null)" type="button" class="btn btn-primary">
+                        <i class="icon-search"></i>
+                    </button>
+                </span>
+            </div>
+        </div>
+
+        <div class="align-items-center primeng-datatable-container" style="height: 350px;">
+            <div class="primeng-datatable-container full-height">
+                <p-table #dataTableFilterItem
+                         (onLazyLoad)="getListsItem($event)"
+                         [value]="itemList"
+                         rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                         [paginator]="false"
+                         [scrollable]="true"
+                         [scrollHeight]="200  +'px'"
+                         [lazy]="true"
+                         [responsive]="false">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th [style.width]="'40px'">
+                            </th>
+                            <th [style.width]="'80px'">
+                                {{l('Date')}}
+                            </th>
+                            <th [style.width]="'90px'">
+                                {{l('OrderNumber')}}
+                            </th>
+                            <th [style.width]="'110px'">
+                                {{l('Reference')}}
+                            </th>
+                            <th [style.width]="'100px'">
+                                {{l('Location')}}
+                            </th>
+                            <th [style.width]="'80px'" class="text-right">
+                                {{l('Qty')}}
+                            </th>
+                            <th [style.width]="'80px'" class="text-right">
+                                {{l('IssueQty')}}
+                            </th>
+                            <th [style.width]="'80px'" class="text-right">
+                                {{l('RemainQty')}}
+                            </th>
+                            <th [style.width]="'90px'" class="text-right">
+                                {{l('UnitPrice')}}
+                            </th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                        <tr>
+                            <td [style.width]="'40px'">
+                                <label class="m-checkbox m-checkbox--single padding-left-5">
+                                    <input id="check_{{index}}"
+                                           type="checkbox"
+                                           [checked]="selectedItem && record.id==selectedItem.id"
+                                           (change)="selectItem(record)"
+                                           name="check_{{index}}">
+                                    <span></span>
+                                </label>
+                            </td>
+                            <td [style.width]="'80px'">
+                                <span class="ui-column-title"></span>
+                                {{record.date | date: formatDate}}
+                            </td>
+                            <td [style.width]="'90px'" title="{{record.orderNumber}}">
+                                <span class="ui-column-title"></span>
+                                {{record.orderNumber}}
+                            </td>
+                            <td [style.width]="'110px'" title="{{record.reference}}">
+                                <span class="ui-column-title"></span>
+                                {{record.reference}}
+                            </td>
+                            <td [style.width]="'100px'" title="{{record.locationName}}">
+                                <span class="ui-column-title"></span>
+                                {{record.locationName}}
+                            </td>
+                            <td [style.width]="'80px'" class="text-right">
+                                <span class="ui-column-title"></span>
+                                {{record.qty}}
+                            </td>
+                            <td [style.width]="'80px'" class="text-right">
+                                <span class="ui-column-title"></span>
+                                {{record.issueQty}}
+                            </td>
+                            <td [style.width]="'80px'" class="text-right">
+                                <span class="ui-column-title"></span>
+                                {{record.remainQty }}
+                            </td>
+                            <td [style.width]="'90px'" class="text-right">
+                                <span class="ui-column-title"></span>
+                                {{record.unitCost }} {{record.currencyCode}}
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage" let-columns>
+                        <tr class="tr-color">
+                            <td style="text-align:center"
+                                [attr.colspan]="8">
+                                {{l("NoData")}}
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+
+        <div class="p-15">
+            <button type="button" class="btn btn-primary pull-right" (click)="save()">
+                <i class="fas fa-save"></i>
+                {{l('Selecte')}}
+            </button>
+            <div class="clearfix"></div>
+        </div>
+    </div>
+
+</div>

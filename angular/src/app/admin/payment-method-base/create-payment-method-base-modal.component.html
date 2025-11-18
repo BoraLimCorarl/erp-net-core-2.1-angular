@@ -1,0 +1,77 @@
+<div bsModal #createModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #paymentMethodBaseForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'CreateNewPaymentMethod'" (cancel)="close(paymentMethodBaseForm)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!paymentMethodBaseForm.valid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("CreateNewPaymentMethod")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="paymentMethodBaseForm.controls.name.invalid">
+                                    {{l("NameIsRequired")}}
+                                </li>
+                                <li *ngIf="paymentMethodBaseForm.controls.icon.invalid">
+                                    {{l("IconIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !paymentMethodBaseForm.value.name && isSubmitted }">
+                        <label for="name" class="form-control-label">
+                            {{l("Name")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                               type="text"
+                               name="paymentMthodName"
+                               required
+                               [(ngModel)]="model.name"
+                               [placeholder]="l('Name')">
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="icon" class="form-control-label">
+                            {{l("Icon")}}<i class="required">*</i>
+                        </label>
+                        <ng-select name="icon"
+                                   [items]="iconList"
+                                   bindLabel="label"
+                                   bindValue="value"
+                                   [(ngModel)]="model.icon">
+                        </ng-select>
+                    </div>
+                </div>   
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <input type="checkbox"
+                               id="isDefault"
+                               class="md-check"
+                               [(ngModel)]="model.isDefault"
+                               name="isDefault">
+                        <label for="isDefault" class="form-control-label">{{l('IsDefault')}}</label>                         
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+                <footer-modal (saveNew)="onSubmit(paymentMethodBaseForm, true)"
+                              (saveClose)="onSubmit(paymentMethodBaseForm, false)"
+                              [saving]="saving"
+                              [isCreate]="true"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

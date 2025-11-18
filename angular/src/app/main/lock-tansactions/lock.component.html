@@ -1,0 +1,36 @@
+<div [@routerTransition] class="m-content">
+
+    <div class="custom-tap">
+        <span class="corarl-tap"
+              [ngClass]="{'tap-active' : activeTap == 'transactionLock'}"
+              (click)="activeTap = 'transactionLock'">
+            {{l('TransactionLock')}}
+        </span>
+        <span class="corarl-tap"
+              [ngClass]="[activeTap == 'permissionLock' ? 'tap-active' : '']"
+              (click)="activeTap = 'permissionLock'">
+            {{l('PermissionLock')}}
+        </span>
+        <span class="corarl-tap"
+              [ngClass]="[activeTap == 'transactionLockSchedule' ? 'tap-active' : '']"
+              (click)="activeTap = 'transactionLockSchedule'">
+            {{l('LockSchedule')}}
+        </span>
+    </div>
+    <div [ngSwitch]="activeTap">
+        <div *ngSwitchCase="'transactionLock'">
+            <app-transaction-lock></app-transaction-lock>
+        </div>
+        <div *ngSwitchCase="'permissionLock'">
+            <app-permission-lock></app-permission-lock>
+        </div>
+        <div *ngSwitchCase="'transactionLockSchedule'">
+            <app-transaction-lock-schedule></app-transaction-lock-schedule>
+        </div>
+
+    </div>
+
+    <!-- BEGIN PORTLET-->
+    <!-- END PORTLET-->
+    <!-- include popup tax of component -->
+</div>

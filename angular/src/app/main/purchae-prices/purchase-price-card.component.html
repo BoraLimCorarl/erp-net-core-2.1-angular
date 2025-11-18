@@ -1,0 +1,638 @@
+<div [@routerTransition] class="m-content">
+    <filter-saction #filterSaction
+                    [(display)]="display"
+                    (submitChange)="filterSubmitList($event)"
+                    [filterText]="filter?.filter"
+                    [displayVendorFilter]="true"
+                    [displayLocationFilter]="true"
+                    [displayItemFilter]="true"></filter-saction>
+
+
+    <div class="row">
+        <div class="col-12 col-lg-8 col-xl-9" [busyIf]="isLoading">
+            <div *ngIf="isCreate">
+                <form #itemForm="ngForm"
+                      style="padding: 0px !important;"
+                      autocomplete="off"
+                      class="form form-validation m-content m-form m-form--state m-form m-form--label-align-right"
+                      role="form"
+                      novalidate>
+                    <div class="m-portlet border-1">
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <div class="m-portlet__head-title">
+                                    <h3 class="m-portlet__head-text m--font-brand">
+                                        {{l('CreatePurchasePrice')}}
+                                    </h3>
+                                </div>
+
+                                <div class="margin-top-button-list">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="m-portlet__body">
+                            <div class="">
+                                <div *ngIf="isSubmitted">
+                                    <div class="alert alert-danger margin-top-15" *ngIf="!itemForm.valid || inputModel.purchasePriceItems.length == 0 || currencyIds.length == 0">
+                                        <h4 class="block">
+                                            <strong>
+                                                {{l("CreatePurchasePriceError")}}
+                                                {{l("Error")}}
+                                            </strong>
+                                        </h4>
+                                        <ul>
+                                            <li *ngIf="inputModel.purchasePriceItems.length == 0">
+                                                {{l("ListItemIsRequired")}}
+                                            </li>
+                                            <li *ngIf="currencyIds.length == 0">
+                                                {{l("CurrencyIsRequired")}}
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="name" class="form-control-label">
+                                                {{l("Location")}}
+                                            </label>
+                                            <location-combo [(selectedLocation)]="locationIds"
+                                                            [isValidate]="!locationIds && isSubmitted"></location-combo>
+                                        </div>
+                                    </div>
+
+                                    <div class=" col-md-6">
+                                        <div class="form-group">
+                                            <label for="accountCurrency" class="form-control-label">
+                                                {{l("UseCurrency")}}<i class="required">*</i>
+                                            </label>
+                                            <currency-exchange-combo [(selectedCurrencyExchange)]="currencyIds"
+                                                                     [isMultiple]="true" name="'currencyId'"
+                                                                     [maxSelectedItems]="3"
+                                                                     (onAdd)="curencyChange($event)"
+                                                                     (onRemove)="onRemmveCurrency($event)"></currency-exchange-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        &nbsp;
+                                        <div class="same-as">
+                                            <label class="m-checkbox">
+                                                <input type="checkbox" id="specificVendor" name="specificVendor" class="md-check"
+                                                       [(ngModel)]="inputModel.specificVendor">
+                                                <span></span>
+                                                {{l('SpecificVendor')}}
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="item-back-ground" style="padding: 15px !important">
+                                            <div class="clearfix"></div>
+                                            <!-- account Info -->
+                                            <div class="item-style" style="margin-right: 5px;">
+                                                <div class="form-group m-form__group row col-md-12">
+                                                    <div class="row col-md-8">
+                                                        <div class="input-group">
+                                                            <input type="text" class="form-control"
+                                                                   [placeholder]="l('SearchItemByCodeOrName')"
+                                                                   name="filter"
+                                                                   (keyup)="filterSubmit(filter.filter)"
+                                                                   [(ngModel)]="filter.filter" />
+                                                            <span class="input-group-btn" style="padding-right:5px;">
+                                                                <button (click)="filterSubmit(filter.filter)" type="button" class="btn btn-primary">
+                                                                    <i class="icon-search"></i>
+                                                                </button>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="btn-group">
+                                                            <button class="btn btn-primary"
+                                                                    (click)="switchViewReceipt()"
+                                                                    type="button"
+                                                                    [title]="l('BrowseItem')">
+                                                                <i class="icon-folder-open"></i>
+                                                            </button>
+
+                                                            <button class="btn btn-primary " (click)="addAllItem()">
+                                                                <i class="icon-plus"></i>
+
+                                                            </button>
+                                                            <button class="btn btn-danger" (click)="deleteAllItem()">
+                                                                <i class="icon-trash"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="clearfix"></div>
+
+                                        <div class=" col-md-12 alert alert-warning" *ngIf="!inputModel.purchasePriceItems || inputModel.purchasePriceItems.length == 0">
+                                            <span>{{l("NoData")}}</span>
+                                        </div>
+
+                                        <div *ngIf="inputModel.purchasePriceItems.length > 0">
+                                            <div class="align-items-center table-responsive">
+                                                <div class="table-responsive filter-container">
+                                                    <div class="primeng-datatable-container" >
+                                                        <p-table #dataTable
+                                                                 [value]="filter.filter? tempItems : inputModel.purchasePriceItems"
+                                                                 rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                                                 [paginator]="false"
+                                                                 [scrollable]="true"
+                                                                 [scrollHeight]="innerHeight - 70 +'px'"
+                                                                 [lazy]="true"
+                                                                 [responsive]="primengTableHelper.isResponsive">
+                                                            <ng-template pTemplate="header">
+                                                                <tr>
+                                                                    <th style="width: 30%;">{{l('Item')}}</th>
+                                                                    <th style="width: 20%;" *ngIf="inputModel.specificVendor">{{l('Vendor')}}</th>
+                                                                    <th style="width: 15%;" *ngFor="let c of inputModel.purchasePriceItems[0].prices; ">
+                                                                        <span>{{c?.currencyCode}}</span>
+                                                                    </th>
+                                                                    <th style="width: 8%;"></th>
+                                                                </tr>
+                                                            </ng-template>
+                                                            <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                                                <tr style="background-color: #ffffff !important; border-bottom:solid 1px #F4F5FA  !important">
+                                                                    <td style="width: 30%;padding-top: 4px !important; padding-bottom: 2px;">
+                                                                        <span class="ui-column-title">{{l('Item')}}</span>
+                                                                        {{record.itemName}}
+                                                                    </td>
+                                                                    <td style="width: 20%; padding-top: 4px !important; padding-bottom: 2px;" *ngIf="inputModel.specificVendor">
+                                                                        <span class="ui-column-title">{{l('Vendor')}}</span>
+                                                                        <div class="flex justify-content-between align-items-center gap-2 input-find">
+                                                                            <div class="text-ellipsis pl-2" [title]="record.vendorName">{{record.vendorName}}</div>
+                                                                            <i class="icons icon-search px-2 cursor-pointer" style="color:#aaa;" (click)="selectVendor(record)"></i>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td style="width: 15%; padding-top: 4px !important; padding-bottom: 2px;"
+                                                                        *ngFor="let cd of record.prices;let index = index">
+                                                                        <corarl-input-number [(corarlModel)]="cd.price"
+                                                                                             name="price_{{i}}_{{index}}"
+                                                                                             [corarlNgStyle]="{'height': 'calc(2rem)','text-align': 'right'}"
+                                                                                             [className]="'form-control'"
+                                                                                             [placeholder]="l('Price')"></corarl-input-number>
+                                                                    </td>
+                                                                    <td style="width: 8%;">
+                                                                        <div class="col-md-12" style="text-align: right;">
+                                                                            <a href="javascript:;"
+                                                                               (click)="insertItem(record, i)" class="mr-2" *ngIf="inputModel.specificVendor">
+                                                                                <i class="icon-plus"></i>
+                                                                            </a>
+                                                                            <a href="javascript:;"
+                                                                               (click)="deleteItem(record)">
+                                                                                <i class="icon-trash red"></i>
+                                                                            </a>
+                                                                        </div>
+                                                                    </td>
+
+                                                                </tr>
+                                                            </ng-template>
+                                                        </p-table>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="clearfix"></div>
+                                        <hr>
+                                        <button class="btn  btn-primary pull-right margin-bottom-15" (click)="onSubmit(itemForm)" [disabled]="saving">
+                                            <i class="fa fa-spinner fa-spin" *ngIf="saving"></i>
+                                            <i class="fa fa-save" *ngIf="!saving"></i>
+                                            {{l("Save")}}
+                                        </button>
+
+                                        <div class="clearfix"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div *ngIf="isEditing">
+                <form #itemForm="ngForm"
+                      style="padding: 0px !important;"
+                      autocomplete="off"
+                      class="form form-validation m-content m-form m-form--state m-form m-form--label-align-right"
+                      role="form"
+                      novalidate>
+                    <div class="m-portlet border-1">
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <div class="m-portlet__head-title">
+                                    <h3 class="m-portlet__head-text m--font-brand">
+                                        <span>{{l('EditPurchasePrice')}}</span>
+                                    </h3>
+                                </div>
+
+                                <div class="margin-top-button-list">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="m-portlet__body">
+                            <div class="">
+                                <div *ngIf="isSubmitted">
+                                    <div class="alert alert-danger margin-top-15" *ngIf="!itemForm.valid || model.purchasePriceItems.length == 0 || currencyIds.length == 0">
+                                        <h4 class="block">
+                                            <strong>
+                                                {{l("EditPurchasePriceError")}}
+                                                {{l("Error")}}
+                                            </strong>
+                                        </h4>
+                                        <ul>
+                                            <li *ngIf="inputModel.purchasePriceItems.length == 0">
+                                                {{l("ListItemIsRequired")}}
+                                            </li>
+                                            <li *ngIf="currencyIds.length == 0">
+                                                {{l("CurrencyIsRequired")}}
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="row">
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="name" class="form-control-label">
+                                                {{l("Location")}}
+                                            </label>
+                                            <location-combo [(selectedLocation)]="locationIds"
+                                                            [isValidate]="!locationIds && isSubmitted"></location-combo>
+                                        </div>
+                                    </div>
+                                    <div class=" col-md-6">
+                                        <div class="form-group">
+                                            <label for="accountCurrency" class="form-control-label">
+                                                {{l("UseCurrency")}}<i class="required">*</i>
+                                            </label>
+                                            <currency-exchange-combo [(selectedCurrencyExchange)]="currencyIds"
+                                                                     [isMultiple]="true" name="'currencyId'"
+                                                                     [maxSelectedItems]="3"
+                                                                     (onAdd)="curencyChange($event)"
+                                                                     (onRemove)="onRemmveCurrency($event)"></currency-exchange-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        &nbsp;
+                                        <div class="same-as">
+                                            <label class="m-checkbox">
+                                                <input type="checkbox" id="specificVendor" name="specificVendor" class="md-check"
+                                                       [(ngModel)]="model.specificVendor">
+                                                <span></span>
+                                                {{l('SpecificVendor')}}
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="item-back-ground" style="padding: 15px !important">
+                                            <div class="clearfix"></div>
+                                            <div class="item-style" style="margin-right: 5px;">
+                                                <div class="form-group m-form__group row col-md-12">
+                                                    <div class="row col-md-8">
+                                                        <div class="input-group">
+                                                            <input type="text" class="form-control"
+                                                                   [placeholder]="l('SearchItemByCodeOrName')"
+                                                                   name="filter"
+                                                                   (keyup)="filterSubmit(filter.filter)"
+                                                                   [(ngModel)]="filter.filter" />
+                                                            <span class="input-group-btn" style="padding-right:5px;">
+                                                                <button (click)="filterSubmit(filter.filter)" type="button" class="btn btn-primary">
+                                                                    <i class="icon-search"></i>
+                                                                </button>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="btn-group">
+                                                            <button class="btn btn-primary"
+                                                                    (click)="switchViewReceipt()"
+                                                                    type="button"
+                                                                    [title]="l('BrowseItem')">
+                                                                <i class="icon-folder-open"></i>
+                                                            </button>
+
+                                                            <button class="btn btn-primary " (click)="addAllItem()">
+                                                                <i class="icon-plus"></i>
+
+                                                            </button>
+                                                            <button class="btn btn-danger" (click)="deleteAllItem()">
+                                                                <i class="icon-trash"></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="clearfix"></div>
+
+                                        <div class=" col-md-12 alert alert-warning" *ngIf="!model.purchasePriceItems || model.purchasePriceItems.length == 0">
+                                            <span>{{l("NoData")}}</span>
+                                        </div>
+
+                                        <div *ngIf="model.purchasePriceItems.length > 0">
+                                            <div class="align-items-center table-responsive">
+                                                <div class="table-responsive filter-container">
+                                                    <div class="primeng-datatable-container">
+                                                        <p-table #dataTable
+                                                                 [value]="filter.filter? tempItems : model.purchasePriceItems"
+                                                                 rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                                                 [paginator]="false"
+                                                                 [scrollable]="true"
+                                                                 [scrollHeight]="innerHeight - 70 +'px'"
+                                                                 [lazy]="true"
+                                                                 [responsive]="primengTableHelper.isResponsive">
+                                                            <ng-template pTemplate="header">
+                                                                <tr>
+                                                                    <th style="width: 30%;">{{l('Item')}}</th>
+                                                                    <th style="width: 20%;" *ngIf="model.specificVendor">{{l('Vendor')}}</th>
+                                                                    <th style="width: 15%;" *ngFor="let c of model.purchasePriceItems[0].getPriceDetail; ">
+                                                                        <span>{{c?.currencyCode}}</span>
+                                                                    </th>
+                                                                    <th style="width: 8%;"></th>
+                                                                </tr>
+                                                            </ng-template>
+                                                            <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                                                <tr style="background-color: #ffffff !important; border-bottom:solid 1px #F4F5FA  !important">
+                                                                    <td style="width: 30%;padding-top: 4px !important; padding-bottom: 2px;">
+                                                                        <span class="ui-column-title">{{l('Item')}}</span>
+                                                                        {{record.itemName}}
+                                                                    </td>
+                                                                    <td style="width: 20%; padding-top: 4px !important; padding-bottom: 2px;" *ngIf="model.specificVendor">
+                                                                        <span class="ui-column-title">{{l('Vendor')}}</span>
+                                                                        <div class="flex justify-content-between align-items-center gap-2 input-find">
+                                                                            <div class="text-ellipsis pl-2" [title]="record.vendorName">{{record.vendorName}}</div>
+                                                                            <i class="icons icon-search px-2 cursor-pointer" style="color:#aaa;" (click)="selectVendor(record)"></i>
+                                                                        </div>
+                                                                    </td>
+                                                                    <td style="width: 15%; padding-top: 4px !important; padding-bottom: 2px;"
+                                                                        *ngFor="let cd of record.getPriceDetail;let index = index">
+                                                                        <corarl-input-number [(corarlModel)]="cd.price"
+                                                                                             name="price_{{i}}_{{index}}"
+                                                                                             [corarlNgStyle]="{'height': 'calc(2rem)','text-align': 'right'}"
+                                                                                             [className]="'form-control'"
+                                                                                             [placeholder]="l('Price')"></corarl-input-number>
+                                                                    </td>
+                                                                    <td style="width: 8%;">
+                                                                        <div class="col-md-12" style="text-align: right;">
+                                                                            <a href="javascript:;"
+                                                                               (click)="insertItem(record, i)" class="mr-2" *ngIf="model.specificVendor">
+                                                                                <i class="icon-plus"></i>
+                                                                            </a>
+                                                                            <a href="javascript:;"
+                                                                               (click)="deleteItem(record)">
+                                                                                <i class="icon-trash red"></i>
+                                                                            </a>
+                                                                        </div>
+                                                                    </td>
+
+                                                                </tr>
+                                                            </ng-template>
+                                                        </p-table>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="clearfix"></div>
+                                        <hr>
+                                        <button class="btn  btn-primary pull-right margin-bottom-15" (click)="onSubmit(itemForm)" [disabled]="saving">
+                                            <i class="fa fa-spinner fa-spin" *ngIf="saving"></i>
+                                            <i class="fa fa-save" *ngIf="!saving"></i>
+                                            {{l("Save")}}
+                                        </button>
+
+                                        <div class="clearfix"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div *ngIf="isView">
+                <form #itemForm="ngForm"
+                      style="padding: 0px !important;"
+                      autocomplete="off"
+                      class="form form-validation m-content m-form m-form--state m-form m-form--label-align-right"
+                      role="form"
+                      novalidate>
+                    <div class="m-portlet border-1">
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <div class="m-portlet__head-title">
+                                    <h3 class="m-portlet__head-text m--font-brand">
+                                        <span >{{l('PurchasePrices')}}</span>
+                                    </h3>
+                                </div>
+
+                                <div class="margin-top-button-list">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div>
+                                <div class="row">
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="name" class="form-control-label">
+                                                {{l("Location")}}
+                                            </label>
+                                            {{model.location?.locationName}}
+                                        </div>
+                                    </div>
+                                    <div class=" col-md-6">
+                                        <div class="form-group">
+                                            <label for="accountCurrency" class="form-control-label">
+                                                {{l("UseCurrency")}} :
+                                            </label>
+                                            <span *ngFor="let c of model?.purchasePriceItems[0]?.getPriceDetail let indexLast = last">
+                                                <span>{{c?.currencyCode}}<span *ngIf="!indexLast"> , </span></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class=" col-md-6">
+                                        <div class="form-group">
+                                            <label for="accountCurrency" class="form-control-label">
+                                                {{l("SpecificVendor")}} :
+                                            </label>
+                                            <span>{{model.specificVendor ? l('Yes') : l('NO') }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="clearfix"></div>
+
+                                        <div class=" col-md-12 alert alert-warning" *ngIf="!model.purchasePriceItems || model.purchasePriceItems.length == 0">
+                                            <span>{{l("NoData")}}</span>
+                                        </div>
+
+                                        <div *ngIf="model.purchasePriceItems.length > 0">
+                                            <div class="align-items-center table-responsive">
+                                                <div class="table-responsive filter-container">
+                                                    <div class="primeng-datatable-container" style="min-height:innerHeight + 175 +'px';">
+                                                        <p-table #dataTable
+                                                                 [value]="filter.filter? tempItems : model.purchasePriceItems"
+                                                                 rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                                                 [paginator]="false"
+                                                                 [scrollable]="true"
+                                                                 [scrollHeight]="innerHeight + 175 +'px'"
+                                                                 [lazy]="true"
+                                                                 [responsive]="primengTableHelper.isResponsive">
+                                                            <ng-template pTemplate="header">
+                                                                <tr>
+                                                                    <th style="width: 35%;">{{l('Item')}}</th>
+                                                                    <th style="width: 20%;" *ngIf="model.specificVendor">{{l('Vendor')}}</th>
+                                                                    <th style="width: 15%;" *ngFor="let c of model?.purchasePriceItems[0]?.getPriceDetail ">
+                                                                        <span>{{c?.currencyCode}}</span>
+                                                                    </th>
+                                                                </tr>
+                                                            </ng-template>
+                                                            <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                                                <tr style="background-color: #ffffff !important; border-bottom:solid 1px #F4F5FA  !important">
+                                                                    <td style="width: 35%;padding-top: 4px !important; padding-bottom: 2px;">
+                                                                        <span class="ui-column-title">{{l('Item')}}</span>
+                                                                        {{record.itemName}}
+                                                                    </td>
+                                                                    <td style="width: 20%;padding-top: 4px !important; padding-bottom: 2px;" *ngIf="model.specificVendor">
+                                                                        <span class="ui-column-title">{{l('Vendor')}}</span>
+                                                                        {{record.vendorName}}
+                                                                    </td>
+                                                                    <td style="width: 15%; padding-top: 4px !important; padding-bottom: 2px;"
+                                                                        *ngFor="let cd of record.getPriceDetail;let index = index">
+                                                                        {{cd.price | numberFilter}}
+                                                                    </td>
+                                                                </tr>
+                                                            </ng-template>
+                                                        </p-table>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="clearfix"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4 col-xl-3  mb-2" [busyIf]="isLoading">
+            <div class="m-portlet border-1">
+                <div class="m-portlet__head">
+                    <div class="m-portlet__head-caption portlet-custom-header">
+                        <div class="m-portlet__head-title">
+                            <h3 class="m-portlet__head-text m--font-brand">
+                            </h3>
+                        </div>
+
+                        <div class="margin-top-button-list">
+                            <button type="button"
+                                    (click)="display = true"
+                                    class="btn btn-primary"
+                                    [title]="l('Filter')">
+                                <i class="icon-filter"></i>
+                            </button>&nbsp;
+                            <div class="btn-group dropdown" dropdown *ngIf="canCreate">
+                                <button dropdownToggle class="dropdown-toggle btn btn-primary">
+                                    <i class="fa fa-cog"></i><span class="caret"></span>
+                                    {{l("PurchasePrice")}}
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                                    <li *ngIf="canCreate">
+                                        <a (click)="createPurchasePrice()" href="javascript:;">
+                                            <i class="icon-plus"></i>
+                                            {{l('CreatePurchasePrice')}}
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <div class="m-portlet__body">
+                    <div class="alert alert-warning" *ngIf="!templateList || !templateList.length">
+                        {{l('NoData')}}
+                    </div>
+
+                    <div (scroll)="onScroll($event)"
+                         [ngStyle]="{'overflow': 'auto', 'height': innerHeight + (templateList && templateList.length ? 200 : 140) +'px', 'width': '100%', 'border':'1px dotted #ededed;' }">
+                        <div class="box-list"
+                             [ngClass]="{'selected': selectedModel && selectedModel.id == t.id}"
+                             *ngFor="let t of templateList">
+                            <div class="border-b-1 pb-3 cursor-pointer" (click)="viewTemplate(t)">
+                                <h6 class="mb-3">{{t.location?.locationName}}</h6>
+                                <div>
+                                    <span>{{l('SpecificVendor')}}</span>
+                                    <span class="m-badge m-badge--light m-badge--bordered m-badge--square mx-2">{{t.specificVendor ? l('Yes') : l('NO')}}</span>
+                                </div>
+                               
+                            </div>
+                            <div class="flex flex-justify pt-3">
+                                <a href="javascript:;" (click)="editTemplate(t)" *ngIf="canEdit"><i class="icon-note icons"></i> {{l('Edit')}}</a>
+                                <a href="javascript:;" (click)="deleteTemplate(t,itemForm)" *ngIf="canDelete"><i class="icon-trash icons"></i> {{l('Delete')}}</a>
+                                <a href="javascript:;" (click)="downloadTemplate(t)" *ngIf="canExport"><i class="icon-file-excel-o icons"></i> {{l('Export')}}</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="m-portlet__foot m--padding-15">
+                    <div class="primeng-datatable-container">
+                        <div class="primeng-paging-container">
+                            <p-paginator [rows]="maxResultCount"
+                                         #paginator
+                                         (onPageChange)="onPageChange($event)"
+                                         [totalRecords]="primengTableHelper.totalRecordsCount"
+                                         [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                            </p-paginator>
+                            <span class="total-records-count">
+                                {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<switch-view-item #switchViewItemComponent (modalAdd)="addItemSwitch($event)"></switch-view-item>

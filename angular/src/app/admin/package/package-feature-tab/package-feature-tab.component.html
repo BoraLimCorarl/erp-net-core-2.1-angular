@@ -1,0 +1,28 @@
+<div [@routerTransition] class="m-content">
+
+    <div class="custom-tap">
+        <span class="corarl-tap"
+              [ngClass]="{'tap-active' : activeTap == 'packageList'}"
+              (click)="tabClick('packageList')"
+              *ngIf="canViewPackage">
+            {{l('Packages')}}
+        </span>
+        <span class="corarl-tap"
+              [ngClass]="[activeTap == 'featureList' ? 'tap-active' : '']"
+              (click)="tabClick('featureList')"
+              *ngIf="canViewFeature">
+            {{l('Features')}}
+        </span>      
+
+    </div>
+    <div [ngSwitch]="activeTap">
+        <div *ngSwitchCase="'packageList'">
+            <app-package></app-package>
+        </div>
+        <div *ngSwitchCase="'featureList'">
+            <app-feature></app-feature>
+        </div>    
+
+    </div>
+
+</div>

@@ -1,0 +1,269 @@
+<div [@routerTransition]>
+    <div class="m-subheader">
+        <div class="flex flex-wrap justify-content-between m-portlet__head px-3">
+            
+            <div class="m-portlet__head-caption portlet-custom-header px-3">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text m--font-brand" >
+                        <span>{{l('ViewTransferOrder')}}</span>
+                    </h3>
+                </div>
+            </div>
+            <div class="flex align-items-center">
+                <button *ngIf="canEdit" class="btn btn-primary"
+                         [routerLink]="['/app/main/transfer-orders/edit', model.id]">
+                         <i class="icon-note"></i>
+                         {{l('Edit')}}
+                </button>
+                <button *ngIf="canDelete" class="btn btn-danger"
+                        (click)="delete(model)">
+                        <i class="icon-trash"></i>
+                        {{l('Delete')}}
+                </button>
+                <button class="btn btn-primary" (click)="backToPrevious()">
+                        <i class="icon-action-undo"></i>
+                        {{l('Back')}}
+                </button>
+            </div>
+        </div>       
+    </div>
+    <form #transferOrderForm="ngForm" autocomplete="off"
+          class="form form-validation m-content"
+          [busyIf]="loading"
+          role="form" novalidate>
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption portlet-custom-header">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l('TransferInfo')}}
+                        <transfer-color-status [statusCode]="model.shipedStatus"></transfer-color-status>
+                        <journal-color-status [statusCode]="model.status"></journal-color-status>
+                    </h5>
+                </div>
+            </div>
+            <div class="m-portlet__body">
+                <!-- Receipt Info -->
+                <div class="">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("TransferNo")}}:
+                                </label>
+                                {{model.transferNo}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Reference")}}:
+                                </label>
+                                {{model.reference}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("TransferDate")}}:
+                                </label>
+                                {{model.transferDate | date : formatDate}}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Transfer From Info -->
+                    <div class="modal-header margin-bottom-15 row">
+                        <h5 class="color-primary">
+                            <span>{{l('TransferFromInfo')}}</span>
+                        </h5>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Location")}}:
+                                </label>
+                                {{model.transferFromLocation?.locationName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="hasClassFeature">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Class")}}:
+                                </label>
+                                {{model.transferFromClass?.className}}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Transfer To Info -->
+                    <div class="modal-header margin-bottom-15 row">
+                        <h5 class="color-primary">
+                            <span>{{l('TransferToInfo')}}</span>
+                        </h5>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Location")}}:
+                                </label>
+                                {{model.transferToLocation?.locationName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="hasClassFeature">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Class")}}:
+                                </label>
+                                {{model.transferToClass?.className}}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="same-as">
+                                <label style="width:100%"
+                                       class="m-checkbox">
+                                    <input type="checkbox"
+                                           id="convertToIssueAndReceiptTransfer"
+                                           class="md-check"
+                                           disabled="disabled"
+                                           [(ngModel)]="model.convertToIssueAndReceiptTransfer"
+                                           name="convertToIssueAndReceiptTransfer">
+                                    <span></span>
+                                    {{l('AutoInventory')}}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3" *ngIf="model.convertToIssueAndReceiptTransfer">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("ItemIssueTransferDate")}}:
+                                </label>
+                                {{model.itemIssueTransferDate | date : formatDate}}
+                            </div>
+                        </div>
+
+                        <div class="col-md-3" *ngIf="model.convertToIssueAndReceiptTransfer">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("ItemReceiptTransferDate")}}:
+                                </label>
+                                {{model.itemReceiptTransferDate | date : formatDate}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+                <!-- Item Info -->
+                <div class="modal-header margin-bottom-15 row">
+                    <h5 class="color-primary">
+                        <span>{{l('ItemInfo')}}</span>
+                    </h5>
+                </div>
+                <div class="">
+                    <!-- Item List -->
+                    <div class="alert alert-warning" *ngIf="!model.transferOrderItems || model.transferOrderItems.length == 0">
+                        <span>{{l("NoData")}}</span>
+                    </div>
+                    <div>
+                        <div *ngFor="let v of model.transferOrderItems; let i = index; let first = first;"
+                             class="form-group m-form__group row padding-bottom-0">
+                            <div class="no-padding-rigth col-md-3">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile bold">
+                                        {{l('Item')}}
+                                    </label>
+                                    <label class="m--visible-mobile bold">
+                                        {{l('Item')}}
+                                    </label>
+                                    <div>{{v.item?.itemCode + ' - ' + v.item?.itemName}}</div>
+                                </div>
+                            </div>
+                            <div class="no-padding-rigth col-md-2">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile bold">
+                                        {{l('FromLot')}}
+                                    </label>
+                                    <label class="m--visible-mobile bold">
+                                        {{l('FromLot')}}
+                                    </label>
+                                    <div>
+                                        {{v.fromLotDetail?.lotName}}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="no-padding-rigth col-md-2">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile bold">
+                                        {{l('ToLot')}}
+                                    </label>
+                                    <label class="m--visible-mobile bold">
+                                        {{l('ToLot')}}
+                                    </label>
+                                    <div>
+                                        {{v.toLotDetail?.lotName}}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="no-padding-rigth col-md-2">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile bold">
+                                        {{l('Description')}}
+                                    </label>
+                                    <label class="m--visible-mobile bold">
+                                        {{l('Description')}}
+                                    </label>
+                                    <div>
+                                        {{v.description}}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="no-padding-rigth col-md-2">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile bold">
+                                        {{l('Qty')}}
+                                    </label>
+                                    <label class="m--visible-mobile bold">
+                                        {{l('Qty')}}
+                                    </label>
+                                    <div>
+                                        {{v.unit}}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="no-padding-rigth col-md-1">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile bold">
+                                        {{l('BatchNo')}}
+                                    </label>
+                                    <label class="m--visible-mobile bold">
+                                        {{l('BatchNo')}}
+                                    </label>
+                                    <div>
+                                        <a href="javascript:;" (click)="viewItemBatchNos(v)" *ngIf="v.itemBatchNos && v.itemBatchNos.length">
+                                            <i class="icon-Batch-No"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                    </div>
+                    <!-- Memo -->
+                    <div class="form-group m-form__group row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="bold"> {{l('Memo')}}:</label>
+                                <span [innerHtml]="model.memo ? model.memo : 'N/A'"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm($event)"></confirm-popup>
+<confirm-password-popup #confirmPasswordPopupModal (onSubmit)="confirmPassword($event)"></confirm-password-popup>

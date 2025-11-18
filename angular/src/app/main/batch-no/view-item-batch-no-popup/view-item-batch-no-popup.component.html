@@ -1,0 +1,112 @@
+<div [busyIf]="primengTableHelper.isLoading">
+
+    <div class="modal-header">
+        <h4 class="modal-title">
+            <span>{{l("ItemBatchNo")}}</span><span *ngIf="serialEnable">/{{l("SerialNo")}}</span>
+        </h4>
+        <button type="button" class="close" (click)="close()" [attr.aria-label]="l('Close')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="email" class="form-control-label">
+                        {{l("ItemCode")}}
+                    </label>
+                    <div class="form-control disabled">
+                        {{model.item.itemCode}}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="email" class="form-control-label">
+                        {{l("ItemName")}}
+                    </label>
+                    <div class="form-control disabled">
+                        {{model.item.itemName}}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="name" class="form-control-label">
+                        {{l("Qty")}}
+                    </label>
+                    <div class="form-control disabled">
+                        {{model.qty}}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="align-items-center primeng-datatable-container">
+            <div class="primeng-datatable-container table-responsive">
+                <p-table #dataTable
+                         [value]="itemBatchNos"
+                         [scrollHeight]="innerHeight+'px'"
+                         [paginator]="false"
+                         [scrollable]="true"
+                         [responsive]="primengTableHelper.isResponsive">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th [style.width]="tableWidth.no">
+                                {{l('No')}}
+                            </th>
+                            <th [style.width]="tableWidth.batchNumber">
+                                {{l('BatchNo')}}<span *ngIf="serialEnable">/{{l('SerialNo')}}</span> 
+                            </th>
+                            <th [style.width]="tableWidth.expiration" *ngIf="model.trackExpiration">
+                                {{l('Expiation')}}
+                            </th>
+                            <th [style.width]="tableWidth.qty">
+                                {{l('Qty')}}
+                            </th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                        <tr>
+                            <td [style.width]="tableWidth.no">
+                                <span class="ui-column-title">{{l('No')}}</span>
+                                {{i + 1 + indexPage}}
+                            </td>
+                            <td [style.width]="tableWidth.batchNumber">
+                                <span class="ui-column-title">{{l('BatchNo')}}</span>
+                                {{record.batchNumber}}
+                            </td>
+                            <td [style.width]="tableWidth.expiration" *ngIf="model.trackExpiration">
+                                <span class="ui-column-title">{{l('Expiation')}}</span>
+                                {{record.expirationDate | date: formatDate}}
+                            </td>
+                            <td [style.width]="tableWidth.qty">
+                                <span class="ui-column-title">{{l('Qty')}}</span>
+                                {{record.qty}}
+                            </td>
+                        </tr>
+                    </ng-template>
+
+                    <ng-template pTemplate="emptymessage" let-columns>
+                        <tr class="tr-color">
+                            <td style="text-align:center"
+                                [attr.colspan]="model.trackExpiration ? 4 : 3">
+                                {{l("NoData")}}
+                            </td>
+                        </tr>
+                    </ng-template>
+
+                </p-table>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary pull-right" (click)="close()">
+            <i class="icon-close2"></i>
+            {{l('Close')}}
+        </button>
+    </div>
+
+</div>

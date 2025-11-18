@@ -1,0 +1,186 @@
+<div [busyIf]="loading">
+    <form #BomForm="ngForm" autocomplete="off" class="form form-validation m-form m-form--state" role="form"novalidate
+        novalidate *ngIf="display">
+        <div class="modal-header">
+            <h4 class="modal-title">             
+                <span>{{l("SelectBOM")}}</span>              
+            </h4>
+            <button type="button" class="close" (click)="close(BomForm)" [attr.aria-label]="l('Close')">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">                        
+            <div class="col-md-12">                 
+                <div class="row" *ngIf="!isView">
+                    <div class="col-md-6" [ngClass]="{ 'has-danger': !bomId && isSubmitted}">          
+                        <label for="bom">
+                            {{l("BOM")}}<i class="required">*</i>
+                        </label>
+                        <bom-combo [(selectedItem)]="bomId"                                      
+                                                    [isValidate] ="!bomId && isSubmitted"
+                                                    [itemIds] ="modelFiter.itemIds"
+                                                    (getSelectedItemChange)="getSelectedItemChange($event)"></bom-combo>
+                    </div>   
+                </div>
+                <div class="row" *ngIf="isView">
+                    <div class="col-md-6">
+                        <label for="bom">
+                            {{l("BOM")}} :{{bomName}}
+                        </label>
+                    </div>               
+                </div> 
+
+                <div class="custom-tap">
+                    <span>
+                        {{l('ItemInfo')}}
+                    </span>                  
+                </div>                              
+            </div>
+            
+            <div class="col-md-12">
+                <div class="alert alert-warning" *ngIf="!subItems  || subItems.length == 0 ">
+                    <span>{{l("NoData")}}</span>
+                </div>
+                <div *ngIf="subItems  || subItems.length > 0 "> 
+                    
+                    <ng-container
+                    *ngFor="let v of subItems; trackBy: trackByFn; let i = index; let first = first;">
+                    <div class="form-group m-form__group row padding-bottom-0" style="padding-top: 0px;" *ngIf="!isView">                                      
+                        <div class="no-padding-rigth col-md-5">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Item')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Item')}}
+                                </label>
+                                <input type="text" disabled class="form-control"
+                                    [value]="v.item?.itemCode + ' - ' + v.item?.itemName" name="itemName_{{i}}"
+                                    [title]="v.item?.itemCode + ' - ' + v.item?.itemName" />
+                            </div>
+                        </div> 
+                        
+                        <div class=" no-padding-rigth col-md-3">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Lot')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Lot')}}
+                                </label>
+                                  <lot-combo [(selectedLot)]="v.lotId"
+                                    [locations]="locationIds"></lot-combo>                                                      
+                            </div>
+                        </div>
+
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Qty')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Qty')}}
+                                </label>
+
+                                <input class="form-control" mask="comma_separator" type="text" required step="any"
+                                      [attr.disabled]="true"
+                                      min="0" name="Qty_{{i}}" [(ngModel)]="v.qty"
+                                     [placeholder]="l('Qty')" />
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Total')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Total')}}
+                                </label>
+
+                                <input class="form-control" mask="comma_separator" type="text" required step="any"
+                                      [attr.disabled]="true"
+                                      min="0" name="totalQty_{{i}}" [(ngModel)]="v.totalQty"
+                                     [placeholder]="l('Total')" />
+                            </div>
+                        </div>                  
+                        <div class="clearfix"></div>
+                    </div>
+                    <div class="form-group m-form__group row padding-bottom-0" style="padding-top: 0px;" *ngIf="isView">
+                        <div class="no-padding-rigth col-md-5">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Item')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Item')}}
+                                </label>
+                                <div>
+                                    {{v.item?.itemCode + ' - ' + v.item?.itemName}}
+                                </div>
+                            </div>
+                        </div> 
+                        
+                        <div class=" no-padding-rigth col-md-3">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Lot')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Lot')}}
+                                </label>
+                                <div>
+                                    {{v.lot?.lotName}}
+                                </div>                                                 
+                            </div>
+                        </div>
+
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Qty')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Qty')}}
+                                </label>
+                                <div>
+                                    {{v.qty | numberFilter}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile">
+                                    {{l('Total')}}
+                                </label>
+                                <label class="m--visible-mobile">
+                                    {{l('Total')}}
+                                </label>
+                                <div>
+                                    {{v.totalQty | numberFilter}}
+                                </div>
+                            </div>
+                        </div>                  
+                        <div class="clearfix"></div>
+
+                    </div>
+                </ng-container>
+                
+                </div>
+            </div> 
+        </div>    
+            <div class="col-md-12">
+                <div class="text-right" style="float:right;padding-bottom: 15px;padding-top: 15px;">
+                    <button class="btn btn-default" type="button" (click)="close()">
+                        <i class="icon-close"></i>
+                        {{l('Discard')}}
+                    </button>
+                    <button class="btn btn-primary" type="button" (click)="save()" [disabled]="!bomId" *ngIf="!isView">
+                        <i class="icon-check"></i>
+                        {{l('Done')}}
+                    </button>
+
+                </div>
+            </div>
+         
+    </form>
+</div>

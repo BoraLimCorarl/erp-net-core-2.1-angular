@@ -1,0 +1,180 @@
+<div [@routerTransition] class="m-subheader margin-top-15 margin-bottom-15" [busyIf]="loading">
+    <div class="margin-top-15"></div>
+
+    <filter-saction #filterSaction
+                    [(display)]="display"
+                    (submitChange)="filterSubmit($event)"
+                    [(filterText)]="input.filter"
+                    [(reportCategory)] = "input.reportCategory"
+                    [(reportStatus)] = "input.status"
+                    [displayReportFilter]="true"
+                    [reportTypeList]="reportTypeList"></filter-saction>
+
+    <div class="m-portlet" [ngStyle]>
+        <!-- END PORTLET-->
+        <div class="m-portlet__body">
+            <div class="margin-top-button-report">
+                <div class="report-right-button">
+                    <button type="button"
+                            (click)="display = true"
+                            class="btn btn-primary"
+                            [title]="l('Filter')">
+                        <i class="icon-filter"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- Custom Tap Info -->
+            <div class="custom-tap">
+                <span class="corarl-tap"
+                      *ngIf="canViewSaveTemplate"
+                      [ngClass]="{'tap-active' : activeTap == 2}"
+                      (click)="getReportSaveTemplate(); activeTap = 2;">
+                    {{l('Template')}}
+                </span>
+                <span class="corarl-tap"
+                      *ngIf="canViewAll"
+                      [ngClass]="[activeTap == 1 ? 'tap-active' : '']"
+                      (click)="activeTap = 1;reportItems = null">
+                    {{l('AllReport')}}
+                </span>
+            </div>
+            <div [ngStyle]="{'max-height': innerHeight+'px','min-height': innerHeight+'px', 'overflow': 'auto', 'overflow-x': 'hidden'}">
+                <div *ngIf="activeTap == 1 && canViewAll">
+                    <!-- Categories -->
+                    <div class="row report-body"
+                         *ngIf="reportItems == null || reportItems.items?.length == 0">
+                        <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12 m--margin-bottom-15"
+                             *ngFor="let row of reportList | filterBy: ['templateName']: filter">
+                            <div class="report-template"
+                                 [ngStyle]="{'background': row.backGroundColor, 'color': '#ffffff'}">
+                                <div class="cursor-pointer"
+                                     (click)="reportItems = row">
+                                    <i [ngClass]="row.icon"
+                                       [style.font-size]="35+'px'"></i>
+                                    <span class="template-name">{{row.templateName}}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Sub Items -->
+                    <div class="row report-body m--padding-top-15"
+                         *ngIf="reportItems != null && reportItems.items?.length > 0">
+                        <div class="col-md-12 margin-bottom-15">
+                            <h4>{{reportItems.templateName}}</h4>
+                        </div>
+                        <div class="col-lg-3 col-sm-6 cursor-pointer margin-bottom-10"
+                             *ngFor="let row of reportItems.items | filterBy: ['templateName']: filter">
+                            <div class="report-template-save"
+                                 [routerLink]="[row.routePath]">
+                                <div class="margin-bottom-10">
+                                    <i [ngClass]="reportItems.icon"
+                                       class="color-orange"
+                                       [style.font-size]="35+'px'"></i>
+                                    <span class="template-name">{{row.templateName}}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="alert alert-warning"
+                         *ngIf="!reportList || reportList.length == 0 || (reportList | filterBy: ['templateName']: filter).length == 0">
+                        <span>{{l("NoData")}}</span>
+                    </div>
+                </div>
+                <div *ngIf="activeTap == 2 && canViewSaveTemplate">
+                    <div class="row m--padding-top-15"
+                         *ngIf="reportListSaveTemplate.length > 0">
+                        <div class="col-md-6 col-lg-3 col-xs-12 cursor-pointer margin-bottom-10"
+                             *ngFor="let row of reportListSaveTemplate">
+                            <div class="report-template-save"
+                                 [routerLink]="[row.routePath]"
+                                 [queryParams]="{ id: row.id }">
+                                <span class="template-name-save">
+                                    {{row.templateName}}
+                                </span>
+                                <div class="m--margin-top-15">
+                                    <span class="m-badge margin-left-0 color-white m-badge--wide margin-right-10"
+                                          [ngStyle]="{'background': row.backGroundColor}"
+                                          *ngIf="row.reportCategory === 1">
+                                        {{l("VendorReport")}}
+                                    </span>
+                                    <span class="m-badge margin-left-0 color-white m-badge--wide margin-right-10"
+                                          [ngStyle]="{'background': row.backGroundColor}"
+                                          *ngIf="row.reportCategory === 2">
+                                        {{l("CustomerReport")}}
+                                    </span>
+                                    <span class="m-badge margin-left-0 color-white m-badge--wide margin-right-10"
+                                          [ngStyle]="{'background': row.backGroundColor}"
+                                          *ngIf="row.reportCategory === 3">
+                                        {{l("InventoryReport")}}
+                                    </span>
+                                    <span class="m-badge margin-left-0 color-white m-badge--wide margin-right-10"
+                                          [ngStyle]="{'background': row.backGroundColor}"
+                                          *ngIf="row.reportCategory === 4">
+                                        {{l("AccountingReport")}}
+                                    </span>
+                                    <span class="m-badge margin-left-0 color-white m-badge--wide margin-right-10"
+                                          [ngStyle]="{'background': row.backGroundColor}"
+                                          *ngIf="row.reportCategory === 5">
+                                        {{l("PurchaseOrder")}}
+                                    </span>
+                                    <span class="m-badge margin-left-0 color-white m-badge--wide margin-right-10"
+                                          [ngStyle]="{'background': row.backGroundColor}"
+                                          *ngIf="row.reportCategory === 6">
+                                        {{l("SaleOrder")}}
+                                    </span>
+                                    <span class="m-badge margin-left-0 color-white m-badge--wide margin-right-10"
+                                          [ngStyle]="{'background': row.backGroundColor}"
+                                          *ngIf="row.reportCategory === 7">
+                                        {{l("Production")}}
+                                    </span>
+                                    <span class="m-badge margin-left-0 color-white m-badge--wide margin-right-10"
+                                          [ngStyle]="{'background': row.backGroundColor}"
+                                          *ngIf="row.reportCategory === 8">
+                                        {{l("DeliverySchedule")}}
+                                    </span>
+                                    <span class="m-badge margin-left-0 color-white m-badge--wide margin-right-10"
+                                          [ngStyle]="{'background': row.backGroundColor}"
+                                          *ngIf="row.reportCategory === 9">
+                                        {{l("QCTest")}}
+                                    </span>
+
+                                    <span class="m-badge margin-left-0 m-badge--wide default margin-right-10">
+                                        <span *ngIf="row.templateType === 1">
+                                            <i class="icon-globe color-primary"></i>
+                                            {{l("EveryoneWithPermission")}}
+                                        </span>
+                                        <span *ngIf="row.templateType === 2">
+                                            <i class="icon-lock color-primary"></i>
+                                            {{l("OnlyMe")}}
+                                        </span>
+                                        <span *ngIf="row.templateType === 3">
+                                            <i class="icon-user color-primary"></i>
+                                            {{l("Users")}}
+                                        </span>
+                                        <span *ngIf="row.templateType === 4">
+                                            <i class="icon-group color-primary"></i>
+                                            {{l("GroupUsers")}}
+                                        </span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-12 text-center" *ngIf="totalCount != reportListSaveTemplate.length">
+                            <button (click)="loadMoreSaveTemplate()" class="btn btn-default">
+                                <i class="icon-refresh"></i>
+                                {{l('LoadMoreResults')}}
+                            </button>
+                        </div>
+                    </div>
+                    <div class="alert alert-warning"
+                         *ngIf="!reportListSaveTemplate || reportListSaveTemplate.length == 0 || (reportListSaveTemplate | filterBy: ['templateName']: filter).length == 0">
+                        <span>{{l("NoData")}}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="m--padding-bottom-15"></div>
+            <!-- END PORTLET-->
+        </div>
+    </div>
+</div>

@@ -1,0 +1,7 @@
+:host ::ng-deep .primeng-datatable-container .ui-table th {
+    border: 1px solid #ddd !important;
+}
+
+:host ::ng-deep .primeng-datatable-container table thead tr th {
+    background-color: rgba(235, 235, 235, 0.5) !important;
+}

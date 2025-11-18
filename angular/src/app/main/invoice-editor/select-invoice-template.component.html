@@ -1,0 +1,43 @@
+<div [busyIf]="primengTableHelper.isLoading">
+
+    <div class="modal-header">
+        <h4 class="modal-title">
+            <span>{{l("DefaultTemplates")}}</span>
+        </h4>
+        <!--<button type="button" class="close" (click)="close()" [attr.aria-label]="l('Close')">
+            <span aria-hidden="true">&times;</span>
+        </button>-->
+        <div class="form-group" style="min-width: 150px">
+            <ng-select [items]="templateTypes"
+                       [clearable]="false"
+                       bindLabel="label"
+                       bindValue="value"
+                       (ngModelChange)="onTemplateTypeChange($event)"
+                       [(ngModel)]="selectedTemplateType">
+            </ng-select>
+        </div>
+    </div>
+    <div class="modal-body" style="min-height: 350px; overflow: auto;">
+        <div class="row">
+            <div *ngFor="let t of itemList" class="col-lg-3 col-md-6 col-sm-6">
+                <div class="template-file">
+                    <i class="fas fa-file-invoice fa-5x py-4 text-center d-block"></i>
+                    <div class="title">{{t.name}}</div>
+                    <div class="flex flex-justify px-3">
+                        <button class="btn btn-default" (click)="viewTemplate(t)">{{l("View")}}</button>
+                        <button class="btn btn-default" (click)="useTemplate(t)">{{l("Use")}}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <div class="flex flex-reverse">
+            <button type="button" class="btn btn-default" (click)="close()">
+                {{l('Close')}}
+            </button>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,158 @@
+<div [@routerTransition]>
+    <div class="m-subheader ">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("ViewBankTransfer")}}</span>
+                </h3>
+            </div>
+            <div class="text-right">
+                <button *ngIf="canEdit" class="btn btn-primary"
+                        [routerLink]="['/app/main/bank-transfers/edit', model.id]">
+                    <i class="icon-note"></i>
+                    {{l('Edit')}}
+                </button>
+                <button *ngIf="canDelete" class="btn btn-danger"
+                        (click)="delete(model)">
+                    <i class="icon-trash"></i>
+                    {{l('Delete')}}
+                </button>
+                <button class="btn btn-primary" (click)="backToPrevious()">
+                    <i class="icon-action-undo"></i>
+                    {{l('Back')}}
+                </button>
+            </div>
+        </div>
+    </div>
+    <form #transferOrderForm="ngForm" autocomplete="off"
+          class="form form-validation m-content"
+          [busyIf]="loading"
+          role="form" novalidate>
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption portlet-custom-header">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l('BankTransferInfo')}}
+                        <journal-color-status [statusCode]="model.status"></journal-color-status>
+                    </h5>
+                </div>
+            </div>
+            <div class="m-portlet__body">
+                <!-- Receipt Info -->
+                <div class="">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("BankTransferNo")}}:
+                                </label>
+                                {{model.bankTransferNo}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Reference")}}:
+                                </label>
+                                {{model.reference}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("TransferDate")}}:
+                                </label>
+                                {{model.bankTransferDate | date : formatDate}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("Amount")}}:
+                                </label>
+                                {{model.amount | currency : currency}}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Transfer From Info -->
+                    <div class="modal-header margin-bottom-15 row">
+                        <h5 class="color-primary">
+                            <span>{{l('BankTransferFromInfo')}}</span>
+                        </h5>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("FromLocation")}}:
+                                </label>
+                                {{model.fromLocationName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Account")}}:
+                                </label>
+                                {{model.bankTransferFromAccount?.accountName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Class")}}:
+                                </label>
+                                {{model.transferFromClass?.className}}
+                            </div>
+                        </div>
+
+                    </div>
+                    <!-- Transfer To Info -->
+                    <div class="modal-header margin-bottom-15 row">
+                        <h5 class="color-primary">
+                            <span>{{l('BankTransferToInfo')}}</span>
+                        </h5>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("ToLocation")}}:
+                                </label>
+                                {{model.toLocationName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Account")}}:
+                                </label>
+                                {{model.bankTransferToAccount?.accountName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Class")}}:
+                                </label>
+                                {{model.transferToClass?.className}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Memo -->
+                <div class="form-group m-form__group row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label class="bold"> {{l('Memo')}}:</label> &nbsp;
+                            <span [innerHtml]="model.memo ? model.memo : 'N/A'"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm($event)"></confirm-popup>
+<confirm-password-popup #confirmPasswordPopupModal (onSubmit)="confirmPassword($event)"></confirm-password-popup>
+

@@ -1,0 +1,259 @@
+<div bsModal #saveTemplateModal="bs-modal"
+     (onShown)="onShown()"
+     class="modal fade"
+     tabindex="-1"
+     role="dialog"
+     aria-labelledby="saveTemplateModal"
+     aria-hidden="true"
+     [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form #saveTemplateModal="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-content m-form m-form--state m-form m-form--label-align-right"
+                  role="form"
+                  *ngIf="active"
+                  novalidate>
+                <header-modal [title]="'ReportTemplate'"
+                              (cancel)="close(saveTemplateModal)"></header-modal>
+                <div *ngIf="isSubmitted" class="col-md-12">
+                    <div class="alert alert-danger margin-top-15"
+                         *ngIf="!templateName">
+                        <h4 class="block">
+                            <strong>
+                                {{l("ReportTemplate")}}
+                                {{l("Error")}}
+                            </strong>
+                        </h4>
+                        <ul>
+                            <li *ngIf="!templateName">
+                                {{l("TemplateNameIsRequired")}}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="row margin-top-15">
+                        <div class="col-md-6">
+                            <div class="form-group"
+                                 [ngClass]="{ 'has-danger': !saveTemplateModal.value.templateName && isSubmitted }">
+                                <label for="name" class="form-control-label">
+                                    {{l("TemplateName")}}
+                                </label>
+                                <input type="text" class="form-control"
+                                       required
+                                       name="templateName"
+                                       placeholder="{{l('TemplateName')}}"
+                                       [(ngModel)]="templateName" />
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("View")}}
+                                </label>
+                                <div class="m-radio-inline">
+                                    <label class="m-radio m-radio--solid">
+                                        <input type="radio"
+                                               name="viewType"
+                                               [value]="1"
+                                               (change)="handleChange($event)"
+                                               [(ngModel)]="viewType">
+                                        {{l("Everyone")}}
+                                        <span></span>
+                                    </label>
+                                    <label class="m-radio m-radio--solid">
+                                        <input type="radio"
+                                               [value]="2"
+                                               (change)="handleChange($event)"
+                                               name="viewType"
+                                               [(ngModel)]="viewType">
+                                        {{l("OnlyMe")}}
+                                        <span></span>
+                                    </label>
+                                    <label class="m-radio m-radio--solid">
+                                        <input type="radio"
+                                               [value]="3"
+                                               (change)="handleChange($event)"
+                                               name="viewType"
+                                               [(ngModel)]="viewType">
+                                        {{l("Users")}}
+                                        <span></span>
+                                    </label>
+                                    <label class="m-radio m-radio--solid">
+                                        <input type="radio"
+                                               [value]="4"
+                                               (change)="handleChange($event)"
+                                               name="viewType"
+                                               [(ngModel)]="viewType">
+                                        {{l("UserGroup")}}
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- viewType = everyone-->
+                        <div class="col-md-6" *ngIf="viewType == 1">
+                            <div class="form-group">
+                                <label for="name" class="form-control-label">
+                                    {{l("Permission")}}
+                                </label>
+                                <ng-select [items]="permissions"
+                                           required
+                                           bindLabel="name"
+                                           placeholder="{{l('Select')}}"
+                                           bindValue="id"
+                                           name="permissions"
+                                           [clearable]="false"
+                                           [(ngModel)]="permissionReadWrite">
+                                </ng-select>
+                            </div>
+                        </div>
+                        <!-- viewType = user-->
+                        <div class="col-md-12" *ngIf="viewType == 3">
+                            <div class="item-back-ground">
+                                <div class="form-group m-form__group row col-md-12">
+                                    <div class="col-md-6 form-group">
+                                        <member-combo (selectedMemberChange)="selectedMember($event)"></member-combo>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="btn-group">
+                                            <button class="btn btn-primary btn-sm" (click)="addMember()">
+                                                <i class="icon-plus"></i>
+                                                {{l('AddUser')}}
+                                            </button>
+                                            <button class="btn btn-danger btn-sm" (click)="deleteAllItemUsers()">
+                                                <i class="icon-trash"></i>
+                                                {{l('ClearAllUser')}}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert alert-warning" *ngIf="!itemListUsers || itemListUsers.length == 0">
+                                <span>{{l("NoData")}}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-12" *ngIf="viewType == 3">
+                            <div class="form-group">
+                                <div *ngFor="let v of itemListUsers; let i = index; let first = first;"
+                                     class="form-group m-form__group row padding-bottom-0">
+                                    <div class="no-padding-rigth col-md-5">
+                                        <div class="form-group">
+                                            <label *ngIf="first" class="m--hidden-mobile">
+                                                {{l('Member')}}
+                                            </label>
+                                            <label class="m--visible-mobile">
+                                                {{l('Member')}}
+                                            </label>
+                                            <input type="text" disabled class="form-control" [value]="v.memberUser?.userName" name="userName_{{i}}" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <label *ngIf="first" class="m--hidden-mobile">
+                                                {{l('Permission')}}
+                                            </label>
+                                            <label class="m--visible-mobile">
+                                                {{l('Permission')}}
+                                            </label>
+                                            <ng-select [items]="permissions"
+                                                       required
+                                                       bindLabel="name"
+                                                       placeholder="{{l('Select')}}"
+                                                       bindValue="id"
+                                                       name="permissions_{{i}}"
+                                                       [clearable]="false"
+                                                       [(ngModel)]="v.permissionReadWrite">
+                                            </ng-select>
+                                        </div>
+                                    </div>
+
+                                    <div class="no-padding-rigth col-md-1" [ngStyle]="{'padding-top': first ? '30px' : '5px'}">
+                                        <a href="javascript:;" (click)="deleteItemUser(i)">
+                                            <i class="icon-trash red"></i>
+                                        </a>
+                                    </div>
+                                    <div class="clearfix"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- viewType = UserGroup-->
+                        <div class="col-md-12" *ngIf="viewType == 4">
+                            <div class="item-back-ground">
+                                <div class="form-group m-form__group row col-md-12">
+                                    <div class="col-md-6 form-group">
+                                        <user-group-combo (selectedUserGroupChange)="selectedUserGroup($event)"></user-group-combo>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="btn-group">
+                                            <button class="btn btn-primary btn-sm" (click)="addUserGroup()">
+                                                <i class="icon-plus"></i>
+                                                {{l('AddUserGroup')}}
+                                            </button>
+                                            <button class="btn btn-danger btn-sm" (click)="deleteAllItemUserGroup()">
+                                                <i class="icon-trash"></i>
+                                                {{l('ClearAllUserGroup')}}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert alert-warning" *ngIf="!itemListUserGroup || itemListUserGroup.length == 0">
+                                <span>{{l("NoData")}}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-12" *ngIf="viewType == 4">
+                            <div class="form-group">
+                                <div *ngFor="let v of itemListUserGroup; let i = index; let first = first;"
+                                     class="form-group m-form__group row padding-bottom-0">
+                                    <div class="no-padding-rigth col-md-5">
+                                        <div class="form-group">
+                                            <label *ngIf="first" class="m--hidden-mobile">
+                                                {{l('GroupName')}}
+                                            </label>
+                                            <label class="m--visible-mobile">
+                                                {{l('GroupName')}}
+                                            </label>
+                                            <input type="text" disabled class="form-control" [value]="v.userGroup?.name" name="name_{{i}}" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <label *ngIf="first" class="m--hidden-mobile">                                               
+                                                {{l('Permission')}}
+                                            </label>
+                                            <label class="m--visible-mobile">
+                                                {{l('Permission')}}
+                                            </label>
+                                            <ng-select [items]="permissions"
+                                                       required
+                                                       bindLabel="name"
+                                                       placeholder="{{l('Select')}}"
+                                                       bindValue="id"
+                                                       name="permissions_{{i}}"
+                                                       [clearable]="false"                                                      
+                                                       [(ngModel)]="v.permissionReadWrite">
+                                            </ng-select>
+                                        </div>
+                                    </div>
+
+                                    <div class="no-padding-rigth col-md-1" [ngStyle]="{'padding-top': first ? '30px' : '5px'}">
+                                        <a href="javascript:;" (click)="deleteItemUserGroup(i)">
+                                            <i class="icon-trash red"></i>
+                                        </a>
+                                    </div>
+                                    <div class="clearfix"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(saveTemplateModal)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

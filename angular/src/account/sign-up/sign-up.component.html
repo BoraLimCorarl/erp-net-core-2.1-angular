@@ -1,0 +1,287 @@
+
+<div *ngIf="isVerifyCode == 1" [ngClass]="{'m-grid m-grid--hor m-grid--root m-page': !useFullWidthLayout(), 'm-content': useFullWidthLayout() }"
+
+    [style.text-align]="useFullWidthLayout() ? 'center' : 'left'">
+   
+    <div [ngClass]="{'m-grid__item m-grid__item--fluid m-grid m-grid--ver-desktop m-grid--desktop m-grid--tablet-and-mobile m-grid--hor-tablet-and-mobile m-login m-login--1 m-login--singin': !useFullWidthLayout(), 'row':useFullWidthLayout()}"
+        id="m_login">
+        <div *ngIf="!useFullWidthLayout()"
+            class="m-grid__item m-grid__item--fluid m-grid m-grid--center m-grid--hor m-grid__item--order-tablet-and-mobile-1 m-grid-item--center"
+            [ngStyle]="{'background-color':link.signUpBackroundImageColor}"
+            style="background-size: 100% 100%; background-attachment: local;">                  
+            <div class="m-grid__item m-grid__item--middle">
+                <img *ngIf="!link.setupImage" src="./assets/images/signup.png" style="max-height: 98vh; max-width: 98%;" />
+                <img  *ngIf="link.setupImage" src="{{link.setupImage}}" style="max-height: 98vh; max-width: 98%;" />           
+            </div>
+            
+        </div>
+
+        <form #sigupForm="ngForm" method="post" novalidate>
+            <div
+            [ngClass]="{'m-grid__item m-grid__item--order-tablet-and-mobile-2 m-login__aside': !useFullWidthLayout(), 'col-md-12': useFullWidthLayout()}">
+            <div [ngClass]="{'m-stack m-stack--hor m-stack--desktop': !useFullWidthLayout()}">
+                <div [ngClass]="{'m-stack__item m-stack__item--fluid': !useFullWidthLayout()}">             
+                    <div class="m-login__wrapper" style="padding-top: 40px; padding-left: 0px; padding-right: 0px; padding-bottom: 0px;">
+                        <div class="m-grid__item m-grid__item--middle"><span><i class="icon-arrow-left" style="font-size: 20px; padding-top:20px"
+                            (click)="goBack()"> </i></span></div>
+                        <div class="m-login__logo" style="padding-top: 20px">
+                            <a (click)="goToHome()">                             
+                                <img [src]="appRootUrl() + 'assets/common/images/' + appSession.application.logo"
+                                alt="logo" style="max-width: 200px;" />
+                            </a>
+                        </div>
+                       
+                    </div>
+                    <div class="row" style="padding-left:  26px; padding-right: 16px;">
+                        <div class="col-12">
+                            <div class="m-login__signin">
+                                <div class="m-login__head">
+                                    <h3 class="m-login__title my-4" style="font-size: 30px;">
+                                        {{l("SignUp")}}
+                                    </h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group m-form__group">
+                                <label for="name" class="form-control-label">
+                                    {{l("FirstName")}}<i class="required">*</i>
+                                </label>
+                                <div class="m-input-icon m-input-icon--left">
+                                    <input #fistNameInput="ngModel" [(ngModel)]="model.firstName"
+                                        class="form-control m-input border-round-3 bg-input" type="text"
+                                        autocomplete="off" placeholder="{{l('FirstName')}}" name="firstName"
+                                        required />
+                                    <span class="m-input-icon__icon m-input-icon__icon--left">
+                                        <span><i class="icon-user"></i></span>
+                                    </span>
+                                </div>
+                                <span style="color: #f4516c; font-size: 10px;" *ngIf="fistNameInput !=undefined && fistNameInput.invalid && (fistNameInput.dirty || fistNameInput.touched)">{{l("FirstNameIsRequired")}}</span> 
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group m-form__group">
+                                <label for="name" class="form-control-label">
+                                    {{l("LastName")}} <i class="required">*</i>
+                                </label>
+                                <div class="m-input-icon m-input-icon--left">
+                                    <input #lastNameInput="ngModel" [(ngModel)]="model.lastName"
+                                        class="form-control m-input border-round-3 bg-input" type="text"
+                                        autocomplete="off" placeholder="{{l('LastName')}}" name="lastName"
+                                        required maxlength="64" />
+                                    <span class="m-input-icon__icon m-input-icon__icon--left">
+                                        <span><i class="icon-user"></i></span>
+                                    </span>
+                                </div>
+                                <span style="color: #f4516c; font-size: 10px;" *ngIf="lastNameInput !=undefined && lastNameInput.invalid && (lastNameInput.dirty || lastNameInput.touched)">{{l("LastNameIsRequired")}}</span> 
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group m-form__group">
+                                <label for="name" class="form-control-label">
+                                    {{l("Email")}} <i class="required">*</i>
+                                </label>
+                                <div class="m-input-icon m-input-icon--left">
+                                    <input #emailInput="ngModel"
+                                           [(ngModel)]="model.email"
+                                           class="form-control m-input border-round-3 bg-input"
+                                           type="email"
+                                           autocomplete="off"
+                                           placeholder="{{l('Email')}}"
+                                           name="email"
+                                           required
+                                           pattern="^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$"/>
+                                    <span class="m-input-icon__icon m-input-icon__icon--left">
+                                        <span><i class="icon-email"></i></span>
+                                    </span>
+                                </div>
+                                <span style="color: #f4516c; font-size: 10px;" *ngIf="emailInput !=undefined && emailInput.invalid && (emailInput.dirty || emailInput.touched)">{{l("EmailIsRequired")}}</span> 
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group m-form__group">
+                                <label for="name" class="form-control-label">
+                                    {{l("CompanyOrStoreName")}} <i class="required">*</i>
+                                </label>
+                                <div class="m-input-icon m-input-icon--left">
+                                    <input #companyOrStoreNameInput="ngModel" [(ngModel)]="model.companyOrStoreName"
+                                        class="form-control m-input border-round-3 bg-input" type="text"
+                                        autocomplete="off" placeholder="{{l('CompanyOrStoreName')}}"
+                                        name="companyOrStoreName" required />
+                                    <span class="m-input-icon__icon m-input-icon__icon--left">
+                                        <span><i class="icon-carl-m-company-profile"></i></span>
+                                    </span>
+                                </div>
+                                <span style="color: #f4516c; font-size: 10px;" *ngIf="companyOrStoreNameInput !=undefined && companyOrStoreNameInput.invalid && (companyOrStoreNameInput.dirty || companyOrStoreNameInput.touched)">{{l("CompanyOrStoreNameRequired")}}</span> 
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group m-form__group">
+                                <label for="name" class="form-control-label">
+                                    {{l("Position")}} <i class="required">*</i>
+                                </label>
+                                <div class="m-input-icon m-input-icon--left">
+                                    <input #positionInput="ngModel" [(ngModel)]="model.position"
+                                        class="form-control m-input border-round-3 bg-input" type="text"
+                                        autocomplete="off" placeholder="{{l('Position')}}" name="position"
+                                        required />
+                                    <span class="m-input-icon__icon m-input-icon__icon--left">
+                                        <span><i class="icon-designation"></i></span>
+                                    </span>
+                                </div>
+                                <span style="color: #f4516c; font-size: 10px;" *ngIf="positionInput !=undefined && positionInput.invalid && (positionInput.dirty || positionInput.touched)">{{l("PositionIsRequired")}}</span> 
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group  m-form__group">
+                                <label for="name" class="form-control-label">
+                                    {{l("PhoneNumber")}} <i class="required">*</i>
+                                </label>
+                                <div class="m-input-icon m-input-icon--left">
+                                    <input #phoneNmberInput="ngModel"
+                                           type="text"
+                                           name="phoneNumber"
+                                           [(ngModel)]="model.phoneNumber"
+                                           class="form-control m-input border-round-3 bg-input"
+                                           ng2TelInput
+                                           [ng2TelInputOptions]="{initialCountry: 'kh'}"
+                                           (hasError)="hasError($event)"
+                                           (ng2TelOutput)="getNumber($event)"
+                                           (countryChange)="onCountryChange($event)"
+                                           required
+                                           pattern="^\d{9,10}$"/>
+                                </div>
+                                <span style="color: #f4516c; font-size: 10px;" *ngIf="phoneNmberInput !=undefined && phoneNmberInput.invalid && (phoneNmberInput.dirty || phoneNmberInput.touched)">{{l("PhoneNumberIsRequired")}}</span> 
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group m-form__group">
+                                <label for="name" class="form-control-label">
+                                    {{l("BusinessIndustryAndDescription")}}  <i class="required">*</i>
+                                </label>
+                                <div class="m-input-icon m-input-icon--left">
+                                    <input #descriptionInput="ngModel" [(ngModel)]="model.description"
+                                        class="form-control m-input border-round-3 bg-input" type="text"
+                                        autocomplete="off" placeholder="{{l('BusinessIndustryAndDescription')}}" name="description"
+                                        required
+                                         maxlength="125" />
+                                    <span class="m-input-icon__icon m-input-icon__icon--left">
+                                        <span><i class="icon-notebook"></i></span>
+                                    </span>
+                                </div>
+                                <span style="color: #f4516c; font-size: 10px;" *ngIf="descriptionInput !=undefined && descriptionInput.invalid && (descriptionInput.dirty || descriptionInput.touched)">{{l("BusinessIndustryAndDescriptionIsRequired")}}</span> 
+                            </div>
+                        </div>                    
+                        <div class="col-md-12 my-2">{{polocyDescription}}
+                                <a   [href]="link.termAgreement" class="m-nav__link" target="_blank">{{l("TermAgreement")}}</a> {{l("And")}}
+                                <a  [href]="link.privacyPolicy" class="m-nav__link" target="_blank">{{l("PrivacyPolicy")}}</a>{{l("PolocyDescriptionOurs")}} </div>
+                    </div>
+                    <br>
+                    <div class="m-login__form-action" style="padding-right: 20px;padding-left: 20px;">
+                        <button type="button" class="btn btn-primary border-round-3" (click)="verifyCode(sigupForm);" [disabled]="isSubmitted"
+                            style="width: 100%;">{{l("SignUp")}}</button>
+                    </div>
+
+                    <div>
+                        <language-switch></language-switch>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </form>
+      
+
+    </div>
+</div>
+
+<div *ngIf="isVerifyCode == 2">
+    <div class="col-md-12">
+        <div class="margin-top-15 margin-left-20"><span><i class="icon-arrow-left" style="font-size: 20px;"
+                    (click)="verifyCodeBack(1)"> </i></span></div>
+    </div>
+    <div class="col-md-12">
+        <div class="m-login__wrapper " style="padding-top: 60px;text-align: center;">
+            <div class="m-login__logo">
+                <a (click)="goToHome()">
+                    <img [src]="appRootUrl() + 'assets/common/images/' + appSession.application.logo" alt="logo"
+                        style="max-width: 200px;" />
+                </a>
+            </div>
+        </div>
+    </div>
+    <br>
+    <div class="col-12">
+        <div style="width: 330px; margin: 0 auto;">
+            <div class="">
+                <h2>{{l("OTPVerifyCode")}}</h2>
+                <div style="font-weight: bold;">{{l("MessageVerifyCode")}}</div>
+                <div style="color:#5b67b0; font-size: 14px;">{{hidenEmail}}</div>
+                <div class="margin-top-15">
+                    <input class="verifyInputMobile" type="text" name="first" [(ngModel)]="first" maxlength="1" utocomplete="off" pattern="[0-9]+"  #firstNumber (keyup)="moveNext(first, seceondNumber, undefined, $event)">
+                    <input class="verifyInputMobile" type="text" name="sec" id="sec" maxlength="1" utocomplete="off" [(ngModel)]="second" pattern="[0-9]+" #seceondNumber (keyup)="moveNext(second, thirdNumber, firstNumber, $event)">
+                    <input class="verifyInputMobile" type="text" name="third" id="third" maxlength="1" utocomplete="off" [(ngModel)]="third" pattern="[0-9]+" #thirdNumber (keyup)="moveNext(third, fourthNumber, seceondNumber, $event)">
+                    <input class="verifyInputMobile" type="text" name="fourth" id="fourth" maxlength="1" [(ngModel)]="fourth" utocomplete="off" pattern="[0-9]+" #fourthNumber (keyup)="moveNext(fourth, fifthNumber, thirdNumber, $event)">
+                    <input class="verifyInputMobile" type="text" name="fifth" id="fifth" maxlength="1" utocomplete="off" [(ngModel)]="fifth" pattern="[0-9]+" #fifthNumber (keyup)="moveNext(fifth, sixthNumber, fourthNumber, $event)">
+                    <input class="verifyInputMobile" type="text" name="six" id="six" maxlength="1" utocomplete="off" [(ngModel)]="six" pattern="[0-9]+" #sixthNumber (keyup)="moveNext(undefined, undefined, fifthNumber, $event)" (keydown.enter)="verifyCodeToSaveData()">
+                </div>
+                <div class="margin-top-15">
+                    <span *ngIf="!isDisplayResend">{{l("ResendIn")}} {{displayCount}} {{l("Secords")}}</span>
+                    <a class="m-link forget-password" href="javascript:;" (click)="resendEmail()" *ngIf="isDisplayResend">{{l("Resend")}}</a>
+                </div>
+            </div>
+
+            <div class="flex justify-content-end">
+                <button type="button" class="btn btn-primary border-round-3 px-4" [disabled]="isSubmitted"
+                        [buttonBusy]="isSubmitted"
+                        [busyText]="l('SavingWithThreeDot')"
+                        (click)="verifyCodeToSaveData();">
+                    {{l("Verify")}}
+                </button>
+            </div>
+
+            <div class="">
+                <hr class="hrborder">
+            </div>
+
+            <div class="">
+                <language-switch></language-switch>
+            </div>            
+        </div>
+
+    </div>
+</div>
+
+<div *ngIf="isVerifyCode == 3">
+    <div class="col-md-12">
+        <div class="margin-top-15 margin-left-20"><span><i class="icon-arrow-left" style="font-size: 20px;"
+                    (click)="verifyCodeBack(2)"> </i></span></div>
+    </div>
+    <div class="col-md-12">
+        <div style="width: 320px; margin: 50px auto 0;">
+            <div class="flex flex-column align-items-center gap-3">
+                <h2 style="color: #5b67b0;">{{l("Success")}} !</h2>
+                <div>
+                    <span style="font-size: 120px;color: #5b67b0;" class="icon-label_success"></span>
+                </div>
+                <div class="text-center">
+                    {{l("ThanksForSignUp")}}
+                    <br>
+                    {{weSendingYouaConformationEmail}}
+                </div>
+                <div>
+                    <button type="button" class="btn btn-primary border-round-3"
+                            (click)="goToHome();">
+                        {{l("Continue")}}
+                    </button>
+                </div>
+            </div>
+            <div>
+                <hr class="hrborder">
+            </div>
+            <div>
+                <language-switch></language-switch>
+            </div>
+        </div>
+    </div>
+</div>

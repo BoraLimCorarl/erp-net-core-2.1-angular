@@ -1,0 +1,222 @@
+<div [busyIf]="loading || saving">
+    <div class="modal-header">
+        <h4 class="modal-title">
+            <span>{{l("CreateNewPromotionCampain")}}</span>
+        </h4>
+        <button type="button" class="close" (click)="close(createForm)" [attr.aria-label]="l('Close')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+
+    <div class="modal-body">
+
+        <form #createForm="ngForm" autocomplete="off" class="form form-validation m-form m-form--state" role="form"
+              novalidate>
+
+            <div class="col-md-12">
+                <div *ngIf="isSubmitted">
+                    <div class="alert alert-danger margin-top-15"
+                         *ngIf="!createForm.valid || !startDate || !endDate || validationPackage">
+                        <h4 class="block">
+                            <strong>
+                                {{l("CreateNewPromotionCampain")}}
+                                {{l("Error")}}
+                            </strong>
+                        </h4>
+                        <ul>
+                            <li *ngIf="!model.name">
+                                {{l("IsRequired", l("Name"))}}
+                            </li>
+                            <li *ngIf="model.campaignType==undefined">
+                                {{l("IsRequired", l("CampaignType"))}}
+                            </li>
+                            <li *ngIf="!startDate">
+                                {{l("StartDateIsRequired")}}
+                            </li>
+                            <li *ngIf="!endDate && !model.neverEnd">
+                                {{l("EndDateIsRequired")}}
+                            </li>
+                            <li *ngIf="isSpecificPackage && !model.packageId">
+                                {{l("PackageIsRequired")}}
+                            </li>
+                            <li *ngIf="validationPackage">
+                                {{l("PromotionIsRequired")}}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group" [ngClass]="{ 'has-danger': !model.name && isSubmitted }">
+                    <label for="name" class="form-control-label">
+                        {{l("Name")}}<i class="required">*</i>
+                    </label>
+                    <input class="form-control"
+                           type="text"
+                           name="name"
+                           required
+                           [(ngModel)]="model.name"
+                           [placeholder]="l('Name')">
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="form-group" [ngClass]="{ 'has-danger': model.campaignType == undefined && isSubmitted }">
+                    <label class="form-control-label">
+                        {{l("CampaignType")}}<i class="required">*</i>
+                    </label>
+                    <campaign-type-combo [(selectedModel)]="model.campaignType" name="campaignType">
+                    </campaign-type-combo>
+                </div>
+            </div>
+
+            <div class="col-md-6" [ngClass]="{ 'has-danger': !startDate &&  isSubmitted }">
+                <div class="form-group">
+                    <label>{{l("StartDate")}}<i class="required">*</i></label>
+
+                    <div class="m-input-icon  m-input-icon--right">
+                        <corarl-date-picker [(date)]="startDate" [required]="true" [name]="startDate"
+                                            [placeholder]="l('StartDate')"></corarl-date-picker>
+                        <span class="m-input-icon__icon m-input-icon__icon--right">
+                            <span><i class="flaticon-calendar"></i></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6" [ngClass]="{ 'has-danger': !endDate && !model.neverEnd &&  isSubmitted }">
+                <div class="form-group">
+                    <label>{{l("EndDate")}}</label>
+                    <span class="m-checkbox-list ml-3" style="display:inline-block;">
+                        <label class="m-checkbox">
+                            <input type="checkbox"
+                                   id="newEnd"
+                                   class="md-check"
+                                   [(ngModel)]="model.neverEnd"
+                                   name="newEnd">
+                            {{l("Never")}}
+                            <span></span>
+                        </label>
+                    </span>
+                    <div class="m-input-icon  m-input-icon--right">
+                        <corarl-date-picker [(date)]="endDate" [required]="true" [name]="endDate"
+                                            [placeholder]="l('EndDate')" [disabled]="model.neverEnd"></corarl-date-picker>
+                        <span class="m-input-icon__icon m-input-icon__icon--right">
+                            <span><i class="flaticon-calendar"></i></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="form-control-label">
+                        {{l("Description")}}
+                    </label>
+                    <input class="form-control"
+                           type="text"
+                           name="description"
+                           [(ngModel)]="model.description"
+                           [placeholder]="l('Description')">
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="from-group">
+                    <div class="">
+                        <label class="m-checkbox">
+                            <input type="checkbox"
+                                   id="isRenewable"
+                                   class="md-check"
+                                   [(ngModel)]="model.isRenewable"
+                                   name="isRenewable">
+                            {{l("IsRenewable")}}
+                            <span></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="from-group">
+                    <div class="">
+                        <label class="m-checkbox">
+                            <input type="checkbox"
+                                   id="isEligibleWithOther"
+                                   class="md-check"
+                                   [(ngModel)]="model.isEligibleWithOther"
+                                   name="isEligibleWithOther">
+                            {{l("IsEligibleWithOther", l("Promotion"))}}
+                            <span></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="from-group">
+                    <div class="">
+                        <label class="m-checkbox">
+                            <input type="checkbox"
+                                   id="isSpecificPackage"
+                                   class="md-check"
+                                   [(ngModel)]="model.isSpecificPackage"
+                                   (ngModelChange)="changeValue()"
+                                   name="isSpecificPackage">
+                            {{l("SpecificPackage")}}
+                            <span></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-6" *ngIf="!model.isSpecificPackage">
+                        <div class="from-group"
+                             [ngClass]="{ 'has-danger': !model.promotionId &&  isSubmitted }">
+                            <label>{{l("Promotion")}}<i class="required">*</i></label>
+                            <promotion-combo [(selectedModel)]="model.promotionId" name="promotion"
+                                             [isValidate]="!model.promotionId && isSubmitted">
+                            </promotion-combo>
+                        </div>
+                    </div>
+                    <div class="col-md-6" *ngIf="model.isSpecificPackage">
+                        <div class="from-group">
+                            <label>{{l("Package")}}<i class="required">*</i></label>
+                            <package-combo [(selectedModel)]="model.packageId"
+                                           (selectedModelChange)="selectedPackageChange($event)" name="package"
+                                           [isValidate]="!model.packageId && isSubmitted">
+                            </package-combo>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 margin-top-15">
+                <div class="row" *ngFor="let v of packageItems; trackBy: trackByFn ;let i = index; let first = first;">
+                    <div class="col-md-6">
+                        <div class="from-group">
+                            <label *ngIf="first" class="m--hidden-mobile">
+                                {{l('Edition')}}
+                            </label>
+                            <div class="form-control" disabled>{{v.editionName}}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6" style="padding-bottom: 10px;">
+                        <div class="from-group">
+                            <label *ngIf="first" class="m--hidden-mobile">
+                                {{l('Promotion')}}
+                            </label>
+                            <promotion-combo [(selectedModel)]="v.promotionId" name="{i}_promotion">
+                            </promotion-combo>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <footer-modal (saveNew)="onSubmit(createForm, true)" (saveClose)="onSubmit(createForm, false)" [saving]="saving"
+                  [isCreate]="true"></footer-modal>
+
+
+
+</div>

@@ -1,0 +1,123 @@
+<div bsModal #editModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #lotForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'EditLot'" (cancel)="close(lotForm)"></header-modal>
+                <!--<div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!lotForm.valid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("EditLot")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="lotForm.controls.LotName.invalid">
+                                    {{l("LotNameIsRequired")}}
+                                </li>
+                                <li *ngIf="!model.locationId">
+                                    {{l("LocationIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>-->
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="name" class="control-label">
+                            {{l("Transaction")}}<i class="required">*</i>
+                        </label>
+                        <transaction-lock-type-combo [(selectedTransactionType)]="model.lockTransaction"
+                                                     (selectedTransactionTypeChange)="transactionChange($event)"></transaction-lock-type-combo>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="name" class="control-label">
+                            {{l("Actiion")}}<i class="required">*</i>
+                        </label>
+                        <lock-action-combo [(selectedLockAction)]="model.lockAction"
+                                           (selectedLockActionChange)="lockActionChange($event)"></lock-action-combo>
+                    </div>
+                </div>
+                <div class="col-md-12" *ngIf="model.lockAction == 1">
+                    <div class="form-group">
+                        <label for="email" class="form-control-label">
+                            {{l("Date")}}
+                        </label>
+                        <div class="m-input-icon  m-input-icon--right">
+                            <corarl-date-picker [(date)]="date"
+                                                (dateChange)="onDateChanged($event)"
+                                                [placeholder]="l('Date')"></corarl-date-picker>
+                            <span class="m-input-icon__icon m-input-icon__icon--right">
+                                <span><i class="flaticon-calendar"></i></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12" *ngIf="model.lockAction == 1">
+                    <div class="form-group">
+                        <label for="name" class="control-label">
+                            {{l("Location")}}<i class="required">*</i>
+                        </label>
+                        <location-combo [(selectedLocation)]="model.locationId"
+                                        (selectedLocationChange)="locationChange($event)"></location-combo>
+                    </div>
+                </div>
+                <div class="col-md-12" *ngIf="model.lockAction != 1">
+                    <div class="form-group ">
+                        <label for="name" class="form-control-label">
+                            {{l("TransactionNo")}}<i class="required">*</i>
+                        </label>
+                        <input class="form-control"
+                               type="text"
+                               name="invoiceNo"
+                               [(ngModel)]="model.transactionNo"
+                               required                              
+                               [placeholder]="l('TransactionNo')">
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="form-group ">
+                        <label for="name" class="form-control-label">
+                            {{l("PermissionCode")}}<i class="required">*</i>
+                        </label>
+                        <input class="form-control"
+                               type="text"
+                               name="permissionCode"
+                               [(ngModel)]="model.permissionCode"
+                               required
+                               readonly
+                               [placeholder]="l('PermissionCode')">
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="form-group ">
+                        <label for="expiredDuration" class="form-control-label">
+                            {{l("ExpiredDuration")}}<i class="required">*</i>
+                        </label>
+                        <input class="form-control"
+                               type="text"
+                               name="expiredDuration"
+                               [(ngModel)]="model.expiredDuration"
+                               required
+                               [placeholder]="l('ExpiredDuration')">
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(lotForm, false)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

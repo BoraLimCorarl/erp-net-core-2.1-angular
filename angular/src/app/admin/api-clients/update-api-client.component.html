@@ -1,0 +1,119 @@
+<div [busyIf]="loading">
+    <form #apiClientForm="ngForm" autocomplete="off" class="form form-validation m-form m-form--state" role="form"
+        novalidate *ngIf="active">
+        <div class="modal-header">
+            <h4 class="modal-title">
+                <span>{{l("UpdateApiClient")}}</span>
+            </h4>
+            <button type="button" class="close" (click)="close(apiClientForm)" [attr.aria-label]="l('Close')">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="col-md-12">
+            <div *ngIf="saving">
+                <div class="alert alert-danger margin-top-15" *ngIf="(!apiClientForm.valid) && (saving) || applicationType == undefined">
+                    <h4 class="block">
+                        <strong>
+                            {{l("CreateNewApiClient")}}
+                            {{l("Error")}}
+                        </strong>
+                    </h4>
+                    <ul>
+                        <li *ngIf="apiClientForm.controls.name.invalid">
+                            {{l("NameIsRequired")}}
+                        </li>
+                        <li *ngIf="apiClientForm.controls.plaintSecret.invalid">
+                            {{l("SecretIsRequired")}}
+                        </li>
+                        <li *ngIf="apiClientForm.controls.clientId.invalid">
+                            {{l("ClientIdIsRequired")}}
+                        </li>
+                        <li *ngIf="apiClientForm.controls.allowedOrigin.invalid">
+                            {{l("AllowedOriginIsRequired")}}
+                        </li>                      
+                        <li *ngIf="applicationType == undefined">
+                            {{l("ApplicationTypeIsRequired")}}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-body">
+
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group" [ngClass]="{ 'has-danger': !apiClientForm.value.name && saving }">
+                            <label for="firstName" class="form-control-label">
+                                {{l("Name")}}<i class="required">*</i>
+                            </label>
+                            <input #nameInput class="form-control" type="text" name="name" required
+                                [(ngModel)]="model.name" [placeholder]="l('EnterName')">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group"
+                            [ngClass]="{ 'has-danger': !apiClientForm.value.plaintSecret && saving }">
+                            <label for="PlaintSecret" class="form-control-label">
+                                {{l("Secret")}}<i class="required">*</i>
+                            </label>
+                            <input #nameInput class="form-control" type="text" name="plaintSecret" required
+                                [(ngModel)]="plaintSecret" [placeholder]="l('EnterSecret')">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group" [ngClass]="{ 'has-danger': !apiClientForm.value.clientId && saving }">
+                            <label for="clientId" class="form-control-label">
+                                {{l("ClientId")}}<i class="required">*</i>
+                            </label>
+                            <input #nameInput class="form-control" type="text" name="clientId" required
+                                [(ngModel)]="model.clientId" [placeholder]="l('EnterClientId')">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group"
+                            [ngClass]="{ 'has-danger': !apiClientForm.value.allowedOrigin && saving }">
+                            <label for="allowedOrigin" class="form-control-label">
+                                {{l("AllowedOrigin")}}<i class="required">*</i>
+                            </label>
+                            <input #nameInput class="form-control" type="text" name="allowedOrigin" required
+                                [(ngModel)]="model.allowedOrigin" [placeholder]="l('EnterAllowedOrigin')">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group"  [ngClass]="{ 'has-danger':  applicationType == undefined && saving }">
+                            <label for="Active">{{l('ApplicationTypes')}} <i class="required">*</i> </label>                                                                   
+                            <select class="form-control" name="applicationTypes" [(ngModel)]="applicationType" (ngModelChange)="onStatusChange($event)"                       
+                                [ngClass]="{'select-error': true}">
+                                <option [ngValue]="0">{{l('Front End')}}</option>
+                                <option [ngValue]="1">{{l('Api')}}</option>
+                                <option [ngValue]="2">{{l('Mobile App')}}</option>                                              
+                            </select>       
+                        </div>                                                  
+                    </div>
+                    <div class="col-md-6">                       
+                            <label>{{l('Tenant')}}</label>
+                            <tenant-api-client-combo [(selectedTenant)]="tenantId"                         
+                             [clearable]="true"></tenant-api-client-combo>                                              
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="text-right" style="float:right;padding-bottom: 15px;padding-top: 15px;">
+                <button class="btn btn-default" type="button" (click)="close(apiClientForm)">
+                    <i class="icon-close"></i>
+                    {{l('Discard')}}
+                </button>
+                <button class="btn btn-primary" type="button" (click)="save(apiClientForm)">
+                    <i class="fa fa-save"></i>
+                    {{l('Save')}}
+                </button>
+
+            </div>
+        </div>
+    </form>
+</div>

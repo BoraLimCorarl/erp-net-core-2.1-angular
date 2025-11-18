@@ -1,0 +1,9 @@
+.flex { display: flex;}
+.flex-reverse { flex-direction: row-reverse; }
+.flex-justify { justify-content: space-between; }
+.flex-align-top { align-self: flex-start; }
+.flex-align-center { align-self: center; }
+.flex-align-bottom { align-self: flex-end; }
+
+.template-file { border: 1px solid #ddd; border-radius: 5px; height: 210px; margin-bottom: 10px; }
+.template-file .title { min-height: 45px; text-align: center }

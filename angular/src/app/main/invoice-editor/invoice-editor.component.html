@@ -1,0 +1,212 @@
+<div [@routerTransition] class="m-content">
+
+    <div class="m-portlet">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption portlet-custom-header">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text m--font-brand">
+                        <span *ngIf="!isEditing">{{l('FormTemplates')}}</span>
+                        <span *ngIf="isEditing">{{l('CreateTemplate')}}</span>
+                    </h3>
+                </div>
+
+                <div class="margin-top-button-list" *ngIf="!isEditing && canCreate">
+                   
+                    <div class="btn-group dropdown" dropdown
+                         *ngIf="canCreate">
+                        <button dropdownToggle class="dropdown-toggle btn btn-primary">
+                            <i class="fa fa-cog"></i><span class="caret"></span>
+                            {{l("Create")}}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right"
+                            *dropdownMenu>
+                            <li *ngIf="canCreate">
+                                <a href="javascript:void;" (click)="showCreate()">
+                                    <i class="icon-plus"></i>
+                                    {{l('Create')}} {{l('Template')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canCreate">
+                                <a href="javascript:void;" (click)="showCreate(true)">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateFromSample')}}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <div class="margin-top-button-list" *ngIf="isEditing">
+                    <button class="btn btn-primary" (click)="cancel()"><i class="icon-action-undo icons"></i> {{l('Back')}}</button>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="m-portlet__body">
+            <div class="m-content">
+                <div class="row">
+                    <div class="col-xl-5 col-lg-6 col-md-12 mb-3" [busyIf]="isLoading">
+                        <div class="m-portlet border-1" *ngIf="!isEditing">
+                            <div class="m-portlet__head">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <div class="m-portlet__head-title">
+                                        <div class="input-group">
+                                            <input type="text"
+                                                   class="form-control"
+                                                   [placeholder]="l('Search')"
+                                                   [(ngModel)]="keyword"
+                                                   name="search"
+                                                   (keyup.enter)="getList()" />
+                                            <span class="input-group-btn">
+                                                <button class="btn btn-primary" (click)="getList()"><i class="icon-search"></i></button>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="margin-top-button-list">
+                                        <!--<div class="form-group">
+                                            <select class="form-control" name="status" [(ngModel)]="isActive" (ngModelChange)="onStatusChange($event)">
+                                                <option [ngValue]="undefined">{{l('Status')}}</option>
+                                                <option [ngValue]="true">{{l('Active')}}</option>
+                                                <option [ngValue]="false">{{l('Inactive')}}</option>
+                                            </select>
+                                        </div>-->
+                                        <div class="form-group mr-3" style="min-width: 120px;">
+                                            <ng-select [items]="listTemplateTypes"
+                                                       [clearable]="false"
+                                                       bindLabel="label"
+                                                       bindValue="value"
+                                                       (ngModelChange)="onListTemplateTypeChange($event)"
+                                                       [(ngModel)]="templateType">
+                                            </ng-select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body">
+                                <div class="alert alert-warning" *ngIf="!templateList || !templateList.length">
+                                    {{l('NoData')}}
+                                </div>
+                                <div class="box-list"
+                                     [ngClass]="{'selected': selectedModel && selectedModel.id == t.id}"
+                                     *ngFor="let t of templateList">
+                                    <div class="border-b-1 pb-3 cursor-pointer" (click)="viewTemplate(t)">
+                                        <h6 class="mb-3">{{t.name}}</h6>
+                                        <div>
+                                            {{t.templateType == 0 ? l('Invoice') : l('SaleOrder')}}
+                                            <ng-container *ngIf="t.saleTypes.length">
+                                                <span class="m-badge m-badge--light m-badge--bordered m-badge--square mx-2" *ngFor="let type of t.saleTypes">{{type.transactionTypeName}}</span>
+                                            </ng-container>                                            
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-justify pt-3">
+                                        <a href="javascript:;" (click)="disableTemplate(t)" *ngIf="t.isActive && canDisable"><i class="icon-ban icons"></i> {{l('Disable')}}</a>
+                                        <a href="javascript:;" (click)="enableTemplate(t)" *ngIf="!t.isActive && canEnable"><i class="icon-check icons"></i> {{l('Enable')}}</a>
+                                        <a href="javascript:;" (click)="editTemplate(t)" *ngIf="canEdit"><i class="icon-note icons"></i> {{l('Edit')}}</a>
+                                        <a href="javascript:;" (click)="dupplicateTemplate(t)" *ngIf="canCreate"><i class="icon-copy icons"></i> {{l('Duplicate')}}</a>
+                                        <a href="javascript:;" (click)="deleteTemplate(t)" *ngIf="canDelete"><i class="icon-trash icons"></i> {{l('Delete')}}</a>
+                                        <a href="javascript:;" (click)="downloadTemplate(t)"><i class="icon-download icons"></i> {{l('Download')}}</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="m-portlet__foot">
+                                <div class="primeng-datatable-container">
+                                    <div class="primeng-paging-container">
+                                        <p-paginator [rows]="maxResultCount"
+                                                     #paginator
+                                                     (onPageChange)="onPageChange($event)"
+                                                     [totalRecords]="primengTableHelper.totalRecordsCount"
+                                                     [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                                        </p-paginator>
+                                        <span class="total-records-count">
+                                            {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="m-portlet border-1" *ngIf="isEditing">
+                            <div class="m-portlet__head">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <div class="m-portlet__head-title">
+                                        <h3 class="m-portlet__head-text m--font-brand">
+                                            <span>{{l('TemplateInfo')}}</span>
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body">
+                                <div class="m-content">
+                                    <div class="form-group">
+                                        <label class="form-control-label">
+                                            {{l('TemplateType')}}
+                                        </label>
+                                        <ng-select [items]="templateTypes"
+                                                   [clearable]="false"
+                                                   bindLabel="label"
+                                                   bindValue="value"
+                                                   (ngModelChange)="onTemplateTypeChange($event)"
+                                                   [(ngModel)]="model.templateType">
+                                        </ng-select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-control-label">
+                                            {{l('TemplateName')}}
+                                        </label>
+                                        <input type="text" name="name" [(ngModel)]="model.name" class="form-control" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-control-label">
+                                            {{l('SaleType')}}
+                                        </label>
+                                        <transaction-sale-type-combo [isMultiple]="true"
+                                                                     [includePOS]="false"
+                                                                     [(selectedTransactionSaleType)]="selectedSaleTypes">
+                                        </transaction-sale-type-combo>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="m-portlet__foot">
+                                <div class="flex flex-justify">
+                                    <button class="btn btn-default" (click)="cancel()">{{l('Cancel')}}</button>
+                                    <button class="btn btn-primary" (click)="save()">{{l('Save')}}</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-7 col-lg-6 col-md-12" [busyIf]="isLoading">
+
+                        <span id="btnColumns-container" class="m-nav__item m-topbar__languages m-dropdown m-dropdown--small m-dropdown--arrow m-dropdown--align-right m-dropdown--mobile-full-width m-dropdown--skin-light m-list-search--skin-light" m-dropdown-toggle="click">
+                            <button class="angular-editor-button m-dropdown__toggle" [disabled]="!model.showDetail"><i class="icon-columns"></i> {{l('Columns')}}</button>
+                            <div class="m-dropdown__wrapper">
+                                <span class="m-dropdown__arrow m-dropdown__arrow--right m-dropdown__arrow--adjust"></span>
+                                <div class="m-dropdown__inner">
+                                    <div class="m-dropdown__body">
+                                        <div class="m-dropdown__content" *ngFor="let col of templateOption.detailColumns">
+                                            <label class="m-checkbox" for="{{col.field}}">
+                                                <input type="checkbox"
+                                                       name="{{col.field}}"
+                                                       [(ngModel)]="col.visible"
+                                                       (ngModelChange)="onDetailColumnsChange(col)"
+                                                       class="filled-in"
+                                                       id="{{col.field}}" />
+                                                <span></span>
+                                                {{l(col.field)}}
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </span>
+
+                        <angular-editor #editor id="editor" [(ngModel)]="templateHtml" (ngModelChange)="onModelChange($event)" [config]="editorConfig"></angular-editor>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

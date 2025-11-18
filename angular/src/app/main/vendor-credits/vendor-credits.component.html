@@ -1,0 +1,941 @@
+<div [@routerTransition]>
+    <div class="m-subheader ">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("ViewVendorCredit")}}</span>
+                </h3>
+            </div>
+            <div class="text-right">
+                <button *ngIf="canEdit" class="btn btn-primary"
+                    [routerLink]="['/app/main/vendor-credits/edit', model.id]">
+                    <i class="icon-note"></i>
+                    {{l('Edit')}}
+                </button>
+                <button *ngIf="canDelete" class="btn btn-danger" (click)="delete(model)">
+                    <i class="icon-trash"></i>
+                    {{l('Delete')}}
+                </button>
+                <button class="btn btn-primary" (click)="backToPrevious()">
+                    <i class="icon-action-undo"></i>
+                    {{l('Back')}}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <form #vendoCreditForm="ngForm" autocomplete="off" [busyIf]="loading" class="m-content form form-validation"
+        role="form" novalidate>
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption portlet-custom-header">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l('VendorCreditInfo')}}
+                        <journal-color-status [statusCode]="model.status"></journal-color-status>
+                    </h5>
+                </div>
+                <div class="margin-top-20">
+                    <a href="javascript:;" *ngIf="!moreSetting" (click)="moreSetting = !moreSetting">
+                        <i class="icon-settings"></i>
+                        {{l('MoreSettings')}}
+                    </a>
+                    <a href="javascript:;" *ngIf="moreSetting" (click)="moreSetting = !moreSetting">
+                        <i class="icon-settings"></i>
+                        {{l('LessSettings')}}
+                    </a>
+                </div>
+            </div>
+
+            <div class="m-portlet__body">
+                <div class="align-items-center">
+                    <div class="col-md-12">
+                        <div class="form-group row view-bill-detail margin-right-15">
+                            <div class="col-md-2">
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <span for="name" class="bold">
+                                        {{l("OpenBalance")}}:
+                                    </span>
+                                    <span *ngIf="canSeePrice">
+                                        {{model.openBalance | numberFilter : true}}
+                                    </span>
+                                    <span *ngIf="!canSeePrice">
+                                        ***
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <i class="icon-calendar"></i>
+                                    <span class="bold">
+                                        {{l("DueDate")}}:
+                                    </span>
+                                    {{model.dueDate | date: formatDate}}
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <i class="icon-notebook"></i>
+                                <span class="bold">
+                                    {{l("PaidStatus")}}:
+                                </span>
+                                <paid-color-status [paidStatusCode]="model.paidStatus"></paid-color-status>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 no-padding-rigth">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Location")}}:
+                                </label>
+                                {{model.location?.locationName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3 no-padding-rigth">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Vendor")}}:
+                                </label>
+                                {{model.vendor?.vendorName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3 no-padding-rigth" *ngIf="canViewAccount">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("APAccount")}}:
+                                </label>
+                                {{model.account?.accountName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="hasClassFeature">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Class")}}:
+                                </label>
+                                {{model.class?.className}}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 no-padding-rigth">
+                            <div class="form-group ">
+                                <label for="name" class="control-label bold">
+                                    {{l("VendorCreditNo")}}:
+                                </label>
+                                {{model.creditNo}}
+                            </div>
+                        </div>
+                        <div class="col-md-3 no-padding-rigth">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("Reference")}}:
+                                </label>
+                                {{model.reference}}
+                            </div>
+                        </div>
+                        <div class="col-md-3 no-padding-rigth">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("CreditDate")}}:
+                                </label>
+                                {{date | date : formatDate}} -
+                                {{dueDate | date : formatDate}}
+                            </div>
+                        </div>
+
+                        <!-- end -->
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Currency")}}:
+                                </label>
+                                {{currency}}
+                            </div>
+                        </div>
+
+                        <div class="col-md-3" *ngIf="showExchangeRate">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("UseCurrency")}}:
+                                </label>
+                                {{model.multiCurrency?.code}}
+                            </div>
+                        </div>
+                        <div class="col-md-3 no-padding-rigth" *ngIf="showExchangeRate">
+                            <div class="form-group">
+                                <label for="name" class="form-control-label bold">
+                                    {{l("ExchangeRate")}}:
+                                </label>
+                                {{displayExchangeRate}}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- bill address information-->
+                    <div class="billing-shpping" *ngIf="moreSetting">
+                        <hr />
+                        <div class="form-group row">
+                            <div class="col-lg-6 form-group row">
+                                <label class="col-md-12 bold">
+                                    {{l('BillingAddress')}}
+                                </label>
+                                <div class="col-md-12">
+                                    {{model.billingAddress.street}},
+                                    {{model.billingAddress.cityTown}},
+                                    {{model.billingAddress.province}},
+                                    {{model.billingAddress.postalCode}},
+                                    {{model.billingAddress.country}}
+                                </div>
+                            </div>
+                            <div class="col-lg-6 form-group row no-padding-rigth">
+                                <div class="col-md-12 bold">
+                                    {{l('ShippingAddress')}}
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        {{model.shippingAddress.street}},
+                                        {{model.shippingAddress.cityTown}},
+                                        {{model.shippingAddress.province}},
+                                        {{model.shippingAddress.postalCode}},
+                                        {{model.shippingAddress.country}}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="same-as">
+                            <label style="width:100%" class="m-checkbox">
+                                <input type="checkbox" id="convertToItemIssueVendor" disabled="disabled"
+                                    class="md-check" [(ngModel)]="model.convertToItemIssueVendor"
+                                    name="convertToItemIssueVendor">
+                                <span></span>
+                                {{l('AutoInventory')}}
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3" *ngIf="model.convertToItemIssueVendor">
+                        <div class="form-group">
+                            <label for="email" class="control-label bold">
+                                {{l("issueDate")}}:
+                            </label>
+                            {{issueDate | date: formatDate }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-header margin-bottom-15 portlet-title row"
+                    *ngIf="model.itemReceiptPurchaseId != null || model.itemIssueVendorCreditId != null ">
+                    <h5 class="color-primary">
+                        <span>{{l('VendorCreditFrom')}}</span>
+                    </h5>
+                </div>
+                <div class="row" *ngIf="model.itemReceiptPurchaseId != null">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("ItemReceiptPurchaseNo")}}:
+                            </label>
+                            {{model.itemReceiptPurchaseNo}}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" *ngIf="model.itemIssueVendorCreditId != null && model.itemReceiptPurchaseId == null">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("ItemIssueVendorCreditNo")}}:
+                            </label>
+                            {{model.itemIsseVendorCreditNo}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("GIReference")}}:
+                            </label>
+                            {{model.itemIssueReference}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="email" class="control-label bold">
+                                {{l("issueDate")}}:
+                            </label>
+                            {{issueDate | date: formatDate }}
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Tap Info -->
+                <div class="custom-tap">
+                    <span class="corarl-tap" *ngIf="activeTap == 0">
+                        {{l('ItemInfo')}}
+                    </span>
+                    <span class="corarl-tap" *ngIf="activeTap == 1">
+                        {{l('AccountInfo')}}
+                    </span>
+                    <span style="float:right">
+
+                        <a href="javascript:;" *ngIf="!Iscurrency && IsMultiCurrency"
+                            (click)="Iscurrency = !Iscurrency">
+                            <i class="icon-retweet"></i>
+                            {{symbol}}
+                        </a>
+                        <a href="javascript:;" *ngIf="Iscurrency && IsMultiCurrency "
+                            (click)="Iscurrency = !Iscurrency">
+                            <i class="icon-retweet"></i>
+                            {{symbolMultiCurrrency}}
+                        </a>
+
+                    </span>
+                </div>
+                <div *ngIf="activeTap == 0">
+                    <!-- Item List -->
+                    <div class="alert alert-warning" *ngIf="!model.itemDetail || model.itemDetail.length == 0">
+                        <span>{{l("NoData")}}</span>
+                    </div>
+                    <div *ngFor="let v of model.itemDetail; let i = index; let first = first;let last = last;"
+                        class="form-group m-form__group row padding-bottom-0">
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Item')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Item')}}
+                                </label>
+                                <div>
+                                    {{v.item?.itemCode + ' - ' + v.item?.itemName}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Lot')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Lot')}}
+                                </label>
+                                <div>
+                                    {{v.lotDetail?.lotName}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Description')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Description')}}
+                                </label>
+                                <div>
+                                    {{v.description}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1" *ngIf="canViewAccount">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Account')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Account')}}
+                                </label>
+                                <div>
+                                    {{v.account?.accountName}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Tax')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Tax')}}
+                                </label>
+                                <div>
+                                    {{v.tax?.taxName}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Qty')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Qty')}}
+                                </label>
+                                <div>
+                                    {{v.qty}}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="no-padding-rigth col-md-1" *ngIf="canSeePrice && Iscurrency">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('UnitCost')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('UnitCost')}}
+                                </label>
+                                <div>
+                                    {{v.multiCurrencyUnitCost | numberFilter }}
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="no-padding-rigth col-md-1" *ngIf="canSeePrice && !Iscurrency">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('UnitCost')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('UnitCost')}}
+                                </label>
+                                <div>
+                                    {{format_Number(v.unitCost, roundingDigitUnitCost) }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Discount')}}%
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Discount')}}%
+                                </label>
+                                <div>
+                                    {{v.discountRate}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2" *ngIf="canSeePrice && !Iscurrency"
+                            [ngClass]="{'no-padding-rigth': !hide}">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Total')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Total')}}
+                                </label>
+                                <div>
+                                    {{v.total | numberFilter}}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="no-padding-rigth col-md-2" *ngIf="canSeePrice && Iscurrency">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Total')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Total')}}
+                                </label>
+                                <div>
+                                    {{v.multiCurrencyTotal | numberFilter }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="no-padding-rigth col-md-1">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('BatchNo')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('BatchNo')}}
+                                </label>
+                                <div>
+                                    <a href="javascript:;" (click)="viewItemBatchNos(v)"
+                                        *ngIf="v.itemBatchNos && v.itemBatchNos.length">
+                                        <i class="icon-Batch-No"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="clearfix"></div>
+                        <hr class="m--visible-mobile" *ngIf="!last" />
+                    </div>
+                    <div class="clearfix"></div>
+                    <!-- Sub total item -->
+                    <div class="form-group m-form__group row border-top-1-p10" *ngIf="canSeePrice && !Iscurrency">
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('SubTotal')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.subTotal | numberFilter:true}}
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Tax')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.tax | numberFilter:true}}
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Total')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.total | numberFilter : true}}
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('TotalPaid')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.totalPaid | numberFilter : true}}
+                            <span *ngIf="canViewHistory">
+                                <a href="javascript:;" *ngIf="!viewHistory" (click)="getVendorCreditHistory()">
+                                    {{l('ViewPaymentHistory')}}
+                                    <i class="la la-angle-up"></i>
+                                </a>
+                                <a href="javascript:;" *ngIf="viewHistory" (click)="getVendorCreditHistory()">
+                                    {{l('ViewPaymentHistory')}}
+                                    <i class="la la-angle-down"></i>
+                                </a>
+                            </span>
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Balance')}}
+                        </div>
+                        <div class="col-md-3 total col-xs-6">
+                            {{model.openBalance | numberFilter : true}}
+                        </div>
+
+                    </div>
+
+                    <div class="form-group m-form__group row border-top-1-p10" *ngIf="canSeePrice && Iscurrency">
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('SubTotal')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.multiCurrencySubTotal | numberFilter : false}} <span>{{
+                                symbolMultiCurrrency}}</span>
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Tax')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.multiCurrencyTax | numberFilter : false}} <span>{{ symbolMultiCurrrency}}</span>
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Total')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.multiCurrencyTotal | numberFilter : false}} <span>{{ symbolMultiCurrrency}}</span>
+                        </div>
+
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('TotalPaid')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.multiCurrencyTotalPaid | numberFilter : false}} <span>{{
+                                symbolMultiCurrrency}}</span>
+                            <span *ngIf="canViewHistory">
+                                <a href="javascript:;" *ngIf="!viewHistory" (click)="getVendorCreditHistory()">
+                                    {{l('ViewPaymentHistory')}}
+                                    <i class="la icon-chevron-up"></i>
+                                </a>
+                                <a href="javascript:;" *ngIf="viewHistory" (click)="getVendorCreditHistory()">
+                                    {{l('ViewPaymentHistory')}}
+                                    <i class="la icon-chevron-down"></i>
+                                </a>
+                            </span>
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Balance')}}
+                        </div>
+                        <div class="col-md-3 total col-xs-6">
+                            {{model.multiCurrencyOpenBalance | numberFilter : false}} <span>{{
+                                symbolMultiCurrrency}}</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div *ngIf="activeTap == 1">
+                    <!-- Account List -->
+                    <div class="alert alert-warning" *ngIf="!model.itemDetail || model.itemDetail.length == 0">
+                        <span>{{l("NoData")}}</span>
+                    </div>
+                    <div *ngFor="let v of model.itemDetail; let i = index; let first = first;let last = last;"
+                        class="form-group m-form__group row padding-bottom-0">
+                        <div class="no-padding-rigth col-md-3">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Account')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Account')}}
+                                </label>
+                                <div>
+                                    {{v.account?.accountName}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile  bold">
+                                    {{l('Description')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Description')}}
+                                </label>
+                                <div>
+                                    {{v.description}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Tax')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Tax')}}
+                                </label>
+                                <div>
+                                    {{v.tax?.taxName}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Qty')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Qty')}}
+                                </label>
+                                <div>
+                                    {{v.qty}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1" *ngIf="canSeePrice && !Iscurrency">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('UnitCost')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('UnitCost')}}
+                                </label>
+                                <div>
+                                    {{v.unitCost | numberFilter}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1" *ngIf="canSeePrice && Iscurrency">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('UnitCost')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('UnitCost')}}
+                                </label>
+                                <div>
+                                    {{v.multiCurrencyUnitCost | numberFilter }}
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-1">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Discount')}}%
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Discount')}}%
+                                </label>
+                                <div>
+                                    {{v.discountRate}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-2" *ngIf="canSeePrice && !Iscurrency">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Total')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Total')}}
+                                </label>
+                                <div>
+                                    {{v.total | numberFilter}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-2" *ngIf="canSeePrice && Iscurrency">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Total')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Total')}}
+                                </label>
+                                <div>
+                                    {{v.multiCurrencyTotal | numberFilter }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <hr class="m--visible-mobile" *ngIf="!last" />
+                    </div>
+                    <div class="clearfix"></div>
+                    <!-- Sub total item -->
+                    <div class="form-group m-form__group row border-top-1-p10" *ngIf="!Iscurrency">
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('SubTotal')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.subTotal | numberFilter:true}}
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Tax')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.tax | numberFilter:true}}
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Total')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.total | numberFilter : true}}
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('TotalPaid')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.totalPaid | numberFilter : true}}
+                            <span *ngIf="canViewHistory">
+                                <a href="javascript:;" *ngIf="!viewHistory" (click)="getVendorCreditHistory()">
+                                    {{l('ViewPaymentHistory')}}
+                                    <i class="icon-chevron-up"></i>
+                                </a>
+                                <a href="javascript:;" *ngIf="viewHistory" (click)="getVendorCreditHistory()">
+                                    {{l('ViewPaymentHistory')}}
+                                    <i class="icon-chevron-down"></i>
+                                </a>
+                            </span>
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Balance')}}
+                        </div>
+                        <div class="col-md-3 total col-xs-6">
+                            {{model.openBalance | numberFilter : true}}
+                        </div>
+                    </div>
+                    <div class="form-group m-form__group row border-top-1-p10" *ngIf="Iscurrency">
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('SubTotal')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.multiCurrencySubTotal | numberFilter : false}} <span>{{
+                                symbolMultiCurrrency}}</span>
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Tax')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.multiCurrencyTax | numberFilter : false}} <span>{{ symbolMultiCurrrency}}</span>
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Total')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.multiCurrencyTotal | numberFilter : false}} <span>{{ symbolMultiCurrrency}}</span>
+                        </div>
+
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('TotalPaid')}}
+                        </div>
+                        <div class="col-md-3 sub-total col-xs-6">
+                            {{model.multiCurrencyTotalPaid | numberFilter : false}} <span>{{
+                                symbolMultiCurrrency}}</span>
+                            <span *ngIf="canViewHistory">
+                                <a href="javascript:;" *ngIf="!viewHistory" (click)="getVendorCreditHistory()">
+                                    {{l('ViewPaymentHistory')}}
+                                    <i class="la la-angle-up"></i>
+                                </a>
+                                <a href="javascript:;" *ngIf="viewHistory" (click)="getVendorCreditHistory()">
+                                    {{l('ViewPaymentHistory')}}
+                                    <i class="la la-angle-down"></i>
+                                </a>
+                            </span>
+
+                        </div>
+                        <div class="col-md-9 text-right col-xs-6">
+                            {{l('Balance')}}
+                        </div>
+                        <div class="col-md-3 total col-xs-6">
+                            {{model.multiCurrencyOpenBalance | numberFilter : false}} <span>{{
+                                symbolMultiCurrrency}}</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="custom-tap">
+                    <span class="corarl-tap" *ngIf="viewHistory">
+                        {{l('PaymentHistory')}}
+                    </span>
+                </div>
+                <div *ngIf="viewHistory && primengTableHelper.records?.length == 0" [busyIf]="loading">
+                    <div class="">
+                        <div class="alert alert-warning" style=" margin-bottom: 0px;">
+                            {{l('NoData')}}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- --------------- -->
+                <div class="portlet-body" [busyIf]="primengTableHelper.isLoading" *ngIf="viewHistory">
+                    <div class="row"
+                        *ngFor="let v of primengTableHelper.records; let i = index; let first = first;let last = last;">
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('PayBillNo')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('PayBillNo')}}
+                                </label>
+                                <div>
+                                    {{v.journalNo}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Reference')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Reference')}}
+                                </label>
+                                <div>
+                                    {{v.reference}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Account')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Account')}}
+                                </label>
+                                <div>
+                                    {{v.type == 'Cash' ? v.accountName : l('Credit')}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('PaymentDate')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('PaymentDate')}}
+                                </label>
+                                <div>
+                                    {{v.paymentDate | date: formatDate}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-padding-rigth col-md-2" *ngIf="canSeePrice && !Iscurrency">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('TotalPayment')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('TotalPayment')}}
+                                </label>
+                                <div>{{v.totalPayment | numberFilter : true}}</div>
+                            </div>
+                        </div>
+
+                        <div class="no-padding-rigth col-md-2" *ngIf="canSeePrice && Iscurrency">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('TotalPayment')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('TotalPayment')}}
+                                </label>
+                                <div>{{v.multiCurrencyTotalPayment | numberFilter : false}} <span>{{
+                                        symbolMultiCurrrency}}</span> </div>
+                            </div>
+                        </div>
+
+                        <div class="no-padding-rigth col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Status')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Status')}}
+                                </label>
+                                <div>
+                                    <journal-color-status [statusCode]="v.status"
+                                        [showMore]="v.status != 3 ? true : false" (voidEvent)="updateToVoid(v, i)"
+                                        (draftEvent)="updateToDraft(v, i)" (publishEvent)="updateToPublish(v, i)"
+                                        [canDraft]="canDraft" [canVoid]="canVoid"
+                                        [canPublish]="canPublish"></journal-color-status>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <hr class="m--visible-mobile" *ngIf="!last" />
+                    </div>
+                    <hr />
+                </div>
+                <!-- End code -->
+                <!-- Memo -->
+                <div class="margin-top-20">
+                    <div class="form-group">
+                        <span class="bold">{{l("Memo")}}</span>
+                        {{model.memo}}
+                    </div>
+                </div>
+                <div class="form-group m-form__group row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <p [innerHTML]="model.memo"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group m-form__group row">
+                    <div class="col-md-12">
+                        <footer-save (cancel)="close(vendoCreditForm)"></footer-save>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<confirm-popup #confirmPopup (onSubmit)="confirm($event)"></confirm-popup>
+<confirm-password-popup #confirmPasswordPopupModal (onSubmit)="confirmPassword($event)"></confirm-password-popup>

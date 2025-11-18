@@ -1,0 +1,311 @@
+<div bsModal #viewCustomerModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" [busyIf]="loading">
+            <form #customerForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'CustomerInfo'"
+                              (cancel)="close(customerForm)"></header-modal>
+                <div class="col-md-12 row margin-top-15">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("CustomerType")}}:
+                            </label>
+                            {{model.customerType?.customerTypeName}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("CustomerCode")}}:
+                            </label>
+                            {{model.customerCode}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("CustomerName")}}:
+                            </label>
+                            {{model.customerName}}
+                        </div>
+                    </div>
+                    <div class="col-md-3" [hidden]="!hasAccountingFeature">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("Account")}}:
+                            </label>
+                            {{model.account?.accountName}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="email" class="control-label bold">
+                                {{l("Email")}}:
+                            </label>
+                            {{model.email}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("PhoneNumber")}}:
+                            </label>
+                            {{model.phoneNumber}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="control-label bold">
+                                {{l("Website")}}:
+                            </label>
+                            {{model.website}}
+                        </div>
+                        <label style="width:100%" class="m-checkbox m-checkbox--solid m-checkbox--single m-checkbox--brand">
+                            <input type="checkbox"
+                                   id="isWalkIn"
+                                   class="md-check"
+                                   [(ngModel)]="model.isWalkIn"
+                                   name="isWalkIn">
+                            <span></span>
+                            {{l('IsWalkIn')}}
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Billing Address -->
+                <div class="modal-header margin-bottom-15">
+                    <h4 class="header-modal-title">
+                        <span>{{l('BillingAddress')}}</span>
+                    </h4>
+                </div>
+                <div class="col-md-12 row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <label class="bold">{{l('Street')}}: </label> {{model.billingAddress.street}}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="bold">{{l('City')}}:</label> {{model.billingAddress.cityTown}}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="bold">{{l('StateProvince')}}:</label> {{model.billingAddress.province}}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="bold">{{l('PostalCode')}}:</label> {{model.billingAddress.postalCode}}
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="form-group">
+                            <label class="bold">{{l('Country')}}:</label> {{model.billingAddress.country}}
+                        </div>
+                    </div>
+                </div>
+                <!-- Check box same as -->
+                <div class="col-md-12">
+                    <label style="width:100%" class="m-checkbox m-checkbox--solid m-checkbox--single m-checkbox--brand">
+                        <input type="checkbox"
+                               id="useSameAs"
+                               class="md-check"
+                               [(ngModel)]="model.sameAsShippngAddress"
+                               name="useSameAs">
+                        <span></span>
+                        {{l('SameAsShippingAddress')}}
+                    </label>
+                </div>
+                <!-- Shipping Address-->
+                <div *ngIf="!model.sameAsShippngAddress">
+                    <div class="modal-header margin-bottom-15">
+                        <h4 class="header-modal-title">
+                            <span>{{l('ShipingAddress')}}</span>
+                        </h4>
+                    </div>
+                    <div class="col-md-12 row">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <label class="bold">{{l('Street')}}:</label> {{model.shippingAddress.street}}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="bold">{{l('City')}}: </label> {{model.shippingAddress.cityTown}}
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <label class="bold">{{l('StateProvince')}}: </label> {{model.shippingAddress.province}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="bold">{{l('PostalCode')}}: </label> {{model.shippingAddress.postalCode}}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="bold">{{l('Country')}}:</label> {{model.shippingAddress.country}}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="custom-tap col-md-12">
+                    <span class="corarl-tap"
+                          [ngClass]="[activeTap == 1 ? 'tap-active' : '']"
+                          (click)="activeTap = 1">
+                        {{l('Share')}}
+                    </span>
+                    <span class="corarl-tap"
+                          [ngClass]="[activeTap == 2 ? 'tap-active' : '']"
+                          (click)="activeTap = 2">
+                        {{l('ContactPerson')}}
+                    </span>
+                </div>
+                <div *ngIf="activeTap == 1">
+                    <div class="form-group col-md-12">
+                        <div class="m-radio-inline">
+                            <label class="m-radio m-radio--solid">
+                                <input type="radio"
+                                       name="viewType"
+                                       disabled
+                                       [value]="1"
+                                       [(ngModel)]="model.member">
+                                {{l("All")}}
+                                <span></span>
+                            </label>
+                            <label class="m-radio m-radio--solid">
+                                <input type="radio"
+                                       disabled
+                                       [value]="2"
+                                       name="viewType"
+                                       [(ngModel)]="model.member">
+                                {{l("Group")}}
+                                <span></span>
+                            </label>
+                        </div>
+                        <div *ngIf="model.member == 2">
+                            <p-table [scrollable]="true"
+                                     [scrollHeight]="'350px'"
+                                     [value]="model.userGroups">
+                                <ng-template pTemplate="colgroup" let-columns>
+                                    <colgroup>
+                                        <col width="7%" />
+                                        <col width="70%" />
+                                    </colgroup>
+                                </ng-template>
+                                <ng-template pTemplate="header" let-columns>
+                                    <tr>
+                                        <th width="7%">
+                                            {{l("No")}}
+                                        </th>
+                                        <th width="70%">
+                                            {{l("GroupName")}}
+                                        </th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body"
+                                             let-rowData
+                                             let-columns="columns"
+                                             let-rowIndex="rowIndex">
+                                    <tr>
+                                        <td>
+                                            {{rowIndex + 1}}
+                                        </td>
+                                        <td>
+                                            {{rowData.userGroupName}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage">
+                                    <tr>
+                                        <td class="text-center" [attr.colspan]="2">
+                                            {{l("NoData")}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </div>
+                </div>
+                <!-- Contact Person -->
+                <div *ngIf="activeTap == 2">
+                    <div class="table-responsive col-lg-12">
+                        <table class="table table-striped table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        {{l('Title')}}
+                                    </th>
+                                    <th>
+                                        {{l('FirstName')}}
+                                    </th>
+                                    <th>
+                                        {{l('LastName')}}
+                                    </th>
+                                    <th>
+                                        {{l('DisplayAs')}}
+                                    </th>
+                                    <th>
+                                        {{l('Email')}}
+                                    </th>
+                                    <th>
+                                        {{l('PhoneNumber')}}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let v of model.customerContactPersons;">
+                                    <td>
+                                        {{v.title}}
+                                    </td>
+                                    <td>
+                                        {{v.firstName}}
+                                    </td>
+                                    <td>
+                                        {{v.lastName}}
+                                    </td>
+                                    <td>
+                                        <div>
+                                            {{v.displayNameAs}}
+                                        </div>
+                                        <label *ngIf="v.isPrimary" class="primary-contact primary-contact-active">
+                                            {{l('PrimaryPerson')}}
+                                        </label>
+                                    </td>
+                                    <td>
+                                        {{v.email}}
+                                    </td>
+                                    <td>
+                                        {{v.phoneNumber}}
+                                    </td>
+                                </tr>
+                                <tr *ngIf="model.customerContactPersons.length == 0">
+                                    <td colspan="6">
+                                        {{l('NoData')}}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <!-- Remark -->
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label class="bold">{{l('Remark')}}:</label>
+                        <span [innerHtml]="model.remark"></span>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

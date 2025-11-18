@@ -1,0 +1,225 @@
+<div [@routerTransition]>
+    <div class="m-subheader ">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("ViewDeliverySchedule")}}</span>
+                </h3>
+            </div>
+            <div class="text-right">
+                <button *ngIf="canDelete && model.status != 3 && model.status != 4" class="btn btn-danger"
+                        (click)="delete(model)">
+                    <i class="icon-trash"></i>
+                    {{l('Delete')}}
+                </button>
+                <button *ngIf="canVoid && model.status == 2 && model.receiveStatus == 4"
+                        class="btn btn-warning"
+                        (click)="updateToVoid(model)">
+                    <i class="icon-void icons"></i>
+                    {{l('Void')}}
+                </button>
+                <button *ngIf="canClose && model.status ==2"
+                        class="btn btn-info"
+                        (click)="updateToClose(model)">
+                    <i class="icon-ban icons"></i>
+                    {{l('Close')}}
+                </button>
+                <button *ngIf="canPublish && (model.status == 3 || model.status == 4)"
+                        class="btn btn-primary"
+                        (click)="updateToPublish(model)">
+                    <i class="icon-check icons"></i>
+                    {{l('Publish')}}
+                </button>
+                <button *ngIf="canEdit && model.status != 3 && model.status != 4" class="btn btn-primary"
+                        [routerLink]="['/app/main/delivery-schedules/edit', model.id]">
+                    <i class="icon-note"></i>
+                    {{l('Edit')}}
+                </button>             
+                <button class="btn btn-primary" (click)="backToPrevious()">
+                    <i class="icon-action-undo"></i>
+                    {{l('Back')}}
+                </button>
+            </div>
+        </div>
+    </div>
+    <form #viewDeliverySchedule="ngForm"
+          autocomplete="off"
+          class="form m-content form-validation"
+          role="form"
+          [busyIf]="loading"
+          novalidate>
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption portlet-custom-header">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l('DeliveryScheduleInfo')}}
+                        <receive-color-status [statusCode]="model.receiveStatus"></receive-color-status>
+                        <journal-color-status [statusCode]="model.status"></journal-color-status>
+                    </h5>
+                </div>                
+            </div>
+            <div class="m-portlet__body">
+                <div class="align-items-center">
+                    <div class="form-group m-form__group row margin-top-10">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Location")}}:
+                                </label>
+                                <label>
+                                    {{model.locationName}}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("DeliveryNo")}}:
+                                </label>
+                                <label>
+                                    {{model.deliveryNo}}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Customer")}}:
+                                </label>
+                                {{model.customerName}}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Reference")}}:
+                                </label>
+                                <label>{{model.reference}}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("InitialDeliveryDate")}}:
+                                </label>
+                                <label>
+                                    {{initialDeliveryDate | date: formatDate}}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("FinalDeliveryDate")}}:
+                                </label>
+                                <label>
+                                    {{finalDeliveryDate | date: formatDate}}
+                                </label>
+                            </div>
+                        </div>                     
+                    </div>
+                </div>
+            </div>
+
+            <!-- Item Info -->
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption portlet-custom-header">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l('ItemInfo')}}
+                    </h5>
+                </div>            
+            </div>
+            <div class="m-portlet__body">
+                <div class="align-items-center">
+                    <div class="form-group m-form__group alert alert-warning margin-bottom-15" *ngIf="!model.items || model.items.length == 0">
+                        {{l("NoData")}}
+                    </div>
+                    <div *ngFor="let v of model.items; let i = index; let first = first;"
+                         class="form-group m-form__group row padding-bottom-0">
+                         <div class="col-md-2">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('SaleOrder')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('SaleOrder')}}
+                                </label>
+                                <div>{{model.saleOrderNo}}</div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Item')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Item')}}
+                                </label>
+                                <div>{{v.itemCode + ' - ' + v.itemName}}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Description')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Description')}}
+                                </label>
+                                <div>{{v.description}}</div>
+                            </div>
+                        </div>                      
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Qty')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Qty')}}
+                                </label>
+                                <div>
+                                    {{v.qty}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <div class="form-group">
+                                <label *ngIf="first" class="m--hidden-mobile bold">
+                                    {{l('Remain')}}
+                                </label>
+                                <label class="m--visible-mobile bold">
+                                    {{l('Remain')}}
+                                </label>
+                                <div>
+                                    {{v.remain}}
+                                </div>
+                            </div>
+                        </div>                                                                               
+                    </div>
+                    <div class="clearfix"></div>                
+                </div>
+
+            </div>
+            <!-- Memo Info -->
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption portlet-custom-header">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l('Memo')}}
+                    </h5>
+                </div>
+            </div>
+            <div class="m-portlet__body">
+                <div class="col-md-12 row">
+                    <div class="form-group">
+                        <p [innerHTML]="model.memo"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm($event)"></confirm-popup>
+<confirm-password-popup #confirmPasswordPopupModal (onSubmit)="confirmPassword($event)"></confirm-password-popup>

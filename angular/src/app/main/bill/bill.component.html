@@ -1,0 +1,466 @@
+<div [@routerTransition] class="m-subheader">
+    <div class="margin-top-15 margin-bottom-15"></div>
+
+    <!-- Search Section-->
+    <filter-saction #filterSaction [(display)]="display" (submitChange)="filterSubmit($event)"
+        [filterText]="filter.filter" [displayDateFilter]="displayDateFilter"
+        [selectDefaultDateName]="selectDefaultDateName" [displayVendorFilter]="displayVendorFilter"
+        [displayLocationFilter]="true" [displayPaidStatusFilter]="displayPaidStatusFilter" [paidStatus]="paidStatus"
+        [displayVendorType]="true" [displayJournalType]="displayJournalType" [displayListForBill]="displayListForBill"
+        [displayItemFilter]="displayItemFilter" [displayUserFilter]="true" [displayClass]="true"
+        [fromDate]="filter?.fromDate" [toDate]="filter?.toDate" [displayAccountFilter]="displayAccountFilter"
+        [disableToDate]="disableToDate" [disableFromDate]="disableFromDate"></filter-saction>
+
+    <div class="m-portlet">
+        <!-- <div class="m-portlet__head">
+            <div class="m-portlet__head-caption portlet-custom-header">
+                <div class="m-portlet__head-title m--hidden-mobile ">
+                    <h3 class="m-portlet__head-text m--font-brand">
+                        <span>{{l('Bills')}}</span>
+                    </h3>
+                </div>              
+                <div class="margin-top-button-list">
+                    <button type="button"
+                            *ngIf="canDeleteMulti"
+                            class="btn btn-primary"
+                            (click)="multiDelete(isMultiDelete)">
+                            <span *ngIf="!isMultiDelete">{{l("MultiDelete")}}</span>
+                            <span *ngIf="isMultiDelete">{{l("Delete")}}</span>
+                    </button>&nbsp;
+                    <button type="button"
+                            *ngIf="canViewAccount"
+                            (click)="show = !show"
+                            class="btn btn-primary"
+                            [title]="l('BalanceSummary')">
+                        <i class="icon-caret-down" *ngIf="!show"></i>
+                        <i class="icon-caret-up" *ngIf="show"></i>
+                    </button>&nbsp;
+                    <button type="button"
+                            (click)="display = true"
+                            class="btn btn-primary"
+                            [title]="l('Filter')">
+                        <i class="icon-filter"></i>
+                    </button>&nbsp;
+                    <div class="btn-group dropdown" dropdown
+                         *ngIf="canCreate || canCreateVendorCredit">
+                        <button dropdownToggle class="dropdown-toggle btn btn-primary">
+                            <i class="fa fa-cog"></i><span class="caret"></span>
+                            {{l("Bill")}}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right"
+                            *dropdownMenu>
+                            <li *ngIf="canCreate">
+                                <a [routerLink]="['/app/main/bills/create']">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateNewBill')}}
+                                </a>
+                            </li>
+
+                            <li *ngIf="canImport">
+                                <a (click)="importExcel()" href="javascript:;">
+                                    <i class="flaticon-download"></i>
+                                    {{l("ImportExcelBill")}}
+                                </a>
+                            </li>
+                            <li *ngIf="canImport">
+                                <a (click)="importExcelBillItems()" href="javascript:;">
+                                    <i class="flaticon-download"></i>
+                                    {{l("ImportExcelBillItems")}}
+                                </a>
+                            </li>
+                            <li *ngIf="canCreateVendorCredit">
+                                <a [routerLink]="['/app/main/vendor-credits/create']">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateNewVendorCredit')}}
+                                </a>
+                            </li>
+
+                            <li *ngIf="canImportVendorCredit">
+                                <a (click)="importExcelVendorCredit()" href="javascript:;">
+                                    <i class="flaticon-download"></i>
+                                    {{l("ImportExcelVendorCredit")}}
+                                </a>
+                            </li>
+                            <li *ngIf="canSetting">
+                                <a (click)="showSetting()" href="javascript:;">
+                                    <i class="fa fa-cog"></i>
+                                    {{l("Setting")}}
+                                </a>
+                            </li>
+
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+
+        <div class="flex flex-wrap gap-1" style="padding-top: 15px;">
+            <div class="flex-grow-1 sm-min-250 ml-2 mr-2">
+                <div class="m-portlet__head-title ">
+                    <h3 class="m-portlet__head-text m--font-brand">
+                        <span style="font-size: 16px;font-weight: bold; padding-left: 10px;">{{l('Bills')}}</span>
+                    </h3>
+                </div>
+            </div>
+            <div class="d-block px-2">
+                <div class="flex-grow-1 ml-2 mr-2">
+                    <button type="button" *ngIf="canDeleteMulti" class="btn btn-primary"
+                        (click)="confirmDelete(isMultiDelete)">
+                        <span *ngIf="!isMultiDelete">{{l("MultiDelete")}}</span>
+                        <span *ngIf="isMultiDelete">{{l("Delete")}}</span>
+                    </button>
+                    <button type="button" *ngIf="canViewAccount" (click)="show = !show" class="btn btn-primary"
+                        [title]="l('BalanceSummary')">
+                        <i class="icon-caret-down" *ngIf="!show"></i>
+                        <i class="icon-caret-up" *ngIf="show"></i>
+                    </button>
+                    <button type="button" (click)="display = true" class="btn btn-primary" [title]="l('Filter')">
+                        <i class="icon-filter"></i>
+                    </button>&nbsp;
+                    <div class="btn-group dropdown" dropdown *ngIf="canCreate || canCreateVendorCredit">
+                        <button dropdownToggle class="dropdown-toggle btn btn-primary">
+                            <i class="fa fa-cog"></i><span class="caret"></span>
+                            {{l("Bill")}}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                            <li *ngIf="canCreate">
+                                <a [routerLink]="['/app/main/bills/create']">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateNewBill')}}
+                                </a>
+                            </li>
+
+                            <li *ngIf="canImport">
+                                <a (click)="importExcel()" href="javascript:;">
+                                    <i class="flaticon-download"></i>
+                                    {{l("ImportExcelBill")}}
+                                </a>
+                            </li>
+                            <li *ngIf="canImport">
+                                <a (click)="importExcelBillItems()" href="javascript:;">
+                                    <i class="flaticon-download"></i>
+                                    {{l("ImportExcelBillItems")}}
+                                </a>
+                            </li>
+                            <li *ngIf="canCreateVendorCredit">
+                                <a [routerLink]="['/app/main/vendor-credits/create']">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateNewVendorCredit')}}
+                                </a>
+                            </li>
+
+                            <li *ngIf="canImportVendorCredit">
+                                <a (click)="importExcelVendorCredit()" href="javascript:;">
+                                    <i class="flaticon-download"></i>
+                                    {{l("ImportExcelVendorCredit")}}
+                                </a>
+                            </li>
+                            <li *ngIf="canSetting">
+                                <a (click)="showSetting()" href="javascript:;">
+                                    <i class="fa fa-cog"></i>
+                                    {{l("Setting")}}
+                                </a>
+                            </li>
+
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div *ngIf="show" class="m-portlet__body">
+            <div class="">
+                <ngu-carousel [inputs]="carouselTile" [dataSource]="summary">
+                    <ngu-tile *nguCarouselDef="let i; let j = index" class="header-summary-background">
+                        <div class="col-md-12 bold header-title text-trail">
+                            {{i.chartOfAccount ? i.chartOfAccount : l('AllAccounts')}}
+                        </div>
+                        <div class="col-md-12 margin-bottom-5">
+                            <span class="label-summary">
+                                {{l("Total")}}
+                            </span>
+                            <span class="pull-right label-summary-total bold">
+                                {{i.total | numberFilter: true}}
+                            </span>
+                        </div>
+                        <div class="col-md-12 margin-bottom-5">
+                            <span class="label-summary">
+                                {{l("Paid")}}
+                            </span>
+                            <span class="pull-right label-summary-total bold">
+                                {{i.totalPaid | numberFilter: true}}
+                            </span>
+                        </div>
+                        <div class="col-md-12 margin-bottom-5">
+                            <span class="label-summary">
+                                {{l("Balance")}}
+                            </span>
+                            <span class="pull-right label-summary-total bold">
+                                {{i.balance | numberFilter: true}}
+                            </span>
+                        </div>
+                    </ngu-tile>
+                    <button NguCarouselPrev class="leftRs">&lt;</button>
+                    <button NguCarouselNext class="rightRs">&gt;</button>
+                </ngu-carousel>
+                <div class="alert alert-warning col-md-12" *ngIf="summary.length == 0">
+                    {{l('NoData')}}
+                </div>
+            </div>
+        </div>
+        <div class="m-portlet__body">
+            <div class="row align-items-center">
+                <div class="primeng-datatable-container table-responsive" [busyIf]="primengTableHelper.isLoading">
+                    <p-table #dataTable (onLazyLoad)="getLists($event)" [value]="primengTableHelper.records"
+                        [scrollable]="true" [scrollHeight]="innerHeight+'px'"
+                        rows="{{primengTableHelper.defaultRecordsCountPerPage}}" [paginator]="false" [lazy]="true"
+                        [responsive]="primengTableHelper.isResponsive">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th [style.width]="actionWidth+'px'">
+                                    <div *ngIf="!isMultiDelete">{{l('Actions')}}</div>
+                                    <div *ngIf="isMultiDelete">
+                                        <label class="m-checkbox">
+                                            <input id="allSelected" nam="allSelected" type="checkbox"
+                                                [(ngModel)]="allSelected" (change)="checkAll(allSelected);"
+                                                class="md-check">
+                                            <span></span>
+                                        </label>
+
+                                    </div>
+                                </th>
+                                <th [style.width]="noWidth +'px'">
+                                    {{l('No')}}
+                                </th>
+                                <th pSortableColumn="date" [style.width]="dateWidth+'px'">
+                                    {{l('Date')}}
+                                    <p-sortIcon field="date"></p-sortIcon>
+                                </th>
+                                <th pSortableColumn="typeName" [style.width]="typeWidth+'px'">
+                                    {{l('Type')}}
+                                    <p-sortIcon field="typeName"></p-sortIcon>
+                                </th>
+                                <th pSortableColumn="journalNo" [style.width]="transactionWidth+'px'">
+                                    {{l('TransactionNo')}}
+                                    <p-sortIcon field="journalNo"></p-sortIcon>
+                                </th>
+                                <th [style.width]="vendorWidth+'px'">
+                                    {{l('Vendor')}}
+                                </th>
+                                <th [style.width]="locationWidth+'px'">
+                                    {{l('Location')}}
+                                </th>
+                                <th pSortableColumn="total" *ngIf="canSeePrice" [style.width]="totalWidth+'px'">
+                                    {{l('Total')}}
+                                    <p-sortIcon field="total"></p-sortIcon>
+                                </th>
+                                <th pSortableColumn="openBalance" *ngIf="canSeePrice"
+                                    [style.width]="openBalanceWidth+'px'">
+                                    {{l('OpenBalance')}}
+                                    <p-sortIcon field="openBalance"></p-sortIcon>
+                                </th>
+                                <th pSortableColumn="dueDate" [style.width]="dueDateWidth+'px'">
+                                    {{l("DueDate")}}
+                                    <p-sortIcon field="dueDate"></p-sortIcon>
+                                </th>
+                                <th [style.width]="user+'px'">
+                                    {{l('User')}}
+                                </th>
+                                <th pSortableColumn="paidStatus" [style.width]="paidStatusWidth+'px'">
+                                    {{l("PaidStatus")}}
+                                    <p-sortIcon field="paidStatus"></p-sortIcon>
+                                </th>
+                                <th pSortableColumn="receivedStatus" [style.width]="receiveStatusWidth+'px'">
+                                    {{l("ReceivedStatus")}}
+                                    <p-sortIcon field="receivedStatus"></p-sortIcon>
+                                </th>
+                                <th pSortableColumn="status" [style.width]="statusWidth+'px'">
+                                    {{l('Status')}}
+                                    <p-sortIcon field="status"></p-sortIcon>
+                                </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                            <tr>
+                                <td [style.width]="actionWidth+'px'">
+                                    <span class="ui-column-title">{{l('Actions')}}</span>
+                                    <div *ngIf="!isMultiDelete" class="btn-group dropdown" dropdown>
+                                        <button dropdownToggle class="dropdown-toggle btn btn-xs btn-primary">
+                                            <i class="fa fa-cog"></i><span class="caret"></span>
+                                        </button>
+                                        <ul class="dropdown-menu" *dropdownMenu>
+                                            <li>
+                                                <a href="javascript:;" *ngIf="record.typeCode == 5"
+                                                    [routerLink]="['/app/main/vendor-credits/detail/', record.id]">
+                                                    <i class="icon-eye"></i>
+                                                    {{l('View')}}
+                                                    {{l('VendorCredit')}}
+                                                </a>
+                                                <a href="javascript:;" *ngIf="record.typeCode == 2"
+                                                    [routerLink]="['/app/main/bills/detail/', record.id]">
+                                                    <i class="icon-eye"></i>
+                                                    {{l('View')}}
+                                                    {{l('Bill')}}
+                                                </a>
+                                            </li>
+                                            <li *ngIf="record.status != 3">
+                                                <a href="javascript:;" *ngIf="record.typeCode == 5"
+                                                    [routerLink]="['/app/main/vendor-credits/edit/', record.id]">
+                                                    <i class="icon-note icons"></i>
+                                                    {{l('Edit')}}
+                                                    {{l('VendorCredit')}}
+                                                </a>
+                                                <a href="javascript:;" *ngIf="canEdit && record.typeCode == 2"
+                                                    [routerLink]="['/app/main/bills/edit/', record.id]">
+                                                    <i class="icon-note icons"></i>
+                                                    {{l('Edit')}}
+                                                    {{l('Bill')}}
+                                                </a>
+                                            </li>
+                                            <li *ngIf="canDelete && record.status != 3">
+                                                <a href="javascript:;" (click)="delete(record, i)">
+                                                    <i class="icon-trash icons"></i>
+                                                    {{l('Delete')}}
+                                                    {{record.typeCode == 2 ? l('Bill') : l('VendorCredit')}}
+                                                </a>
+                                            </li>
+                                            <li
+                                                *ngIf="canPayBill && record.status == 2 && record.paidStatus != 3 && record.typeCode == 2">
+                                                <a [routerLink]="['/app/main/pay-bills/create']"
+                                                    [queryParams]="{billId: record.id, vendorId: record.vendor.id}">
+                                                    <i class="icon-dollar icons"></i>
+                                                    {{l('PayBill')}}
+                                                </a>
+                                            </li>
+                                            <li *ngIf="record.status != 3 && canCleanRounding">
+                                                <a href="javascript:;"
+                                                    (click)="record.typeCode == 2 ? cleanRounding(record) : cleanRoundingVendorCredit(record)">
+                                                    <i class="icon-mouse icons"></i>
+                                                    {{l('CleanRounding')}}
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <label *ngIf="isMultiDelete" class="m-checkbox">
+                                        <input type="checkbox" id="isDelete_{{rowIndex}}" class="md-check"
+                                            [(ngModel)]="record.isDelete" (change)="check();"
+                                            name="isDelete_{{rowIndex}}">
+                                        <span></span>
+                                    </label>
+
+                                </td>
+                                <td [style.width]="noWidth +'px'">
+                                    <span class="ui-column-title">{{l('No')}}</span>
+                                    {{i + 1 + indexPage}}
+                                </td>
+                                <td [style.width]="dateWidth+'px'">
+                                    <span class="ui-column-title">{{l('Date')}}</span>
+                                    {{record.date | date: formatDate}}
+                                    <br class="m--hidden-mobile" />
+                                    <span
+                                        class="m-badge margin-left-0 m-badge--wide default">{{record.creationTimeIndex}}</span>
+                                </td>
+                                <td [style.width]="typeWidth+'px'">
+                                    <span class="ui-column-title">{{l('Type')}}</span>
+                                    <span>{{l(record.typeName)}}</span>
+                                </td>
+                                <td [style.width]="transactionWidth+'px'">
+                                    <span class="ui-column-title">{{l('TransactionNo')}}</span>
+                                    <span>
+                                        <span>{{record.journalNo}}</span><br class="m--hidden-mobile" />
+                                        <span *ngIf="record.reference"
+                                            class="m-badge margin-left-0 m-badge--wide default">{{record.reference}}</span>
+                                    </span>
+                                </td>
+                                <td [style.width]="vendorWidth+'px'">
+                                    <span class="ui-column-title">{{l('Vendor')}}</span>
+                                    <span>{{record.vendor.vendorName}}</span>
+                                    <br class="m--hidden-mobile" />
+                                    <span class="m-badge margin-left-0 m-badge--wide default"
+                                        *ngIf="canViewAccount">{{record.accountName}}</span>
+                                </td>
+                                <td [style.width]="locationWidth+'px'">
+                                    <span class="ui-column-title">{{l('Location')}}</span>
+                                    <span>{{record.locationName}}</span>
+                                </td>
+                                <td [style.width]="totalWidth+'px'" *ngIf="canSeePrice">
+                                    <span class="ui-column-title">{{l('Total')}}</span>
+                                    <span *ngIf="record.typeCode == 5">-</span>{{record.total | numberFilter : true}}
+                                </td>
+                                <td [style.width]="openBalanceWidth+'px'" *ngIf="canSeePrice">
+                                    <span class="ui-column-title">{{l('OpenBalance')}}</span>
+                                    <span
+                                        *ngIf="record.typeCode == 5 && record.openBalance > 0">-</span>{{record.openBalance
+                                    | numberFilter : true}}
+                                </td>
+                                <td [style.width]="dueDateWidth+'px'">
+                                    <span class="ui-column-title">{{l('DueDate')}}</span>
+                                    {{record.dueDate | date: formatDate}}
+                                </td>
+                                <td [style.width]="user+'px'">
+                                    <span class="ui-column-title">{{l('User')}}</span>
+                                    {{record.user.userName}}
+                                    <br class="m--hidden-mobile" />
+                                    <span class="m-badge margin-left-0 m-badge--wide default">{{record.creationTime |
+                                        date: defaultDateTimeFormat}}</span>
+                                </td>
+                                <td [style.width]="paidStatusWidth+'px'">
+                                    <span class="ui-column-title">{{l('PaidStatusCode')}}</span>
+                                    <paid-color-status [paidStatusCode]="record.paidStatus"></paid-color-status>
+                                </td>
+                                <td [style.width]="receiveStatusWidth+'px'">
+                                    <div *ngIf="record.typeCode ==2 ">
+                                        <span class="ui-column-title">{{l('ReceivedStatus')}}</span>
+                                        <receive-color-status [statusCode]="record.receivedStatus"
+                                            *ngIf="record.receivedStatus!=7"></receive-color-status>
+                                    </div>
+                                    <div *ngIf="record.receivedStatus == 7 || record.typeCode == 5 ">
+                                        <span class="ui-column-title">{{l('ReceivedStatus')}}</span>
+                                        <label class="m-badge margin-left-0 m-badge--wide default margin-right-10">
+                                            {{l("NA")}}</label>
+                                    </div>
+                                </td>
+                                <td [style.width]="statusWidth+'px'">
+                                    <span class="ui-column-title">{{l('Status')}}</span>
+                                    <journal-color-status [statusCode]="record.status"
+                                        [showMore]="record.status != 3 ? true : false"
+                                        (voidEvent)="updateToVoid(record, i)" (draftEvent)="updateToDraft(record, i)"
+                                        (publishEvent)="updateToPublish(record, i)"
+                                        [canDraft]="canDraft && record.isCanVoidOrDraftOrClose"
+                                        [canVoid]="canVoid && record.isCanVoidOrDraftOrClose"
+                                        [canPublish]="canPublish"></journal-color-status>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage" let-columns>
+                            <tr class="tr-color">
+                                <td style="text-align:center" [attr.colspan]="13">
+                                    {{l("NoData")}}
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                    <div class="primeng-paging-container">
+                        <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}" #paginator
+                            (onPageChange)="getLists($event, true)"
+                            [totalRecords]="primengTableHelper.totalRecordsCount"
+                            [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                        </p-paginator>
+                        <span class="total-records-count">
+                            {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm($event)"></confirm-popup>
+<import-excel-bill-modal #uploadModal (modalSave)="getLists()"></import-excel-bill-modal>
+<import-excel-bill-item-modal #uploadItemModal (modalSave)="getLists()"></import-excel-bill-item-modal>
+<import-excel-vedorCredit-modal #uploadModalVendorCredit (modalSave)="getLists()"></import-excel-vedorCredit-modal>
+<confirm-password-popup #confirmPasswordPopupModal (onSubmit)="confirmPassword($event)"></confirm-password-popup>
+<billInvoiceSettingModal #billInvoiceSettingModal (modalSave)="reload()"></billInvoiceSettingModal>

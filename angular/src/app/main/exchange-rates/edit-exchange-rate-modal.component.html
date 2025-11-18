@@ -1,0 +1,219 @@
+<div bsModal #editExchangeRateModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editExchangeRateModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg"  [busyIf]="saving">
+        <div class="modal-content">
+            <form #exchangeFrom="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'EditExchangeRate'" (cancel)="close(exchangeFrom)"></header-modal>      
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!exchangeFrom.valid || listItems.length == 0">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("EditExchangeRate")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="listItems.length == 0">
+                                    {{l("IsRequired", l("ExchangeRate"))}}
+                                </li>                              
+                            </ul>
+                        </div>
+                    </div>
+                </div>    
+                <div class="col-md-12">
+                    <div class="form-group row">
+                        <div class="col-md-6 ">
+                            <div class="form-group">
+                                <label for="email" class="form-control-label">
+                                    {{l("FromDate")}}
+                                </label>
+                                <div class="m-input-icon  m-input-icon--right">
+                                    <corarl-date-picker [(date)]="fromDate"                                                       
+                                                        [placeholder]="l('FromDate')"></corarl-date-picker>
+                                    <span class="m-input-icon__icon m-input-icon__icon--right">
+                                        <span><i class="flaticon-calendar"></i></span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="email" class="form-control-label">
+                                    {{l("ToDate")}}
+                                </label>
+                                <div class="m-input-icon  m-input-icon--right">
+                                    <corarl-date-picker [(date)]="toDate"                                                     
+                                                        [placeholder]="l('ToDate')"></corarl-date-picker>
+                                    <span class="m-input-icon__icon m-input-icon__icon--right">
+                                        <span><i class="flaticon-calendar"></i></span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12" style="padding-right: 0px;">
+                            <div class="item-style">
+                                <div class="form-group m-form__group row col-md-12">                                 
+                                    <div class="col-lg-3">                                     
+                                            <div class="form-group">
+                                                <label for="name" class="form-control-label">
+                                                    {{l("FromCurrency")}}
+                                                </label>
+                                                <currency-exchange-combo [(selectedCurrencyExchange)]="fromCurrency"></currency-exchange-combo>    
+                                            </div>                                      
+                                    </div>
+                                    <div class="col-lg-3">                                    
+                                            <div class="form-group">
+                                                <label for="name" class="form-control-label">
+                                                    {{l("ToCurrency")}}
+                                                </label>
+                    
+                                            <currency-exchange-combo [(selectedCurrencyExchange)]="toCurrency"></currency-exchange-combo>                                      
+                                        </div>
+                                    </div>
+                                    <div class="col-lg-2">                                      
+                                        <div class="form-group">
+                                            {{l("Bid")}}
+                                            <input class="form-control"
+                                                    mask="comma_separator"
+                                                    type="text"
+                                                    step="any"
+                                                    min="0"
+                                                    name="=bid"
+                                                    [(ngModel)] = "bid"
+                                                    [placeholder]="l('Bid')" />
+                                        </div>
+                                    </div>
+                            
+                                    <div class="col-lg-2">
+                                        <div class="form-group">
+                                            {{l("Ask")}}
+                                            <input class="form-control"
+                                                    mask="comma_separator"
+                                                    type="text"
+                                                    step="any"
+                                                    min="0"
+                                                    name="=ask"
+                                                    [(ngModel)] = "ask"
+                                                    [placeholder]="l('Ask')" />
+                                        </div>
+                                    </div> 
+                                    <div class="col-lg-2">
+                                        <br>
+                                        <div class="form-group" style="padding-top: 5px;">
+                                            <button class="btn btn-primary btn-sm" (click)="addItem(itemObj)" style="width: 80%;">
+                                                <i class="icon-plus"></i>
+                                                {{l('Add')}}
+                                            </button>                                  
+                                        </div>                                      
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                        <div class="col-lg-12">
+                            <div class="alert alert-warning" *ngIf="!listItems || listItems.length == 0">
+                                <span>{{l("NoData")}}</span>
+                            </div>
+                        </div>
+                      
+
+                        <div class="col-lg-12">
+                            <div *ngFor="let v of listItems; trackBy: trackByFn; let i = index; let first = first;" class="form-group m-form__group row padding-bottom-0">
+            
+                                <div class="no-padding-rigth col-md-3">
+                                    <div class="form-group">
+                                        <label *ngIf="first" class="m--hidden-mobile">
+                                            {{l('FromCurrency')}}
+                                        </label>
+                                        <label class="m--visible-mobile">
+                                            {{l('FromCurrency')}}
+                                        </label>
+                                        <currency-exchange-combo [(selectedCurrencyExchange)]="v.fromCurrencyId"></currency-exchange-combo>  
+                                    </div>
+                                </div>
+         
+                                <div class="no-padding-rigth col-md-3">
+                                 <div class="form-group">
+                                     <label *ngIf="first" class="m--hidden-mobile">
+                                         {{l('ToCurrency')}}
+                                     </label>
+                                     <label class="m--visible-mobile">
+                                         {{l('ToCurrency')}}
+                                     </label>
+
+                                     <currency-exchange-combo [(selectedCurrencyExchange)]="v.toCurrencyId"></currency-exchange-combo>
+                                 </div>
+                                </div>
+                              
+                                <div class="no-padding-rigth col-md-3">
+                                 <div class="form-group">
+                                     <label *ngIf="first" class="m--hidden-mobile">
+                                         {{l('Bid')}}
+                                     </label>
+                                     <label class="m--visible-mobile">
+                                         {{l('Bid')}}
+                                     </label>
+                                     <input class="form-control"
+                                     mask="comma_separator"
+                                     type="text"
+                                     step="any"
+                                     min="0"
+                                     name="=bid_{{i}}"
+                                     [(ngModel)]="v.bid"
+                                     [placeholder]="l('Ask')" /> 
+                                 </div>
+                                </div>
+         
+                                <div class="col-md-3 row">
+                                    <div class="col-10">
+                                        <div class="form-group">
+                                            <label *ngIf="first" class="m--hidden-mobile">
+                                                {{l('Ask')}}
+                                            </label>
+                                            <label class="m--visible-mobile">
+                                                {{l('Ask')}}
+                                            </label>                                         
+                                              <input class="form-control"
+                                               mask="comma_separator"
+                                               type="text"
+                                               step="any"
+                                               min="0"
+                                               name="=ask_{{i}}"
+                                               [(ngModel)]="v.ask"
+                                               [placeholder]="l('Ask')" /> </div>                                           
+                                       
+                                    </div>
+                                    <div class="col-2" >
+                                        <label *ngIf="first" style="padding-top: 15px;">
+                                        </label>
+                                        <a href="javascript:;"
+                                        (click)="deleteItem(i)">
+                                         <i class="icon-trash red"></i>
+                                        </a>
+                                    </div>
+                                
+                                
+                                </div>
+                                                        
+                                <div class="clearfix"></div>
+                             </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(exchangeFrom, false)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>
+

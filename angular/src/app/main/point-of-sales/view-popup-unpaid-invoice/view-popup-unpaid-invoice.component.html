@@ -1,0 +1,156 @@
+<div bsModal #ViewPopupUnpaidInvoiceModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="ViewPopupUnpaidInvoiceModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-full">
+        <div class="modal-content">
+            <form #viewPointOfSale="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="display">        
+                <div class="item-back-ground margin-top-10 margin-bottom-10 row" 
+                     style="margin-left: 15px;margin-right: 15px; height: 40px; padding-top: 0px !important;background-color: #F4F5FA !important;">
+                    <div class=" col-md-8 col-ms-8 col-8" style="margin-top: 10px;">                    
+                            {{l("ViewUnpaidInvoice")}}                                          
+                    </div>
+                    <div class="col-md-4 col-ms-4 col-4" style="margin-bottom: 15px; margin-top: 5px;">
+                        <div class="btn-group" style="float: right;">
+                            <a href="javascript:;" style="font-size: 30px;float: right;" class="icon-close-box" (click)="close1(viewPointOfSale)"></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="align-items-center"
+                         [busyIf]="primengTableHelper.isLoading">
+                        <div class="primeng-datatable-container">
+                            <p-table #dataTable
+                                     [value]="posList"
+                                     [scrollable]="true"
+                                     [scrollHeight]="innerHeightAdd+'px'"
+                                     rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                     [paginator]="false"
+                                     [lazy]="true"
+                                     [responsive]="primengTableHelper.isResponsive">
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th style="width: 40px"></th>
+                                        <th style="width: 100px;">
+                                            {{l('No')}}
+                                        </th>
+                                        <th  style="width: 100px">
+                                            {{l('Location')}}
+                                        </th>
+                                        <th pSortableColumn="date" style="width: 150px;">
+                                            {{l('Date')}}
+                                            <p-sortIcon field="date"></p-sortIcon>
+                                        </th>
+                                        <th style="width: 150px;" >
+                                            {{l('TransactionNo')}}
+                                        </th>
+                                        <th style="width: 150px;" >
+                                            {{l('Customer')}}
+                                        </th>
+                                        <th style="width:150px;">
+                                            {{l('User')}}
+                                        </th>
+                                        <!--<th style="width: 10%;">
+                                            {{l('PaymentMethod')}}
+                                        </th>-->
+                                        <th style="width: 150px;">
+                                            {{l('Total')}}
+                                        </th>
+                                        <th style="width: 100px">{{l('Status')}}</th>
+                                        <th style="width: 100px">{{l('Paid')}}</th>
+                                      
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                    <tr style="background-color: #ffffff !important; border-bottom:solid 1px #F4F5FA  !important">
+                                        <td style="width: 40px;">
+                                            <a  *ngIf="canView" style="float: right;" href="javascript:;" (click)="close1(viewPointOfSale,record)" [routerLink]="['/app/main/point-of-sales/create',record.id]" >
+                                                <i class="icon-eye blue"></i>
+                                            </a>
+                                        </td>
+                                        <td style="width: 100px;">
+                                            <span class="ui-column-title"></span>
+                                            {{i + 1 + indexPage}}
+                                        </td>
+                                        <td style="width: 100px;">
+                                            <span class="ui-column-title"></span>
+                                            {{record.location.locationName}}
+                                        </td>
+                                        <td style="width: 150px">
+                                            <span class="ui-column-title">{{l('Date')}}</span>
+                                            {{record.date | date:'yyyy-M-dd h:mm:a'}}
+                                        </td>
+                                        <td style="width: 150px;">
+                                            <span class="ui-column-title"></span>
+                                            {{record.invoiceNo}}
+                                        </td>
+                                        <td style="width: 150px">
+                                            <span class="ui-column-title"></span>
+                                            {{record.customerName}}
+                                        </td>
+
+                                        <td style="width: 150px;">
+                                            <span class="ui-column-title"></span>
+                                            {{record.user.userName}}
+                                        </td>
+                                        <!--<td style="width: 10%;">
+                                            <span class="ui-column-title">{{l('PaymentMenthod')}}</span>
+                                            <span class="m-badge m-badge--wide default margin-left-0">
+                                                <span>{{l(record.paymentMethods[0])}}</span><br />
+                                            </span>
+                                            <ng-container *ngIf="record.paymentMethods.length > 1">
+                                                <span class="m-badge m-badge--wide default margin-left-0 cursor-pointer"
+                                                      [title]="nameValue(record.paymentMethods)">
+                                                    +{{record.paymentMethods.length - 1}}
+                                                </span>
+                                            </ng-container>
+                                        </td>-->
+                                        <td style="width: 150px;">
+                                            <span class="ui-column-title"></span>
+                                            {{record.total | numberFilter : true }}
+                                        </td>
+                                        <td style="width: 100px;"> 
+                                            <journal-color-status   [statusCode]="record.statusCode"
+                                                                    [showMore]="record.statusCode != 3 ? true : false">
+                                                                    </journal-color-status>
+                                        </td>
+
+                                        <td  style="width: 100px;">
+                                            <span class="ui-column-title">{{l('PaidStatusCode')}}</span>
+                                            <paid-color-status [paidStatusCode]="record.paidStatus"></paid-color-status>
+                                        </td>
+                                       
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage" let-columns>
+                                    <tr class="tr-color">
+                                        <td style="text-align:center"
+                                            [attr.colspan]="8">
+                                            {{l("NoData")}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </div>
+                </div>               
+                <div class="primeng-datatable-container">
+                    <div class="primeng-paging-container">
+                        <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                     #paginator
+                                     (onPageChange)="getLists($event)"
+                                     [totalRecords]="primengTableHelper.totalRecordsCount"
+                                     [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                        </p-paginator>
+                        <span class="total-records-count">
+                            {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                        </span>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

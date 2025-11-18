@@ -1,0 +1,133 @@
+<div class="row col-md-12" style="margin-bottom: 10px;">
+
+    <div class="col-md-9 col-ms-9" style="margin-right: 0px; padding-left: 5px; padding-right: 5px;">
+        <span class="row margin-top-5"
+            style="padding-left:40%;font-size:16px;font-weight:bold">{{l("AmountTendered")}}</span>
+        <div class="margin-top-10 text-center " style="background-color:#fff;width:97%; margin-left:5px">
+            <label class="text-center"
+                style="background-color:#fff;height: 16px;margin-top: 15px;margin-bottom: 25px;font-weight: bold; height: 35px;">
+                <span style="padding-right: 10px; font-size: 33px;">{{symbolCurrency}}</span><span
+                    style="font-size: 33px;">{{amountPay}}</span>
+            </label>
+        </div>
+
+        <div class="row" style="width: 105%;">
+            <div class=" col-12 margin-top-10" style="padding-left: 15px;padding-right: 0px; ">
+                <button class="btn buttonCustom btn-default" type="button" id="5" (click)="ChangeNumberOnText('5')">
+                    <span class="text-button">{{'5'}}</span>
+                </button>
+                <button class="btn buttonCustom btn-default" type="button" id="6" (click)="ChangeNumberOnText('6')">
+                    <span class="text-button">{{'6'}}</span>
+                </button>
+                <button class="btn buttonCustom btn-default" type="button" id="7" (click)="ChangeNumberOnText('7')">
+                    <span class="text-button">{{'7'}}</span>
+                </button>
+                <button class="btn buttonCustom btn-default" type="button" id="8" (click)="ChangeNumberOnText('8')">
+                    <span class="text-button">{{'8'}}</span>
+                </button>
+                <button class="btn buttonCustom btn-default" type="button" id="9" (click)="ChangeNumberOnText('9')">
+                    <span class="text-button">{{'9'}}</span>
+                </button>
+            </div>
+            <div class="col-12 margin-top-10" style="padding-left: 15px;padding-right: 0px; ">
+                <button class="btn buttonCustom btn-default" type="button" id="0" (click)="ChangeNumberOnText('0')">
+                    <span class="text-button">{{'0'}}</span>
+                </button>
+
+                <button class="btn buttonCustom btn-default" type="button" id="1" (click)="ChangeNumberOnText('1')">
+                    <span class="text-button">{{'1'}}</span>
+                </button>
+                <button class="btn buttonCustom btn-default" type="button" id="2" (click)="ChangeNumberOnText('2')">
+                    <span class="text-button">{{'2'}}</span>
+                </button>
+                <button class="btn buttonCustom btn-default" type="button" id="3" (click)="ChangeNumberOnText('3')">
+                    <span class="text-button">{{'3'}}</span>
+                </button>
+                <button class="btn buttonCustom btn-default" type="button" id="4" (click)="ChangeNumberOnText('4')">
+                    <span class="text-button">{{'4'}}</span>
+                </button>
+
+            </div>
+
+            <div class="col-12 margin-top-10" style="padding-left: 15px;padding-right: 0px;">
+
+
+                <button class="btn buttonCustom btn-default" type="button" id="dot"
+                    (click)="ChangeNumberOnText('dot');">
+                    <span class="text-button">{{'.'}}</span>
+                </button>
+                <button class="btn buttonCustom btn-default m--hidden-mobile" disabled
+                    style="background-color: transparent;" type="button">
+                </button>
+                <button class="btn buttonCustom btn-default m--hidden-mobile" disabled
+                    style="background-color: transparent;" type="button">
+                </button>
+                <button class="btn buttonCustom btn-default" type="button" id="c" (click)="ChangeNumberOnText('c')">
+                    <span class="text-button">{{'C'}}</span>
+                </button>
+                <button class="btn buttonCustom btn-default" type="button" id="Back"
+                    (click)="ChangeNumberOnText('back')">
+                    <i style="color: red;" class="icon-slice"></i>
+                </button>
+            </div>
+        </div>
+
+    </div>
+    <div class="col-3" style=" padding-left: 5px;padding-right: 5px;">
+        <div class="row" style="padding-left: 5px;">
+            <div class="col-12 margin-top-15"></div>
+            <div class="col-12 margin-top-10"></div>
+
+
+
+            <div class="col-12" style="padding-right: 0px;padding-left: 0px; padding-top: 10px;"
+                *ngFor="let ms of paymentMethods; trackBy: trackByFn ;let m = index; let first = first; ">
+                <button class="col-12" style="width: 85%; padding-top: 10px; padding-bottom: 10px;"
+                    [ngClass]="[ms.isDefault == true? 'btn btn-sm btn-primary' : 'btn btn-sm btn-default buttonDiscount']"
+                    id="ms__{{m}}" name="ms__{{m}}" (click)="paymentMethodClick(ms);" type="button">
+                    <span class="{{ms.icon}}" style="font-size: 18px;padding-right: 5px;"></span>
+                    <span style="font-size: 18px; font-weight: bold">{{ms.name}}</span>
+                </button>
+            </div>
+
+            <div class="col-12" style="padding-right: 0px;padding-left: 0px; padding-top: 10px;">
+                <button class="col-12 btn btn btn-sm btn-default buttonDiscount" style="width: 85%;  padding-top: 10px; padding-bottom: 10px;" type="button" (click)="applyCredit()">
+                    <span class="icon-credit-card" style="font-size: 18px; padding-right: 5px;"></span>
+                    <span style="font-size: 18px; font-weight: bold">{{l('StoreCredit')}}</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+<div class="row col-md-12 margin-top-10" style="margin-right: 0px;" style="padding-right: 0px; padding-top: 150x;">
+    <div class="row col-12" style=" padding-top: 150x;">
+        <div class="col-4" style="padding-left:10px">
+            <button class="btn btn-default btn-dm"
+                    style="width: 100%; font-size: 28px; color:rgba(112,112,112,1); background-color: rgb(225, 229, 236);height: 69px;"
+                    (click)="discardClick()">
+                {{l('Discard')}}
+            </button>
+        </div>
+
+        <div class="col-5" style="padding-right: 0px;">
+            <button class="btn btn-primary btn-dm" *ngIf="isCharge"
+                    style="width: 100%; font-size: 22px; font-weight: bold ; height: 69px;" (click)="checkOutClick()">
+                <span>{{l('CheckOut')}}</span>
+            </button>
+            <button class="btn btn-primary btn-dm" *ngIf="!isCharge"
+                    style="width: 97%; font-size: 22px; font-weight: bold ; height: 69px;" (click)="payMoreClick()">
+                <span>{{l('PayMore')}}</span>
+            </button>
+        </div>
+        <div class="col-3" style="padding-right: 0px;">
+            <button class="btn btn-danger btn-dm" [disabled]="isCharge || disabledOwe"
+                    style="width: 99%; font-size: 22px; font-weight: bold ; height: 69px;" (click)="oweClick()">
+                <span>{{l('Owe')}}</span>
+            </button>
+        </div>
+
+    </div>
+</div>
+<apply-credit #applyCreditModal (modalSave)="updateItem($event)"></apply-credit>

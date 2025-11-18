@@ -1,0 +1,182 @@
+<div bsModal #createModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #lockScheduleForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'CreateLockSchedule'" (cancel)="close(lockScheduleForm)"></header-modal>
+                <!--<div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("CreatePermissionLock")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="lockScheduleForm.controls.LotName.invalid">
+                                    {{l("LotNameIsRequired")}}
+                                </li>
+                                <li *ngIf="!model.locationId">
+                                    {{l("LocationIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>-->
+                <div class="m-content">
+
+
+                    <div class="row">
+
+                        <!--<div class="col-md-12">
+                            <div class="m-radio-inline">
+                                <label class="m-radio m-radio--solid">
+                                    <input type="radio"
+                                           name="scheduleType"
+                                           [value]="1"
+                                           [(ngModel)]="model.scheduleType">
+                                    {{l("Daily")}}
+                                    <span></span>
+                                </label>
+                                <label class="m-radio m-radio--solid">
+                                    <input type="radio"
+                                           [value]="2"
+                                           name="scheduleType"
+                                           [(ngModel)]="model.scheduleType">
+                                    {{l("Weekly")}}
+                                    <span></span>
+                                </label>
+                            </div>
+                        </div>-->
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="scheduleTime" class="form-control-label">
+                                    {{l("ScheduleTime")}}
+                                </label>
+                                <timepicker [(ngModel)]="date" name="scheduleTime"></timepicker>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-control-label">
+                                    {{l("LockDate")}}
+                                </label>
+                            </div>
+                            <div class="m-radio-inline">
+                                <label class="m-radio m-radio--solid">
+                                    <input type="radio"
+                                           name="scheduleDate"
+                                           [value]="1"
+                                           [(ngModel)]="model.scheduleDate">
+                                    {{l("Yesterday")}}
+                                    <span></span>
+                                </label>
+                                <label class="m-radio m-radio--solid">
+                                    <input type="radio"
+                                           [value]="2"
+                                           name="scheduleDate"
+                                           [(ngModel)]="model.scheduleDate">
+                                    {{l("Today")}}
+                                    <span></span>
+                                </label>
+                                <label class="m-radio m-radio--solid">
+                                    <input type="radio"
+                                           [value]="3"
+                                           name="scheduleDate"
+                                           [(ngModel)]="model.scheduleDate">
+                                    {{l("DaysBeforeYesterday")}}
+                                    <span></span>
+                                </label>
+                            </div>
+                            <div class="form-group" *ngIf="model.scheduleDate==3">
+                                <input class="form-control"
+                                       type="number"
+                                       required
+                                       min="1"
+                                       max="30"
+                                       name="daysBeforeYesterday"
+                                       [(ngModel)]="model.daysBeforeYesterday"
+                                       [placeholder]="l('Days')" />
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <p-table [scrollable]="true"
+                                     [scrollHeight]="'200px'"
+                                     [value]="transactionLockScheduleItems">
+                                <ng-template pTemplate="colgroup" let-columns>
+                                    <colgroup>
+                                        <col style="width:50px" />
+                                        <col />
+                                    </colgroup>
+                                </ng-template>
+                                <ng-template pTemplate="header" let-columns>
+                                    <tr>
+                                        <th style="width: 50px; text-align: center;">
+                                            <label class="m-checkbox">
+                                                <input type="checkbox"
+                                                       id="chkAll"
+                                                       class="md-check"
+                                                       [(ngModel)]="chkAll"
+                                                       name="chkAll"
+                                                       (ngModelChange)="chkAllChange($event)">
+                                                <span></span>
+                                            </label>
+                                        </th>
+                                        <th>
+                                            {{l("Transaction")}}
+                                        </th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body"
+                                             let-rowData
+                                             let-columns="columns"
+                                             let-rowIndex="rowIndex">
+                                    <tr>
+                                        <td style="width:50px; text-align: center;">
+
+                                            <label class="m-checkbox">
+                                                <input type="checkbox"
+                                                       id="chk{{rowIndex}}"
+                                                       class="md-check"
+                                                       [(ngModel)]="rowData.isCheck"
+                                                       (ngModelChange)="rowCheckChange(rowData, $event)"
+                                                       name="chk{{rowIndex}}">
+                                                <span></span>
+                                            </label>
+                                        </td>
+                                        <td>
+                                            {{rowData.transactionLockTypeName}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage">
+                                    <tr>
+                                        <td class="text-center" [attr.colspan]="4">
+                                            {{l("NoData")}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+
+                        <div class="clearfix"></div>
+
+                    </div>
+                </div>
+                <footer-modal (saveNew)="onSubmit(lockScheduleForm, true)"
+                              (saveClose)="onSubmit(lockScheduleForm, false)"
+                              [saving]="saving"
+                              [isCreate]="true"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

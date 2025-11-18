@@ -1,0 +1,184 @@
+<div [busyIf]="primengTableHelper.isLoading">
+
+    <div class="modal-header">
+        <h4 class="modal-title">
+            <span>{{l("ProductionPlan")}}</span>
+        </h4>
+        <button type="button" class="close" (click)="close()" [attr.aria-label]="l('Close')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="email" class="form-control-label">
+                        {{l("FromDate")}}<i class="required">*</i>
+                    </label>
+                    <div class="m-input-icon  m-input-icon--right">
+                        <corarl-date-picker [(date)]="fromDate"
+                                            [placeholder]="l('FromDate')"
+                                            required="required"></corarl-date-picker>
+                        <span class="m-input-icon__icon m-input-icon__icon--right">
+                            <span><i class="flaticon-calendar"></i></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="email" class="form-control-label">
+                        {{l("ToDate")}}
+                    </label>
+                    <div class="m-input-icon  m-input-icon--right">
+                        <corarl-date-picker [(date)]="toDate"
+                                            [placeholder]="l('ToDate')"></corarl-date-picker>
+                        <span class="m-input-icon__icon m-input-icon__icon--right">
+                            <span><i class="flaticon-calendar"></i></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="name" class="form-control-label">
+                        {{l("Location")}}
+                    </label>
+                    <location-combo [(selectedLocation)]="locationId" [clearable]="true"></location-combo>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="name" class="form-control-label">
+                        {{l("ProductionLine")}}
+                    </label>
+                    <production-line-combo [(selectedModel)]="productionLines" [isMultiple]="true" [clearable]="true"></production-line-combo>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group m-form__group mt-3">
+            <div class="input-group">
+                <input type="text" class="form-control"
+                       [placeholder]="l('Filter')"
+                       name="filter"
+                       (keydown.enter)="getLists(null)"
+                       [(ngModel)]="filter.filter" />
+                <span class="input-group-btn">
+                    <button (click)="getLists(null)" type="button" class="btn btn-primary">
+                        <i class="icon-search"></i>
+                    </button>
+                </span>
+            </div>
+        </div>
+
+        <div class="align-items-center primeng-datatable-container">
+            <div class="primeng-datatable-container table-responsive" [busyIf]="primengTableHelper.isLoading">
+                <p-table #dataTable
+                         (onLazyLoad)="getLists($event)"
+                         [value]="primengTableHelper.records"
+                         rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                         [scrollHeight]="innerHeight+'px'"
+                         [paginator]="false"
+                         [scrollable]="true"
+                         [lazy]="true"
+                         [responsive]="primengTableHelper.isResponsive">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th [style.width]="tableWidth.no">
+                                {{l('No')}}
+                            </th>
+                            <th [style.width]="tableWidth.documentNo" pSortableColumn="documentNo">
+                                {{l('DocumentNo')}}
+                                <p-sortIcon field="documentNo"></p-sortIcon>
+                            </th>
+                            <th [style.width]="tableWidth.reference">
+                                {{l('Reference')}}
+                            </th>
+                            <th [style.width]="tableWidth.startDate" pSortableColumn="startDate">
+                                {{l('StartDate')}}
+                                <p-sortIcon field="startDate"></p-sortIcon>
+                            </th>
+                            <th [style.width]="tableWidth.endDate" pSortableColumn="endDate">
+                                {{l('EndDate')}}
+                                <p-sortIcon field="endDate"></p-sortIcon>
+                            </th>
+                            <th [style.width]="tableWidth.location" pSortableColumn="locationName">
+                                {{l('Location')}}
+                                <p-sortIcon field="locationName"></p-sortIcon>
+                            </th>
+
+                            <th pSortableColumn="statusCode" [style.width]="tableWidth.status">
+                                {{l('Status')}}
+                                <p-sortIcon field="statusCode"></p-sortIcon>
+                            </th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                        <tr>
+                            <td [style.width]="tableWidth.no">
+                                <span class="ui-column-title">{{l('No')}}</span>
+                                {{i + 1 + indexPage}}
+                            </td>
+                            <td [style.width]="tableWidth.documentNo">
+                                <span class="ui-column-title">{{l('DocumentNo')}}</span>
+                                <span class="cursor-pointer m-link" (click)="select(record)">{{record.documentNo}}</span>
+                            </td>
+                            <td [style.width]="tableWidth.reference">
+                                <span class="ui-column-title">{{l('Reference')}}</span>
+                                {{record.reference}}
+                            </td>
+                            <td [style.width]="tableWidth.startDate">
+                                <span class="ui-column-title">{{l('StartDate')}}</span>
+                                {{record.startDate | date: formatDate}}
+                            </td>
+                            <td [style.width]="tableWidth.endDate">
+                                <span class="ui-column-title">{{l('EndDate')}}</span>
+                                {{record.endDate | date: formatDate}}
+                            </td>
+                            <td [style.width]="tableWidth.location">
+                                <span class="ui-column-title">{{l('Location')}}</span>
+                                {{record.locationName}}
+                            </td>
+                            <td [style.width]="tableWidth.status">
+                                <span class="ui-column-title">{{l('Status')}}</span>
+                                <span *ngIf="record.status == 1" class="m-badge m-badge--wide m-badge--success">{{l("Open")}}</span>
+                                <span *ngIf="record.status == 2" class="m-badge m-badge--wide m-badge--danger">{{l("Close")}}</span>
+                            </td>
+                        </tr>
+                    </ng-template>
+
+                    <ng-template pTemplate="emptymessage" let-columns>
+                        <tr class="tr-color">
+                            <td style="text-align:center"
+                                [attr.colspan]="7">
+                                {{l("NoData")}}
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+
+                <div class="primeng-paging-container">
+                    <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                 #paginator
+                                 (onPageChange)="getLists($event)"
+                                 [totalRecords]="primengTableHelper.totalRecordsCount"
+                                 [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                    </p-paginator>
+                    <span class="total-records-count">
+                        {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary pull-right" (click)="close()">
+            <i class="icon-close2"></i>
+            {{l('Close')}}
+        </button>
+    </div>
+
+</div>

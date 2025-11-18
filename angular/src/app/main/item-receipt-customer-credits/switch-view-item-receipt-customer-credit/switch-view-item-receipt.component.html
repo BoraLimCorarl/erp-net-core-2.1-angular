@@ -1,0 +1,815 @@
+<p-sidebar [(visible)]="display" [fullScreen]="true">
+    <div position="top" style="width: 100%; height: 100%">
+        <div class="margin-top-5">
+            <div class="col-md-11">
+                <span style="color:blue;font-weight:bold">{{l("BrowseItem")}}</span>
+            </div>
+            <div class="clearfix border-top-filter" style="padding :0px !important"></div>
+            <div class="filter-container">
+                <div class="col-md-12 filterPanding" [hidden]="IsReceiveFrom == true" style="padding-bottom:0px">
+                    <div class="row col-md-12 filterPanding" *ngIf="!moreSetting" style="padding-top:0px;padding-bottom:0px">
+                        <ng-container *ngFor="let x of properties; let i = index; trackBy: trackByFn">
+                            <div class="col-md-3 " *ngIf="x.isCheck">
+                                <div class="form-group m-form__group">
+                                    <ng-select [items]="x.items.value"
+                                               [multiple]="true"
+                                               name="propertyValueId_{{i}}"
+                                               bindLabel="value"
+                                               bindValue="id"
+                                               placeholder="{{x.items.name}}"
+                                               (change)="filterSubmit(false)"
+                                               [(ngModel)]="x.propertyValueIds">
+                                    </ng-select>
+                                </div>
+                            </div>
+                        </ng-container>
+                    </div>
+                </div>
+                <div class="col-md-12" [hidden]="IsReceiveFrom == true">
+                    <div class="form-group m-form__group">
+                        <div class="input-group">
+                            <input type="text" class="form-control"
+                                   [placeholder]="l('Filter')"
+                                   name="filter"
+                                   (keydown.enter)="filterSubmit(true)"
+                                   [(ngModel)]="model.filter" />
+                            <span class="input-group-btn" style="padding-right:5px;">
+                                <button (click)="filterSubmit(true)" type="button" class="btn btn-primary">
+                                    <i class="icon-search"></i>
+                                </button>
+                            </span>
+                            <button class="btn btn-primary"
+                                    (click)="card = !card; resetTable();"
+                                    type="button"
+                                    [title]="l('BrowseItem')">
+                                <i class="icon-server"></i>
+                            </button>
+                            <div class="btn-group" dropdown style="padding-left:5px;">
+                                <button dropdownToggle type="button" class=" btn btn-primary">
+                                    <i class="icon-filter"></i><span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"
+                                    *dropdownMenu>
+                                    <li class="paddingli">
+                                        <div *ngFor="let row of properties; let index = index">
+                                            <label class="m-checkbox" for="n_{{index}}">
+                                                <input type="checkbox"
+                                                       name="n_{{index}}"
+                                                       (change)="updateHeightContainer()"
+                                                       [(ngModel)]="row.isCheck"
+                                                       class="filled-in"
+                                                       id="n_{{index}}" />
+                                                <span></span>
+                                                {{l(row.items.name)}}
+                                            </label>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="btn-group" dropdown style="padding-left:5px;">
+                                <button dropdownToggle class="btn btn-primary">
+                                    <span *ngIf="AddFilter == 'LessSettings'"> <span class="icon-eye"></span></span>
+                                    <span *ngIf="AddFilter == 'MoreSettings'"> <span class="icon-eye-slash"></span></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right"
+                                    *dropdownMenu>
+                                    <li>
+                                        <a href="javascript:;" *ngIf="moreSetting" (click)="moreSetting = !moreSetting; AdvFlter(1);">
+                                            {{l('MoreSettings')}}
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="javascript:;" *ngIf="!moreSetting" (click)="moreSetting = !moreSetting; AdvFlter(2);">
+                                            {{l("LessSettings")}}
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12​​​" [hidden]="IsReceiveFrom == true">
+                <div class="col-md-12" [hidden]="card == true">
+                    <div class="align-items-center"
+                         [busyIf]="primengTableHelper.isLoading">
+                        <div class="primeng-datatable-container">
+                            <p-table #dataTable
+                                     (onLazyLoad)="getLists($event)"
+                                     [value]="itemLists"
+                                     rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                     [paginator]="false"
+                                     [scrollable]="true"
+                                     [scrollHeight]="innerHeightListItem +'px'"
+                                     [lazy]="true"
+                                     [responsive]="false">
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th [style.width]="tableWidth.no">
+                                            {{l('No')}}
+                                        </th>
+                                        <th [style.width]="tableWidth.no">
+                                        </th>
+                                        <th [style.width]="tableWidth.itemCode">
+                                            {{l('ItemCode')}}
+                                        </th>
+                                        <th [style.width]="tableWidth.itemName">
+                                            {{l('ItemName')}}
+                                        </th>
+                                        <th [style.width]="tableWidth.itemName" *ngIf="isAuto">
+                                            {{l('LotName')}}
+                                        </th>
+                                        <th [style.width]="tableWidth.itemName" *ngIf="isAuto">
+                                            {{l('Qty')}}
+                                        </th>
+                                        <th [style.width]="tableWidth.itemType">
+                                            {{l('ItemType')}}
+                                        </th>
+                                        <th [style.width]="tableWidth.costPrice">
+                                            {{l('SalePrice')}}
+                                        </th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                    <tr>
+                                        <td [style.width]="tableWidth.no">
+                                            <span class="ui-column-title"></span>
+                                            {{i + 1 + indexPage}}
+                                        </td>
+                                        <td [style.width]="tableWidth.no">
+                                            <label class="m-checkbox m-checkbox--single padding-left-5">
+                                                <input id="check_{{index}}"
+                                                       type="checkbox"
+                                                       [checked]="record.isCheck"
+                                                       [(ngModel)]="record.isCheck"
+                                                       (change)="addItemFromNone(record)"
+                                                       name="check_{{index}}">
+                                                <span></span>
+                                            </label>
+                                        </td>
+                                        <td [style.width]="tableWidth.itemCode">
+                                            <span class="ui-column-title"></span>
+                                            {{record.itemCode}}
+                                        </td>
+                                        <td [style.width]="tableWidth.itemName">
+                                            <span class="ui-column-title"></span>
+                                            {{record.itemName}}
+                                        </td>
+                                        <td [style.width]="tableWidth.itemName" *ngIf="isAuto">
+                                            <span class="ui-column-title"></span>
+                                            {{record.LotName}}
+                                        </td>
+                                        <td [style.width]="tableWidth.itemName" *ngIf="isAuto">
+                                            <span class="ui-column-title"></span>
+                                            {{record.QtyOnHand}}
+                                        </td>
+                                        <td [style.width]="tableWidth.itemType">
+                                            <span class="ui-column-title"></span>
+                                            {{record.itemType.name}}
+                                        </td>
+                                        <td [style.width]="tableWidth.costPrice">
+                                            <span class="ui-column-title"></span>
+                                            {{record.salePrice | numberFilter : true}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage" let-columns>
+                                    <tr class="tr-color">
+                                        <td style="text-align:center"
+                                            [attr.colspan]="8">
+                                            {{l("NoData")}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12" [hidden]="card == false">
+                    <div class="align-items-center primeng-datatable-container"
+                         [busyIf]="primengTableHelper.isLoading">
+                        <div class="primeng-datatable-container">
+                            <div [ngStyle]="{'overflow': 'auto', 'height': innerHeightListNoneItem +'px', 'width': '100%' }">
+                                <div *ngFor="let i of itemLists; trackBy: trackByFn">
+                                    <div class="box-card-item-none"
+                                         (click)="i.isCheck = !i.isCheck; addItemFromNone(i)"
+                                         [style.border]="i.isCheck ? '1px solid blue' : ''">
+                                        <div class="item-card cursor-pointer">
+                                            <img [src]="i.imageUrl | safeResourceUrl" alt="Blank Imge" style="width:100%;">
+                                            <div class="content">
+                                                <div title="{{i.itemName}}" class="multi-line-ellisis" style="-webkit-box-orient: vertical;">
+                                                    {{i.itemName}}
+                                                </div>
+                                                <div title="{{i.itemCode}}" class="zobookk-color">
+                                                    {{i.itemCode}}
+                                                </div>
+                                                <div title="{{i.LotName}}" *ngIf="isAuto" class="zobookk-color">
+                                                    {{i.LotName}} : {{i.QtyOnHand}}
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div *ngIf="itemLists.length <= 0">
+                                    <div class="tr-color">
+                                        <div style="text-align:center">
+                                            {{l("NoData")}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="primeng-datatable-container">
+                    <div class="primeng-paging-container">
+                        <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                     #paginator
+                                     (onPageChange)="getLists($event)"
+                                     [totalRecords]="primengTableHelper.totalRecordsCount"
+                                     [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                        </p-paginator>
+                        <span class="total-records-count">
+                            {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 row filterPanding" [hidden]="IsReceiveFrom == false">
+                <div class="col-md-5" style="padding-right: 15px; padding-left:15px" *ngIf="isItem == true">
+                    <div class="filter-containerMulti">
+                        <div class="col-md-12 row" *ngIf="!moreSetting" style="padding-left:0px;padding-right:0px;margin-right:0px;margin-right:0px; margin-left:0px">
+                            <ng-container *ngFor="let x of properties; let i = index; trackBy: trackByFn">
+                                <div class="col-md-4 " [hidden]="!x.isCheck" style="padding-right:0px; padding-left:5px">
+                                    <div class="form-group m-form__group">
+                                        <ng-select [items]="x.items.value"
+                                                   [multiple]="true"
+                                                   name="propertyValueId_{{i}}"
+                                                   bindLabel="value"
+                                                   bindValue="id"
+                                                   placeholder="{{x.items.name}}"
+                                                   (change)="filterSubmit(false)"
+                                                   [(ngModel)]="x.propertyValueIds">
+                                        </ng-select>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <div class="col-md-12" style="padding-left:0px; padding-top:10px;padding-right:0px">
+                            <div class="form-group m-form__group">
+                                <div class="input-group">
+                                    <input type="text" class="form-control"
+                                           [placeholder]="l('Filter')"
+                                           name="filter"
+                                           (keydown.enter)="filterSubmit(true)"
+                                           [(ngModel)]="model.filter" />
+                                    <span class="input-group-btn" style="padding-right:5px;">
+                                        <button (click)="filterSubmit(true)" type="button" class="btn btn-primary">
+                                            <i class="icon-search"></i>
+                                        </button>
+                                    </span>
+                                    <button class="btn btn-primary"
+                                            (click)="card = !card ; resetTableMulti();"
+                                            type="button"
+                                            [title]="l('BrowseItem')">
+                                        <i class="icon-server"></i>
+                                    </button>
+                                    <div class="btn-group" dropdown style="padding-left:5px;">
+                                        <button dropdownToggle type="button" class=" btn btn-primary">
+                                            <i class="icon-filter"></i><span class="caret"></span>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-right"
+                                            *dropdownMenu>
+                                            <li class="paddingli">
+                                                <div *ngFor="let row of properties; let index = index">
+                                                    <label class="m-checkbox" for="c_{{index}}">
+                                                        <input type="checkbox"
+                                                               name="c_{{index}}"
+                                                               [(ngModel)]="row.isCheck"
+                                                               (change)="updateHeightContainerMulti()"
+                                                               class="filled-in"
+                                                               id="c_{{index}}" />
+                                                        <span></span>
+                                                        {{l(row.items.name)}}
+                                                    </label>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="btn-group" dropdown style="padding-left:5px;">
+                                        <button dropdownToggle class="btn btn-primary">
+                                            <span *ngIf="AddFilter == 'LessSettings'"> <span class="icon-eye"></span></span>
+                                            <span *ngIf="AddFilter == 'MoreSettings'"> <span class="icon-eye-slash"></span></span>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-right"
+                                            *dropdownMenu>
+                                            <li>
+                                                <a href="javascript:;" *ngIf="moreSetting" (click)="moreSetting = !moreSetting; AdvFlter(1);">
+                                                    {{l('MoreSettings')}}
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="javascript:;" *ngIf="!moreSetting" (click)="moreSetting = !moreSetting; AdvFlter(2);">
+                                                    {{l("LessSettings")}}
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="align-items-center primeng-datatable-container"
+                         [busyIf]="primengTableHelper.isLoading" [hidden]="card == false">
+                        <div class="primeng-datatable-container">
+                            <div [ngStyle]="{'overflow': 'auto', 'height': innerHeightCardItem +'px', 'width': '100%' }">
+                                <div *ngFor="let i of itemLists; trackBy: trackByFn">
+                                    <div class="box-card-item-none"
+                                         (click)="i.isCheck = !i.isCheck;selectItem(i)"
+                                         [style.border]="i.isCheck ? '1px solid blue' : ''">
+                                        <div class="item-card cursor-pointer">
+                                            <img [src]="i.imageUrl | safeResourceUrl" alt="Blank Imge" style="width:100%;">
+                                            <div class="content">
+                                                <div title="{{i.itemName}}" class="multi-line-ellisis" style="-webkit-box-orient: vertical;">
+                                                    {{i.itemName}}
+                                                </div>
+                                                <div title="{{i.itemCode}}" class="zobookk-color">
+                                                    {{i.itemCode}}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div *ngIf="itemLists.length <= 0">
+                                    <div class="tr-color">
+                                        <div style="text-align:center">
+                                            {{l("NoData")}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div [hidden]="card == true">
+                        <div class="align-items-center primeng-datatable-container"
+                             [busyIf]="primengTableHelper.isLoading">
+                            <div class="primeng-datatable-container full-height">
+                                <p-table #dataTableFilterItem
+                                         (onLazyLoad)="getListsItem($event)"
+                                         [value]="itemLists"
+                                         rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                         [paginator]="false"
+                                         [scrollable]="true"
+                                         [scrollHeight]="innerHeightListItem  +'px'"
+                                         [lazy]="true"
+                                         [responsive]="false">
+                                    <ng-template pTemplate="header">
+                                        <tr>
+                                            <th [style.width]="tableWidth.no">
+                                            </th>
+                                            <th [style.width]="tableWidth.itemCode">
+                                                {{l('ItemCode')}}
+                                            </th>
+                                            <th [style.width]="tableWidth.itemName">
+                                                {{l('ItemName')}}
+                                            </th>
+                                            <th [style.width]="tableWidth.costPrice">
+                                                {{l('SalePrice')}}
+                                            </th>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                        <tr>
+                                            <td [style.width]="tableWidth.no">
+                                                <label class="m-checkbox m-checkbox--single padding-left-5">
+                                                    <input id="check_{{index}}"
+                                                           type="checkbox"
+                                                           [checked]="record.isCheck"
+                                                           [(ngModel)]="record.isCheck"
+                                                           (change)="selectItem(record)"
+                                                           name="check_{{index}}">
+                                                    <span></span>
+                                                </label>
+                                            </td>
+                                            <td [style.width]="tableWidth.itemCode">
+                                                <span class="ui-column-title"></span>
+                                                {{record.itemCode}}
+                                            </td>
+                                            <td [style.width]="tableWidth.itemName">
+                                                <span class="ui-column-title"></span>
+                                                {{record.itemName}}
+                                            </td>
+                                            <td [style.width]="tableWidth.costPrice">
+                                                <span class="ui-column-title"></span>
+                                                {{record.salePrice | numberFilter : true}}
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                    <ng-template pTemplate="emptymessage" let-columns>
+                                        <tr class="tr-color">
+                                            <td style="text-align:center"
+                                                [attr.colspan]="8">
+                                                {{l("NoData")}}
+                                            </td>
+                                        </tr>
+                                    </ng-template>
+                                </p-table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="primeng-datatable-container">
+                        <div class="primeng-paging-container">
+                            <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                         #paginatorFilterItem
+                                         (onPageChange)="getListsItem($event)"
+                                         [totalRecords]="primengTableHelper.totalRecordsCount"
+                                         [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                            </p-paginator>
+                            <span class="total-records-count">
+                                {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div [ngClass]="colsCss">
+                    <div class="row filter-containerMultiIssueReceipt " style="padding-right: 15px; padding-left:15px">
+                        <ng-container *ngFor="let x of issueFilter; let i = index; trackBy: trackByFn">
+                            <div class="col-md-12 row" *ngIf="x.isCheck == true && x.name == 'Date' && !moreSettingIssue " style="padding-bottom:0px; padding-right:0px">
+                                <div class="col-md-4 form-group m-form__group m-form__group" style="padding-left: 0px; padding-right:0px">
+                                    <ng-select [items]="dateLists"
+                                               bindLabel="label"
+                                               bindValue="value"
+                                               [clearable]="false"
+                                               [disabled]="disableDateRageSelected"
+                                               (change)="selectDate($event)"
+                                               placeholder="{{l('SelectDate')}}"
+                                               [(ngModel)]="selectDefaultDateName">
+                                    </ng-select>
+                                </div>
+                                <div class="col-md-4 form-group m-form__group m-form__group" style="padding-left: 5px; padding-right: 0px">
+                                    <input type="text"
+                                           class="form-control"
+                                           disabled
+                                           name="asOfToday"
+                                           [style.display]="selectDefaultDateName=='asOfToday' ? 'block' : 'none'"
+                                           [value]="l('AsOfToday')" />
+                                    <input type="text"
+                                           class="form-control"
+                                           disabled
+                                           name="asOf"
+                                           [style.display]="selectDefaultDateName=='asOf' ? 'block' : 'none'"
+                                           [value]="l('AsOf')" />
+                                    <div class="m-input-icon  m-input-icon--right"
+                                         [style.display]="selectDefaultDateName!='asOfToday' && selectDefaultDateName!='asOf' ? 'block' : 'none'">
+                                        <corarl-date-picker [(date)]="model.fromDate"
+                                                            [disabled]="selectDefaultDateName == 'custom'?false:true"
+                                                            (dateChange)="compareFromDate($event)"
+                                                            [placeholder]="l('FromDate')"></corarl-date-picker>
+                                        <span class="m-input-icon__icon m-input-icon__icon--right">
+                                            <span><i class="flaticon-calendar"></i></span>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 form-group m-form__group m-form__group" style="padding-left: 10px; padding-right: 0px">
+                                    <div class="m-input-icon  m-input-icon--right">
+                                        <corarl-date-picker [(date)]="model.toDate"
+                                                            [disabled]="selectDefaultDateName == 'custom' || selectDefaultDateName == 'asOf' ?false:true"
+                                                            (dateChange)="compareToDate($event)"
+                                                            [placeholder]="l('ToDate')"></corarl-date-picker>
+                                        <span class="m-input-icon__icon m-input-icon__icon--right">
+                                            <span><i class="flaticon-calendar"></i></span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4" *ngIf="x.isCheck == true && x.name == 'Lot' && !moreSettingIssue " style="padding-left:0px; padding-right:10px">
+                                <lot-combo [(selectedLot)]="model.lots" [isMultiple]="true" (selectedLotChange)="getLot($event)"></lot-combo>
+                            </div>
+                            <div class="col-md-4" *ngIf="x.isCheck == true && x.name == 'Location' && !moreSettingIssue " style="padding-left:0px;padding-right:3px">
+                                <location-combo [isActive]="undefined" [(selectedLocation)]="model.locations" [isMultiSelect]="true" (selectedLocationChange)="getLocation($event)"></location-combo>
+                            </div>
+                            <div class="col-md-4" *ngIf="x.isCheck == true && x.name == 'Customer' && !moreSettingIssue " style="padding-left:0px;padding-right:15px">
+                                <customer-combo [(selectedCustomer)]="model.customerList"
+                                                [isActive]="undefined"
+                                                [isMultiSelect]="true"
+                                                [locations]="model.locations ? model.locations : []"
+                                                (selectedCustomerChange)="selectedCusotmerChange($event)"></customer-combo>
+                            </div>
+                        </ng-container>
+                        <div class="col-md-12" style="padding-left:0px; padding-top:10px;padding-right:15px">
+                            <div class="form-group m-form__group">
+                                <div class="input-group">
+                                    <input type="text" class="form-control"
+                                           [placeholder]="l('Filter')"
+                                           name="filter"
+                                           (keydown.enter)="filterSubmitIssue(true)"
+                                           [(ngModel)]="filterItemIssueReceiptCredit.filter" />
+                                    <span class="input-group-btn" style="padding-right:5px;">
+                                        <button (click)="filterSubmitIssue(true)" type="button" class="btn btn-primary">
+                                            <i class="icon-search"></i>
+                                        </button>
+                                    </span>
+                                    <div class="btn-group" dropdown style="padding-left:5px;">
+                                        <button dropdownToggle type="button" class=" btn btn-primary">
+                                            <i class="icon-filter"></i><span class="caret"></span>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-right"
+                                            *dropdownMenu>
+                                            <li class="paddingli">
+                                                <div *ngFor="let row of issueFilter; let index = index">
+                                                    <label class="m-checkbox" for="g_{{index}}">
+                                                        <input type="checkbox"
+                                                               name="g_{{index}}"
+                                                               [(ngModel)]="row.isCheck"
+                                                               (change)="changeIsItem(row);updateHeightContainerMulti()"
+                                                               class="filled-in"
+                                                               id="g_{{index}}" />
+                                                        <span></span>
+                                                        {{l(row.title)}}
+                                                    </label>
+                                                </div>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    <div class="btn-group" dropdown style="padding-left:5px;">
+                                        <button dropdownToggle class="btn btn-primary">
+                                            <span *ngIf="AddFilterIssue == 'LessSettingsIssue'"> <span class="icon-eye"></span></span>
+                                            <span *ngIf="AddFilterIssue == 'MoreSettingsIssue'"> <span class="icon-eye-slash"></span></span>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-right"
+                                            *dropdownMenu>
+                                            <li>
+                                                <a href="javascript:;" *ngIf="moreSettingIssue" (click)="moreSettingIssue = !moreSettingIssue; AdvFlterAdvFlterIssue(1);">
+                                                    {{l('MoreSettings')}}
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="javascript:;" *ngIf="!moreSettingIssue" (click)="moreSettingIssue = !moreSettingIssue; AdvFlterAdvFlterIssue(2);">
+                                                    {{l("LessSettings")}}
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row col-md-12" style="padding-right:0px">
+                        <div [hidden]="this.receiveFrom != 14" class="col-md-12" style="padding-left:0px;padding-right:0px;">
+                            <div class="col-md-12 align-items-center  "
+                                 [busyIf]="primengTableHelper.isLoading" style="padding-left:0px;padding-right:0px;">
+                                <div class="primeng-datatable-container full-height2">
+
+                                    <p-table #dataTableItemIssue
+                                             (onLazyLoad)="getListItemReceiptCusotmerCredits($event)"
+                                             [value]="itemListsReceiptIssues"
+                                             rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                             [paginator]="false"
+                                             [scrollable]="true"
+                                             [scrollHeight]="innerHeightListItemIssue +'px'"
+                                             [lazy]="true"
+                                             [responsive]="false">
+                                        <ng-template pTemplate="header">
+                                            <tr>
+                                                <th [style.width]="tableWidth.no">
+                                                </th>
+                                                <th [style.width]="tableWidth.costPrice">
+                                                    {{l('Date')}}
+                                                </th>
+                                                <th [style.width]="tableWidth.itemType">
+                                                    {{l('CreditNo')}}
+                                                </th>
+                                                <th [style.width]="tableWidth.itemName">
+                                                    {{l('CustomerName')}}
+                                                </th>
+                                                <th [style.width]="tableWidth.itemCode">
+                                                    {{l('LocationName')}}
+                                                </th>
+                                                <th [style.width]="tableWidth.action">
+                                                    {{l('Count')}}
+                                                </th>
+
+                                                <th [style.width]="tableWidth.costPrice">
+                                                    {{l('Total')}}
+                                                </th>
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                            <tr>
+                                                <td [style.width]="tableWidth.no">
+                                                    <label class="m-checkbox m-checkbox--single padding-left-5">
+                                                        <input id="check_{{index}}"
+                                                               type="checkbox"
+                                                               [(ngModel)]="record.isCheck"
+                                                               (change)="selectItemReceiptCredit(record)"
+                                                               name="check_{{index}}">
+                                                        <span></span>
+                                                    </label>
+
+                                                </td>
+                                                <td [style.width]="tableWidth.costPrice">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.date  | date: formatDate}}
+                                                </td>
+                                                <td [style.width]="tableWidth.itemType">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.issueCreditNo}}
+                                                </td>
+                                                <td [style.width]="tableWidth.itemName">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.vendorName}}
+                                                </td>
+                                                <td [style.width]="tableWidth.itemCode">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.locationName}}
+                                                </td>
+                                                <td [style.width]="tableWidth.action">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.itemCount}}
+                                                </td>
+                                                <td [style.width]="tableWidth.costPrice">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.total}}
+                                                </td>
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="emptymessage" let-columns>
+                                            <tr class="tr-color">
+                                                <td style="text-align:center"
+                                                    [attr.colspan]="8">
+                                                    {{l("NoData")}}
+                                                </td>
+                                            </tr>
+                                        </ng-template>
+                                    </p-table>
+                                </div>
+                            </div>
+                            <div class="primeng-datatable-container">
+                                <div class="primeng-paging-container">
+                                    <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                                 #paginatorItemIssue
+                                                 (onPageChange)="getListItemReceiptCusotmerCredits($event)"
+                                                 [totalRecords]="totalCountIssue"
+                                                 [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                                    </p-paginator>
+                                    <span class="total-records-count">
+                                        {{l('TotalRecordsCount', totalCountIssue)}}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div [hidden]="this.receiveFrom != 11" class="col-md-12" style="padding-left:0px;padding-right:0px;">
+                            <div class="col-md-12 align-items-center "
+                                 [busyIf]="primengTableHelper.isLoading" style="padding-left:0px;padding-right:0px">
+                                <div class="primeng-datatable-container full-height2">
+                                    <p-table #dataTableItemReceipt
+                                             (onLazyLoad)="getListItemIssuesales($event)"
+                                             [value]="itemListsReceiptIssues"
+                                             rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                             [paginator]="false"
+                                             [scrollable]="true"
+                                             [scrollHeight]="innerHeightListItemIssue +'px'"
+                                             [lazy]="true"
+                                             [responsive]="false">
+                                        <ng-template pTemplate="header">
+                                            <tr>
+                                                <th [style.width]="tableWidth.no">
+                                                </th>
+                                                <th [style.width]="tableWidth.action">
+                                                    {{l('Date')}}
+                                                </th>
+                                                <th [style.width]="tableWidth.issueNO">
+                                                    {{l('IssueNo')}}
+                                                </th>
+                                                <th [style.width]="tableWidth.action">
+                                                    {{l('OrderNo')}}
+                                                </th>
+                                                <th [style.width]="tableWidth.orderReference">
+                                                    {{l('OrderReference')}}
+                                                </th>
+                                                <th [style.width]="tableWidth.batchNo" *ngIf="useBatchNo && hasItemFeatureTrackBatchs">
+                                                    {{l('BatchNo')}}
+                                                </th>
+                                                <th [style.width]="tableWidth.itemCode">
+                                                    {{l('ItemCode')}}
+                                                </th>
+                                                <th [style.width]="tableWidth.itemName">
+                                                    {{l('ItemName')}}
+                                                </th>
+
+                                                <th [style.width]="tableWidth.action">
+                                                    {{l('Qty')}}
+                                                </th>
+                                                <th [style.width]="tableWidth.action">
+                                                    {{l('Lot')}}
+                                                </th>
+
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                            <tr>
+                                                <td [style.width]="tableWidth.no">
+                                                    <label class="m-checkbox m-checkbox--single padding-left-5">
+                                                        <input id="check_itemReceipt_{{index}}"
+                                                               type="checkbox"
+                                                               [(ngModel)]="record.isCheck"
+                                                               (change)="selectItemIssueSales(record)"
+                                                               name="check_itemReceipt_{{index}}">
+                                                        <span></span>
+                                                    </label>
+
+                                                </td>
+                                                <td [style.width]="tableWidth.action">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.date  | date: formatDate}}
+                                                </td>
+                                                <td [style.width]="tableWidth.issueNO">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.receiptNo}}
+                                                </td>
+                                                <td [style.width]="tableWidth.action">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.orderNo}}
+                                                </td>
+                                                <td [style.width]="tableWidth.orderReference">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.orderRef}}
+                                                </td>
+                                                <td [style.width]="tableWidth.batchNo" *ngIf="useBatchNo && hasItemFeatureTrackBatchs">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.batchNumber}}
+                                                    <ng-container *ngIf="record.expirationDate">
+                                                        <br />
+                                                        <span class="m-badge m-badge--wide m-badge--warning" [title]="l('ExpirationDate')">EXP : {{record.expirationDate | date: formatDate}}</span>
+                                                    </ng-container>
+                                                </td>
+                                                <td [style.width]="tableWidth.itemCode">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.itemCode}}
+                                                </td>
+                                                <td [style.width]="tableWidth.itemName">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.itemName}}
+                                                </td>
+                                                <td [style.width]="tableWidth.action">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.qty}}
+                                                </td>
+                                                <td [style.width]="tableWidth.action">
+                                                    <span class="ui-column-title"></span>
+                                                    {{record.lotName}}
+                                                </td>
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="emptymessage" let-columns>
+                                            <tr class="tr-color">
+                                                <td style="text-align:center"
+                                                    [attr.colspan]="8">
+                                                    {{l("NoData")}}
+                                                </td>
+                                            </tr>
+                                        </ng-template>
+                                    </p-table>
+                                </div>
+                            </div>
+                            <div class="primeng-datatable-container">
+                                <div class="primeng-paging-container">
+                                    <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                                 #paginatorItemReceipt
+                                                 (onPageChange)="getListItemIssuesales($event)"
+                                                 [totalRecords]="totalCountIssue"
+                                                 [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                                    </p-paginator>
+                                    <span class="total-records-count">
+                                        {{l('TotalRecordsCount', totalCountIssue)}}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="clearfix border-top-filter"></div>
+            <div class="col-md-12">
+                <div class="text-right" style="float:right">
+                    <button class="btn btn-default" type="button" (click)="close()">
+                        <i class="icon-close"></i>
+                        {{l('Discard')}}
+                    </button>
+                    <button class="btn btn-primary" type="button" (click)="save()" [disabled]="isDisabled">
+                        <i class="icon-check"></i>
+                        {{l('Done')}}
+                    </button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</p-sidebar>

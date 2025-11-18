@@ -1,0 +1,156 @@
+<div bsModal #createModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #qcTestTemplateForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="l('CreateNew_',l('QCTestTemplate'))" (cancel)="close(qcTestTemplateForm)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!qcTestTemplateForm.valid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("CreateNew_", l("QCTestTemplate"))}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="qcTestTemplateForm.controls.name.invalid">
+                                    {{l("NameIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !qcTestTemplateForm.value.name && isSubmitted }">
+                        <label for="name" class="form-control-label">
+                            {{l("Name")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                               type="text"
+                               name="name"
+                               required
+                               [(ngModel)]="model.name"
+                               [placeholder]="l('EnterName')">
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <label>{{l("TestSource")}}</label>
+                    <div class="m-radio-inline">
+                        <label for="testSourceBoth" class="m-radio">
+                            <input id="testSourceBoth" name="testSource" [(ngModel)]="model.testSource" [value]="3" type="radio">
+                            {{l("Both")}}
+                            <span></span>
+                        </label>
+                        <label for="testSourceQCInspection" class="m-radio">
+                            <input id="testSourceQCInspection" name="testSource" [(ngModel)]="model.testSource" [value]="1" type="radio">
+                            {{l("QCInspection")}}
+                            <span></span>
+                        </label>
+                        <label for="testSourceLabTest" class="m-radio">
+                            <input id="testSourceLabTest" name="testSource" [(ngModel)]="model.testSource" [value]="2" type="radio">
+                            {{l("LabTest")}}
+                            <span></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="same-as mt-3">
+                        <label style="width:100%"
+                               class="m-checkbox">
+                            <input type="checkbox"
+                                   id="detailEntryRequired"
+                                   class="md-check"
+                                   [(ngModel)]="model.detailEntryRequired"
+                                   name="detailEntryRequired">
+                            <span></span>
+                            {{l('DetailEntryRequired')}}
+                        </label>
+                    </div>
+                </div>
+               
+                <div class="col-md-12" *ngIf="model.detailEntryRequired">
+                    <div class="item-back-ground p-2 flex justify-content-end">
+                        <div class="btn-group">
+                            <button class="btn btn-primary btn-sm" (click)="addParameter()">
+                                <i class="icon-plus"></i>
+                                {{l('Add')}}
+                            </button>
+                            <button class="btn btn-danger btn-sm" (click)="deleteAllParameters()">
+                                <i class="icon-trash"></i>
+                                {{l('ClearAll')}}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12" *ngIf="model.detailEntryRequired">
+                    <div class="form-group">
+                        <p-table [scrollable]="true"
+                                 [scrollHeight]="'200px'"
+                                 [value]="model.qcTestTemplateParameters">
+                            <ng-template pTemplate="colgroup" let-columns>
+                                <colgroup>
+                                    <col width="10%" />
+                                    <col width="80%" />
+                                    <col width="10%" />
+                                </colgroup>
+                            </ng-template>
+                            <ng-template pTemplate="header" let-columns>
+                                <tr>
+                                    <th width="10%">
+                                        {{l("No")}}
+                                    </th>
+                                    <th width="80%">
+                                        {{l("LimitReferenceNote")}}
+                                    </th>
+                                    <th width="10%">
+
+                                    </th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body"
+                                         let-rowData
+                                         let-columns="columns"
+                                         let-rowIndex="rowIndex">
+                                <tr>
+                                    <td class="text-center">
+                                        {{rowIndex + 1}}
+                                    </td>
+                                    <td>
+                                        <input type="text"
+                                               class="form-control"
+                                               [(ngModel)]="rowData.limitReferenceNoteOverride"
+                                               name="limitReferenceNoteOverride_{{rowIndex}}">
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="javascript:;" [title]="l('Delete')" (click)="removeParameter(rowIndex)">
+                                            <i class="icon-trash red"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="emptymessage" let-columns>
+                                <tr class="tr-color">
+                                    <td class="text-center" [attr.colspan]="3">
+                                        {{l("NoData")}}
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+                <footer-modal (saveNew)="onSubmit(qcTestTemplateForm, true)"
+                              (saveClose)="onSubmit(qcTestTemplateForm, false)"
+                              [saving]="saving"
+                              [isCreate]="true"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

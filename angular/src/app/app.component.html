@@ -1,0 +1,55 @@
+<div class="m-grid m-grid--hor m-grid--root m-page"
+    [ngClass]="{'subscription-bar-visible': subscriptionStatusBarVisible()}">
+    <!-- BEGIN: Header -->
+    <header-bar *ngIf="!installationMode" [(toggleMenuFooter)]="toggleMenuFooter"></header-bar>
+    <!-- END: Header -->
+    <!-- begin::Body -->
+    <div class="m-grid__item m-grid__item--fluid m-grid m-grid--ver-desktop m-grid--desktop m-body" *ngIf="!isExp">
+        <!-- BEGIN: Left Aside -->
+        <button *ngIf="ui.leftMenuUsed()"
+            class="m-aside-left-close m-aside-left-close--skin-{{s('App.UiManagement.Left.AsideSkin')}}"
+            id="m_aside_left_close_btn">
+            <i class="la la-close" [attr.aria-label]="l('Close')"></i>
+        </button>
+        <!--<div *ngIf="ui.leftMenuUsed()" class="m-grid__item m-aside-left m-aside-left--skin-{{s('App.UiManagement.Left.AsideSkin')}}">-->
+        <!-- BEGIN: Aside Menu -->
+        <side-bar-menu *ngIf="ui.leftMenuUsed()" [(toggleMenuFooter)]="toggleMenuFooter"></side-bar-menu>
+        <!-- END: Aside Menu -->
+        <!--</div>-->
+        <!-- END: Left Aside -->
+        <div class="m-grid__item m-grid__item--fluid m-wrapper">
+            <div class="alert alert-warning margin-left-15 margin-right-15 margin-top-15 warning-alert warning-alert-header" *ngIf="isTrail || showWarning">
+                <div class="flex flex-wrap justify-content-between m-portlet__head px-3">
+
+                    <div class="m-portlet__head-caption portlet-custom-header px-3">
+                        <div class="m-portlet__head-title">
+                            <div class="flex flex-wrap justify-content-between">
+                                <div class="flex pr-3">
+                                    <i class="icon-warning warning-icon"></i>
+                                </div>
+                                <div style="font-size: 15px;"><p class="bold margin-bottom-0">{{l('Warning')}}</p>
+                                   <span *ngIf="showWarning">{{l('MessageFreepackage')}}</span>
+                                   <span *ngIf="isTrail">{{l('MessageExpiredpackage')}}</span>
+                                </div>                                                         
+                            </div>                           
+                        </div>
+                    </div>
+                    <div class="flex align-items-center">
+                        <button type="button" class="btn btn-primary" (click)="upgrade()">
+                            <span> {{l("Upgrade")}}</span>
+                           <!-- <span *ngIf="isTrail"> {{l("Upgrade")}}</span> -->
+                           <!-- <span *ngIf="showWarning"> {{l("SubscriptNow")}}</span> -->
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <router-outlet></router-outlet>
+        </div>
+    </div>
+    <!-- end:: Body -->
+    <!-- begin::Footer -->
+    <!-- end::Footer -->
+</div>
+
+<commonLookupModal #userLookupModal (itemSelected)="chatBarComponent.addFriendSelected($event)"></commonLookupModal>
+<chat-bar #chatBarComponent *ngIf="!installationMode" [userLookupModal]="userLookupModal"></chat-bar>

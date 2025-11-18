@@ -1,0 +1,32 @@
+/* FONT PATH
+ * -------------------------- */
+
+@font-face {
+    font-family: 'Khmer OS Muol Light';
+    src: url('Khmer-OS-Muol-Light-Regular.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: Battambang;
+    src: url('Battambang-Regular.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Khmer OS Battambang';
+    src: url('KhmerOSBattambang-Regular.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: Moul;
+    src: url('Moul-Regular.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: Khmer;
+    src: url('Khmer-Regular.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: 'Khmer OS';
+    src: url('KhmerOS.ttf') format('truetype');
+}

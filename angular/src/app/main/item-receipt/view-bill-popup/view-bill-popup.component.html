@@ -1,0 +1,212 @@
+<div bsModal #viewBillItemModal="bs-modal"
+     (onShown)="onShown()" class="modal fade"
+     tabindex="-1" role="dialog"
+     aria-labelledby="viewBillItemModal"
+     aria-hidden="true"
+     [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form #viewBillItem="ngForm"
+                  autocomplete="off"
+                  class="form form-validation"
+                  role="form"
+                  [busyIf]="loading"
+                  novalidate>
+                <header-modal [title]="'ViewBill'"
+                              (cancel)="close(viewBillItem)"></header-modal>
+                <div class="col-md-12 margin-top-10">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <span for="name" class="control-label bold">
+                                    {{l("Vendor")}}:
+                                </span>
+                                {{model.vendor.vendorName}}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <div for="name" class="control-label bold">
+                                    {{l("BillNo")}}
+                                </div>
+                                <div>
+                                    {{model.billNo}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("BillDate")}}
+                                </label>
+                                <div>
+                                    {{model.date | date: formatDate}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Reference")}}
+                                </label>
+                                <div>{{model.reference}}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Currency")}}
+                                </label>
+                                <div>
+                                    {{currency}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr class="row" *ngIf="moreSetting" />
+                    <div class="row billing-shpping" *ngIf="moreSetting">
+                        <div class="col-md-6 row">
+                            <label class="col-md-12 bold">
+                                {{l('BillingAddress')}}
+                            </label>
+                            <div class="col-md-12">
+                                {{model.billingAddress.street}}, {{model.billingAddress.cityTown}},
+                                {{model.billingAddress.province}}, {{model.billingAddress.postalCode}},
+                                {{model.billingAddress.country}}
+                            </div>
+                        </div>
+                        <div class="col-md-6 row">
+                            <div class="col-md-12 bold">
+                                {{l('ShippingAddress')}}
+                            </div>
+                            <div class="col-md-12">
+                                {{model.shippingAddress.street}}, {{model.shippingAddress.cityTown}},
+                                {{model.shippingAddress.province}}, {{model.shippingAddress.postalCode}},
+                                {{model.shippingAddress.country}}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                    <hr class="row" />
+                    <!-- Item Info -->
+                    <div class="modal-header row">
+                        <h5 class="color-primary">
+                            <span>{{l('ItemInfo')}}</span>
+                        </h5>
+                        <div class="actions text-right margin-right-15">
+                            <a href="javascript:;" *ngIf="!moreSetting" (click)="moreSetting = !moreSetting">
+                                <i class="icon-settings"></i>
+                                {{l('MoreSettings')}}
+                            </a>
+                            <a href="javascript:;" *ngIf="moreSetting" (click)="moreSetting = !moreSetting">
+                                <i class="icon-settings"></i>
+                                {{l('LessSettings')}}
+                            </a>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped" [ngStyle]="{'table-layout': 'fixed', 'width': totalWidth + 'px'}">
+                            <thead>
+                                <tr>
+                                    <th width="{{hNo}}px">
+                                        {{l("No")}}
+                                    </th>
+                                    <th width="{{hItem}}px">
+                                        {{l("Item")}}
+                                    </th>
+                                    <th width="{{hDescription}}px">
+                                        {{l("Description")}}
+                                    </th>
+                                    <th width="{{hTax}}px">
+                                        {{l("Tax")}}
+                                    </th>
+                                    <th width="{{hQty}}px">
+                                        {{l("Qty")}}
+                                    </th>
+                                    <th width="{{hUnitCost}}px" *ngIf="canSeePrice">
+                                        {{l("UnitCost")}}
+                                    </th>
+                                    <th width="{{hDiscount}}px" *ngIf="canSeePrice">
+                                        {{l("Discount")}}
+                                    </th>
+                                    <th width="{{hTotal}}px" *ngIf="canSeePrice">
+                                        {{l("Total")}}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let v of model.billItems; let i = index; let first = first;">
+                                    <td>
+                                        {{i+1}}
+                                    </td>
+                                    <td>
+                                        {{v.item.itemName}}
+                                    </td>
+                                    <td>
+                                        {{v.description}}
+                                    </td>
+                                    <td>
+                                        {{v.tax.taxName}}
+                                    </td>
+                                    <td>
+                                        {{v.qty}}
+                                    </td>
+                                    <td *ngIf="canSeePrice">
+                                        {{v.unitCost | number}}
+                                    </td>
+                                    <td *ngIf="canSeePrice">
+                                        {{v.discountRate}}
+                                    </td>
+                                    <td *ngIf="canSeePrice">
+                                        {{v.total | number}}
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr *ngIf="canSeePrice">
+                                    <td colspan="7" class="text-right">
+                                        {{l("SubTotal")}}
+                                    </td>
+                                    <td>
+                                        {{model.subTotal | numberFilter : true}}
+                                    </td>
+                                </tr>
+                                <tr *ngIf="canSeePrice">
+                                    <td colspan="7" class="text-right">
+                                        {{l('Tax')}}
+                                    </td>
+                                    <td>
+                                        {{model.tax | numberFilter : true}}
+                                    </td>
+                                </tr>
+                                <tr *ngIf="canSeePrice">
+                                    <td colspan="7" class="text-right">
+                                        {{l('Total')}}
+                                    </td>
+                                    <td>
+                                        {{model.total | numberFilter : true}}
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <!-- Memo Info -->
+                    <div class="modal-header row">
+                        <h5 class="color-primary">
+                            <span>{{l('Memo')}}</span>
+                        </h5>
+                    </div>
+                    <div class="col-md-12 row">
+                        <div class="form-group">
+                            <p [innerHTML]="model.memo"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+            </form>
+        </div>
+    </div>
+</div>

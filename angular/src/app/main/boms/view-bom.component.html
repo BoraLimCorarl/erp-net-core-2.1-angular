@@ -1,0 +1,108 @@
+<div [busyIf]="loading">
+    <form #ViewBOMForm="ngForm" autocomplete="off" class="form form-validation m-form m-form--state" role="form"
+        novalidate *ngIf="active">
+        <div class="modal-header">
+            <h4 class="modal-title">           
+                <span>{{l("ViewBOM")}}</span>              
+            </h4>
+            <button type="button" class="close" (click)="close(ViewBOMForm)" [attr.aria-label]="l('Close')">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div class="modal-body">  
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <b>{{l("BOMName")}}:</b>                         
+                            <span>{{model.name}}</span>
+                        </div>                       
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <b>{{l("MainOutputItem")}}:</b>                          
+                            <span>{{model.itemName}}</span>
+                        </div>                       
+                    </div>                    
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <b>{{l("Qty")}}:</b>                         
+                            <span>{{model.qty}}</span>
+                        </div>                       
+                    </div>
+                    <div class="col-md-6">                    
+                        <div class="form-group">
+                            <b>{{l("Default")}}:</b>                         
+                            <span *ngIf="model.isDefault">Yes</span>
+                            <span *ngIf="!model.isDefault">No</span>
+                        </div>                       
+                    </div>   
+                </div>   
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <b>{{l("Description")}}:</b>                          
+                            <span>{{model.description}}</span>
+                        </div>   
+                    </div>
+                </div>
+                <div class="custom-tap">
+                    <span class="corarl-tap">
+                        {{l('ItemInfo')}}
+                    </span>                     
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="alert alert-warning" *ngIf="!model.bomItems || model.bomItems.length == 0">
+                            <span>{{l("NoData")}}</span>
+                        </div> 
+                        
+                        <div *ngIf="model.bomItems.length > 0">
+                            <div *ngFor="let v of model.bomItems;trackBy:trackByFn; let i = index; let first = first;"
+                                 class="form-group m-form__group row padding-bottom-0" style="padding-top: 0px;">
+                                <div class="no-padding-rigth col-md-3">                                                                    
+                                        <div class="form-group">
+                                            <label *ngIf="first" class="m--hidden-mobile bold">
+                                                {{l('ItemCode')}}
+                                            </label>
+                                            <label class="m--visible-mobile bold">
+                                                {{l('ItemCode')}}
+                                            </label>
+                                            <div>
+                                                {{v.itemCode ? v.itemCode : ""}}
+                                            </div>
+                                        </div>                                  
+                                </div>
+                                <div class="no-padding-rigth col-md-6">
+                                    <div class="form-group">
+                                        <label *ngIf="first" class="m--hidden-mobile">
+                                            {{l('ItemName')}}
+                                        </label>
+                                        <label class="m--visible-mobile">
+                                            {{l('ItemName')}}
+                                        </label>
+                                        <div>
+                                            {{v.itemName ? v.itemName : ""}}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="no-padding-rigth col-md-2">
+                                    <div class="form-group">
+                                        <label *ngIf="first" class="m--hidden-mobile">
+                                            {{l('Qty')}}
+                                        </label>
+                                        <label class="m--visible-mobile">
+                                            {{l('Qty')}}
+                                        </label>                                
+                                        <div>
+                                            {{v.qty ? v.qty : ""}}
+                                        </div>
+                                    </div>
+                                </div>                                                
+                                </div>
+                                <div class="clearfix"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>                               
+    </form>
+</div>

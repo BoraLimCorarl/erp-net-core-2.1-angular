@@ -1,0 +1,20 @@
+.property-box {
+    border: 1px solid #ddd;
+    padding: 10px;
+    margin: 6px 0 0 0;
+    border-left: 5px solid #4183c4 !important;
+}
+.property-box-active {
+    border: 1px solid #4183c4;
+}
+.trash-icon {
+    color: #337ab7;
+}
+.active-icon {
+    color: #ffffff;
+    background: #4183c4;
+    float: right;
+    margin-top: -15px;
+    margin-right: -14px;
+    border-radius: 100px;
+}

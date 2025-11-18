@@ -1,0 +1,17 @@
+<div [busyIf]="loading">
+
+    <form #shotCutItemForm="ngForm" autocomplete="off" class="form form-validation m-form m-form--state" role="form"
+        novalidate>
+        <div class="px-3">
+            <div style="text-align: center;padding-top: 15px;"><i class="icon-warning warning-icon" style="font-size: 80px;"></i></div>
+            <div class="message-box-header">{{headerTitle}}</div>          
+            <div class="message-box-body px-2">{{bodyTilte}}</div>
+        </div>
+        <br>
+        <div style="text-align: center;">
+            <button *ngIf="!isExp" class="btn btn-default"(click)="close()">{{l("Cancel")}}</button>
+            <button class="btn btn-primary" (click)="upgrade()">{{l("Upgrade")}}</button>
+        </div>
+        <br>
+    </form>
+</div>

@@ -1,0 +1,159 @@
+<div [@routerTransition]>
+    <div class="m-subheader">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("ViewGeneralJournal")}}</span>
+                </h3>
+            </div>
+            <div class="text-right">
+                <button *ngIf="canEdit" class="btn btn-primary"
+                        [routerLink]="['/app/main/general-journal/edit', model.id]">
+                    <i class="icon-note"></i>
+                    {{l('Edit')}}
+                </button>
+                <button *ngIf="canDelete" class="btn btn-danger"
+                        (click)="delete(model)">
+                    <i class="icon-trash"></i>
+                    {{l('Delete')}}
+                </button>
+                <button class="btn btn-primary" (click)="backToPrevious()">
+                    <i class="icon-action-undo"></i>
+                    {{l('Back')}}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <form #createJournalForm="ngForm"
+          [busyIf]="loading"
+          autocomplete="off"
+          class="form form-validation m-content"
+          role="form"
+          novalidate>
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption portlet-custom-header">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l('GeneralJournalInfo')}}
+                        <journal-color-status [statusCode]="model.status"></journal-color-status>
+                    </h5>
+                </div>
+            </div>
+            <div class="m-portlet__body">
+                <div class="">
+                    <div class="row">
+                        <div class="col-md-4 col-sm-4">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("Location")}}:
+                                </label>
+                                <span>
+                                    {{model.locationName}}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-4">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("JournalNo")}}:
+                                </label>
+                                <span>
+                                    {{model.journalNo}}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-4">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("Date")}}:
+                                </label>
+                                <span>
+                                    {{model.date | date: formatDate }}
+                                </span>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <!-- account Info -->
+                <div class="modal-header margin-bottom-15 row">
+                    <h5 class="color-primary">
+                        <span>{{l('AccountInfo')}}</span>
+                    </h5>
+                </div>
+                <div class="">
+                    <!-- account List -->
+                    <table class="table table-bordered table-bordered table-striped">
+                        <thead>
+                            <tr>
+                                <th width="5%">
+                                    {{l('No')}}
+                                </th>
+                                <th>
+                                    {{l('Account')}}
+                                </th>
+                                <th>
+                                    {{l('Description')}}
+                                </th>
+                                <th>
+                                    {{l('Debit')}}
+                                </th>
+                                <th>
+                                    {{l('Credit')}}
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let v of model.journalItems; let i = index;">
+                                <td>
+                                    {{i+1}}
+                                </td>
+                                <td>
+                                    {{v.account?.accountName}}
+                                </td>
+                                <td>
+                                    {{v.description}}
+                                </td>
+                                <td>
+                                    {{v.debit | number}}
+                                </td>
+                                <td>
+                                    {{v.credit | number}}
+                                </td>
+                            </tr>
+                            <tr *ngIf="!model.journalItems || model.journalItems.length == 0">
+                                <td colspan="5">{{l("NoData")}}</td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="text-right">
+                                    {{l('Total')}}
+                                </td>
+                                <td class="background-yellow">
+                                    {{model.debit | numberFilter : true}}
+                                </td>
+                                <td class="background-green">
+                                    {{model.credit | numberFilter : true}}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="form-group m-form__group row">
+                        <div class="col-md-12">
+                            <b>{{l('Memo')}}:</b> <span [innerHtml]="model.memo ? model.memo : 'N/A'"></span>
+                        </div>
+                    </div>
+                    <!--<div class="form-group m-form__group row">
+                        <div class="col-md-12 margin-bottom-15">
+                            <footer-save (cancel)="close(createJournalForm)"></footer-save>
+                        </div>
+                    </div>-->
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm($event)"></confirm-popup>
+<confirm-password-popup #confirmPasswordPopupModal (onSubmit)="confirmPassword($event)"></confirm-password-popup>

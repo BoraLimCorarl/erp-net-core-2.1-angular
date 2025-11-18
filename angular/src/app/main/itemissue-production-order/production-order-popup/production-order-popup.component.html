@@ -1,0 +1,164 @@
+<div bsModal #viewProductionOrderModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="transferOrderModalModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form #productionOrderModal="ngForm"
+                  autocomplete="off"
+                  class="form form-validation"
+                  role="form"
+                  [busyIf]="loading"
+                  novalidate>
+                <header-modal [title]="'ViewProductionOrder'" (cancel)="close(productionOrderModal)"></header-modal>
+                <div class="col-md-12 margin-top-10">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("ProductionNo")}}:
+                                </label>
+                                {{model.productionNo}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("ProductionProcess")}}:
+                                </label>
+                                {{model.productionProcess?.processName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("ProductionAccount")}}:
+                                </label>
+                                {{model.productionAccount?.accountName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Reference")}}:
+                                </label>
+                                {{model.reference}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="email" class="control-label bold">
+                                    {{l("Date")}}:
+                                </label>
+                                {{model.date | date : formatDate}}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Transfer From Info -->
+                    <div class="modal-header row">
+                        <h5 class="color-primary">
+                            <span>{{l('ProductionFromInfo')}}</span>
+                        </h5>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Location")}}:
+                                </label>
+                                {{model.fromLocation?.locationName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Class")}}:
+                                </label>
+                                {{model.fromClass?.className}}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Transfer To Info -->
+                    <div class="modal-header row">
+                        <h5 class="color-primary">
+                            <span>{{l('ProductionToInfo')}}</span>
+                        </h5>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Location")}}:
+                                </label>
+                                {{model.toLocation?.locationName}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="name" class="control-label bold">
+                                    {{l("Class")}}:
+                                </label>
+                                {{model.toClass?.className}}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Item Info -->
+                    <div class="modal-header row">
+                        <h5 class="color-primary">
+                            <span>{{l('ItemInfo')}}</span>
+                        </h5>
+                    </div>
+                    <div class="margin-top-15">
+                        <table class="table table-bordered table-striped" [ngStyle]="{'table-layout': 'fixed'}">
+                            <thead>
+                                <tr>
+                                    <th width="5%">
+                                        {{l("No")}}
+                                    </th>
+                                    <th width="45%">
+                                        {{l("Item")}}
+                                    </th>
+                                    <th width="40%">
+                                        {{l("Description")}}
+                                    </th>
+                                    <th width="10%">
+                                        {{l("Qty")}}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let v of model.rawMaterialItems; let i = index; let first = first;">
+                                    <td>
+                                        {{i+1}}
+                                    </td>
+                                    <td>
+                                        {{v.item.itemName}}
+                                    </td>
+                                    <td>
+                                        {{v.description}}
+                                    </td>
+                                    <td>
+                                        {{v.unit}}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- Memo Info -->
+                    <div class="modal-header row">
+                        <h5 class="color-primary">
+                            <span>{{l('Memo')}}</span>
+                        </h5>
+                    </div>
+                    <div class="col-md-12 row">
+                        <div class="form-group">
+                            <p [innerHTML]="model.memo"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+                <footer-modal [isUpdate]="false"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>
+

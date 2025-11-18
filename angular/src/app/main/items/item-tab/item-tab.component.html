@@ -1,0 +1,48 @@
+<div [@routerTransition] class="m-content">
+
+    <div class="custom-tap">
+        <span class="corarl-tap"
+              [ngClass]="{'tap-active' : activeTap == 'itemList'}"
+              (click)="tabClick('itemList')"
+              *ngIf="canViewList">
+            {{l('Items')}}
+        </span>
+        <span class="corarl-tap"
+              [ngClass]="[activeTap == 'itemProperties' ? 'tap-active' : '']"
+              (click)="tabClick('itemProperties')"
+              *ngIf="canViewProperties">
+            {{l('Properties')}}
+        </span>
+        <span class="corarl-tap"
+              [ngClass]="[activeTap == 'bomList' ? 'tap-active' : '']"
+              (click)="tabClick('bomList')">
+            {{l('BOM')}}
+        </span>
+
+        <span class="corarl-tap"
+            [ngClass]="[activeTap == 'itemCodeFormulaList' ? 'tap-active' : '']"
+            (click)="tabClick('itemCodeFormulaList')"
+            *ngIf="canViewCodeFormulaList">
+            {{l('ItemSetting')}}
+         </span>
+      
+
+    </div>
+    <div [ngSwitch]="activeTap">
+        <div *ngSwitchCase="'itemList'">
+            <app-items></app-items>
+        </div>
+        <div *ngSwitchCase="'itemProperties'">
+            <app-item-properties></app-item-properties>
+        </div>      
+        <div *ngSwitchCase="'bomList'">         
+            <app-boms></app-boms>
+        </div>
+
+        <div *ngSwitchCase="'itemCodeFormulaList'">
+            <item-code-formula></item-code-formula>
+        </div>
+
+    </div>
+
+</div>

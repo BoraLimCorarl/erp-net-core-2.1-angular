@@ -1,0 +1,179 @@
+<div bsModal #createModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form #locationForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'CreateNewLocation'" (cancel)="close(locationForm)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!locationForm.valid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("CreateNewLocation")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="locationForm.controls.LocationName.invalid">
+                                    {{l("LocationNameIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !locationForm.value.LocationName && isSubmitted }">
+                        <label for="name" class="form-control-label">
+                            {{l("LocationName")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                               type="text"
+                               name="LocationName"
+                               required
+                               [(ngModel)]="model.locationName"
+                               [placeholder]="l('EnterLocationName')">
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="name" class="form-control-label">
+                            {{l("PhoneNumber")}}
+                        </label>
+                        <input #nameInput class="form-control"
+                               type="text"
+                               name="PhoneNumber"
+                               [(ngModel)]="model.phoneNumber"
+                               [placeholder]="l('PhoneNumber')">
+                    </div>
+                </div>
+                <!--<div class="col-md-12">
+        <label style="width:100%" class="m-checkbox m-checkbox--solid m-checkbox--single m-checkbox--brand">
+            <input type="checkbox"
+                   id="useSameAs"
+                   class="md-check"
+                   [(ngModel)]="model.locationParent"
+                   name="useSameAs">
+            <span></span>
+            {{l('ParentLocation')}}
+        </label>
+    </div>
+    <div class="col-md-12" *ngIf="model.locationParent">
+        <div class="form-group">
+            <label for="name" class="control-label">
+                {{l("ParentLocation")}}
+            </label>
+            <location-combo [(selectedLocation)]="model.parentLocationId" [placeholder]="textPlaceholder"></location-combo>
+        </div>
+    </div>-->
+                <div class="clearfix"></div>
+                <div class="form-group col-md-12">
+                    {{l("Member")}}
+                </div>
+                <div class="form-group col-md-12">
+                    <div class="m-radio-inline">
+                        <label class="m-radio m-radio--solid">
+                            <input type="radio"
+                                   name="viewType"
+                                   [value]="1"
+                                   [(ngModel)]="model.member">
+                            {{l("All")}}
+                            <span></span>
+                        </label>
+                        <label class="m-radio m-radio--solid">
+                            <input type="radio"
+                                   [value]="2"
+                                   name="viewType"
+                                   [(ngModel)]="model.member">
+                            {{l("User")}}
+                            <span></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-12" *ngIf="model.member == 2">
+                    <div class="item-back-ground">
+                        <div class="form-group m-form__group row col-md-12">
+                            <div class="col-md-6 form-group">
+                                <member-combo [(selectedMember)]="userGroup" (selectedMemberChange)="selectedMember($event)"></member-combo>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="btn-group">
+                                    <button class="btn btn-primary btn-sm" (click)="addUserGroups()">
+                                        <i class="icon-plus"></i>
+                                        {{l('AddMember')}}
+                                    </button>
+                                    <button class="btn btn-danger btn-sm" (click)="deleteAllUserGroups()">
+                                        <i class="icon-trash"></i>
+                                        {{l('ClearAllMember')}}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12" *ngIf="model.member == 2">
+                    <div class="form-group">
+                        <p-table [scrollable]="true"
+                                 [scrollHeight]="'200px'"
+                                 [value]="model.locationUserItems">
+                            <ng-template pTemplate="colgroup" let-columns>
+                                <colgroup>
+                                    <col width="7%"/>
+                                    <col width="88%"/>
+                                    <col width="5%"/>
+                                </colgroup>
+                            </ng-template>
+                            <ng-template pTemplate="header" let-columns>
+                                <tr>
+                                    <th width="7%">
+                                        {{l("No")}}
+                                    </th>
+                                    <th width="88%">
+                                        {{l("UserName")}}
+                                    </th>
+                                    <th width="5%">
+
+                                    </th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body"
+                                         let-rowData
+                                         let-columns="columns"
+                                         let-rowIndex="rowIndex">
+                                <tr>
+                                    <td>
+                                        {{rowIndex + 1}}
+                                    </td>
+                                    <td>
+                                        {{rowData.userName}}
+                                    </td>
+                                    <td>
+                                        <a href="javascript:;" [title]="l('Delete')" (click)="removeUserGroup(rowIndex)">
+                                            <i class="icon-trash red"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="emptymessage" let-columns>
+                                <tr class="tr-color">
+                                    <td class="text-center" [attr.colspan]="3">
+                                        {{l("NoData")}}
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                    </div>
+                </div>
+                <footer-modal (saveNew)="onSubmit(locationForm, true)"
+                              (saveClose)="onSubmit(locationForm, false)"
+                              [saving]="saving"
+                              [isCreate]="true"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

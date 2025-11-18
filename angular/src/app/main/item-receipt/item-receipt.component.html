@@ -1,0 +1,348 @@
+<div [@routerTransition] class="m-subheader">
+    <div class="margin-top-15 margin-bottom-15"> </div>
+
+    <!-- Search Section-->
+    <filter-saction #filterSaction
+                    [(display)]="display"
+                    (submitChange)="filterSubmit($event)"
+                    [filterText]="filter.filter"
+                    [displayDateFilter]="displayDateFilter"
+                    [selectDefaultDateName]="selectDefaultDateName"
+                    [displayVendorFilter]="displayVendorFilter"
+                    [displayUserFilter]="true"
+                    [displayItemFilter]="displayItemFilter"
+                    [displayAccountFilter]="displayAccountFilter"                  
+                    [displayLocationFilter]="true"
+                    [displayListForItemReceipt]="true"
+                    [fromDate]="filter?.fromDate"
+                    [toDate]="filter?.toDate"
+                    [displayInventoryTransactionTypeFilter]="true"
+                    [inventoryTransactionTypes]="[1,2,3,4,5,6,14,15]"
+                    [disableToDate]="disableToDate"
+                    [disableFromDate]="disableFromDate"></filter-saction>
+
+    <div class="m-portlet">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption portlet-custom-header">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text m--font-brand">
+                        <span>{{l('ItemReceipts')}}</span>
+                    </h3>
+                </div>
+                <div class="margin-top-button-list">
+                    <button type="button"
+                            (click)="display = true"
+                            class="btn btn-primary"
+                            [title]="l('Filter')">
+                        <i class="icon-filter"></i>
+                    </button>&nbsp;
+                    <div class="btn-group dropdown" dropdown
+                         *ngIf="canCreate || canCreateTransfer || canCreateAdjustment || canCreateOther || canCreateCustomerCredit">
+                        <button dropdownToggle class="dropdown-toggle btn btn-primary">
+                            <i class="fa fa-cog"></i><span class="caret"></span>
+                            {{l("ItemReceipt")}}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right"
+                            *dropdownMenu>
+                            <li *ngIf="canCreate">
+                                <a [routerLink]="['/app/main/item-receipts/create']">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateNewItemReceipt')}}
+                                </a>
+                            </li>
+                            <!-- <li *ngIf="canCreateTransfer">
+                                <a [routerLink]="['/app/main/item-receipt-transfers/create']">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateNewItemReceiptTransfer')}}
+                                </a>
+                            </li> -->
+                            <li *ngIf="canCreateAdjustment">
+                                <a [routerLink]="['/app/main/item-receipt-adjustments/create']">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateNewItemReceiptAdjustment')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canCreateOther">
+                                <a [routerLink]="['/app/main/item-receipt-others/create']">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateNewItemReceiptOther')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canCreateCustomerCredit">
+                                <a [routerLink]="['/app/main/item-receipt-customer-credit/create']">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateNewItemReceiptCustomerCredit')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canCreateProduction">
+                                <a [routerLink]="['/app/main/item-receipt-productions/create']">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateNewItemReceiptProduction')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canImportItemReceiptOther || canImportItemReceiptAdjustment || canExportItemReceiptOther || canExportItemReceiptAdjustment"><hr /></li>
+                            <li *ngIf="canImportItemReceiptOther">
+                                <a (click)="importExcel()" href="javascript:;">
+                                    <i class="flaticon-download"></i>
+                                    {{l("ImportExcelItemReceiptOther")}}
+                                </a>
+                            </li>
+
+                            <li *ngIf="canImportItemReceiptAdjustment">
+                                <a (click)="importExcelForAdjustment()" href="javascript:;">
+                                    <i class="flaticon-download"></i>
+                                    {{l("ImportExcelItemReceiptAdjustment")}}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="m-portlet__body" [busyIf]="primengTableHelper.isLoading">
+            <!-- BEGIN PORTLET-->
+            <div class="row align-items-center">
+                <div class="primeng-datatable-container table-responsive">
+                    <p-table #dataTable
+                             (onLazyLoad)="getLists($event)"
+                             [value]="primengTableHelper.records"
+                             rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                             [paginator]="false"
+                             [lazy]="true"
+                             [scrollable]="true"
+                             [scrollHeight]="innerHeight+'px'"
+                             [responsive]="primengTableHelper.isResponsive">
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th [style.width]="tableWidth.action">{{l('Actions')}}</th>
+                                <th [style.width]="tableWidth.no">
+                                    {{l('No')}}
+                                </th>
+                                <th pSortableColumn="date" [style.width]="tableWidth.date">
+                                    {{l('TransactionDate')}}
+                                    <p-sortIcon field="date"></p-sortIcon>
+                                </th>
+                                <th pSortableColumn="typeName" [style.width]="tableWidth.type">
+                                    {{l('Type')}}
+                                    <p-sortIcon field="typeName"></p-sortIcon>
+                                </th>
+                                <th pSortableColumn="journalNo" [style.width]="tableWidth.transactionNo">
+                                    {{l('TransactionNo')}}
+                                    <p-sortIcon field="journalNo"></p-sortIcon>
+                                </th>                              
+                                <th  [style.width]="tableWidth.transactionNo">
+                                    {{l('Reference')}}
+                                 
+                                </th>
+                                <th [style.width]="tableWidth.vendor">
+                                    {{l('Partner')}}
+                                </th>
+                                <th [style.width]="tableWidth.location">
+                                    {{l('Location')}}
+                                </th>
+                                <th pSortableColumn="total" *ngIf="canSeePrice" [style.width]="tableWidth.total">
+                                    {{l('Total')}}
+                                    <p-sortIcon field="total"></p-sortIcon>
+                                </th>
+                                <th [style.width]="tableWidth.user">
+                                    {{l('User')}}
+                                </th>
+                                <th pSortableColumn="status" [style.width]="tableWidth.status">
+                                    {{l('Status')}}
+                                    <p-sortIcon field="status"></p-sortIcon>
+                                </th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                            <tr>
+                                <td [style.width]="tableWidth.action">
+                                    <span class="ui-column-title width-110">{{l('Actions')}}</span>
+                                    <div class="btn-group dropdown" dropdown>
+                                        <button dropdownToggle class="dropdown-toggle btn btn-xs btn-primary">
+                                            <i class="fa fa-cog"></i><span class="caret"></span>
+                                        </button>
+                                        <ul class="dropdown-menu" *dropdownMenu>
+                                            <li>
+                                                <a *ngIf="record.type == 3" [routerLink]="['/app/main/item-receipts/detail/', record.id]">
+                                                    <i class="icon-eye"></i>
+                                                    {{l('View')}}
+                                                </a>
+                                                <a *ngIf="record.type == 11" [routerLink]="['/app/main/item-receipt-adjustments/detail/', record.id]">
+                                                    <i class="icon-eye"></i>
+                                                    {{l('View')}}
+                                                </a>
+                                                <a *ngIf="record.type == 10" [routerLink]="['/app/main/item-receipt-transfers/detail/', record.id]">
+                                                    <i class="icon-eye"></i>
+                                                    {{l('View')}}
+                                                </a>
+                                                <a *ngIf="record.type == 12" [routerLink]="['/app/main/item-receipt-others/detail/', record.id]">
+                                                    <i class="icon-eye"></i>
+                                                    {{l('View')}}
+                                                </a>
+                                                <a *ngIf="record.type == 13" [routerLink]="['/app/main/item-receipt-customer-credit/detail/', record.id]">
+                                                    <i class="icon-note icons"></i>
+                                                    {{l('View')}}
+                                                </a>
+                                                <a *ngIf="record.type == 23" [routerLink]="['/app/main/item-receipt-productions/detail/', record.id]">
+                                                    <i class="icon-note icons"></i>
+                                                    {{l('View')}}
+                                                </a>                                               
+                                                <a *ngIf="record.type == 19"
+                                                   [routerLink]="['/app/main/physical-count/view-item-receipt/', record.id]">
+                                                    <i class="icon-note icons"></i>
+                                                    {{l('View')}}
+                                                </a>
+                                            </li>
+                                            <li *ngIf="canEdit && record.status != 3">
+                                                <a *ngIf="record.type == 3" [routerLink]="['/app/main/item-receipts/edit/', record.id]">
+                                                    <i class="icon-note icons"></i>
+                                                    {{l('Edit')}}
+                                                </a>
+                                                <a *ngIf="record.type == 11" [routerLink]="['/app/main/item-receipt-adjustments/edit/', record.id]">
+                                                    <i class="icon-note icons"></i>
+                                                    {{l('Edit')}}
+                                                </a>
+                                                <a *ngIf="record.type == 10" [routerLink]="['/app/main/item-receipt-transfers/edit/', record.id]">
+                                                    <i class="icon-note icons"></i>
+                                                    {{l('Edit')}}
+                                                </a>
+                                                <a *ngIf="record.type == 12" [routerLink]="['/app/main/item-receipt-others/edit/', record.id]">
+                                                    <i class="icon-note icons"></i>
+                                                    {{l('Edit')}}
+                                                </a>
+                                                <a *ngIf="record.type == 13" [routerLink]="['/app/main/item-receipt-customer-credit/edit/', record.id]">
+                                                    <i class="icon-note icons"></i>
+                                                    {{l('Edit')}}
+                                                </a>
+                                                <a *ngIf="record.type == 23" [routerLink]="['/app/main/item-receipt-productions/edit/', record.id]">
+                                                    <i class="icon-note icons"></i>
+                                                    {{l('Edit')}}
+                                                </a>
+                                            </li>
+                                            <li *ngIf="canDelete && record.status != 3 && record.type != 19">
+                                                <a href="javascript:;" (click)="delete(record, i)">
+                                                    <i class="icon-trash icons"></i>
+                                                    {{l('Delete')}}
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </td>
+                                <td [style.width]="tableWidth.no">
+                                    <span class="ui-column-title width-110">{{l('No')}}</span>
+                                    {{i + 1 + indexPage}}
+                                </td>
+                                <td [style.width]="tableWidth.date">
+                                    <span class="ui-column-title width-110">{{l('TransactionDate')}}</span>
+                                    <span> {{record.date | date: formatDate}}</span>
+                                    <br class="m--hidden-mobile" />
+                                    <span class="m-badge margin-left-0 m-badge--wide default">{{record.creationTimeIndex}}</span>  
+                                </td>
+                                <td [style.width]="tableWidth.type">
+                                    <span class="ui-column-title width-110">{{l('Type')}}</span>
+                                    <span>{{l(record.typeName)}}</span><br class="m--hidden-mobile" />
+                                    <span class="m-badge margin-left-0 m-badge--wide default margin-right-10">{{record.journalTransactionTypeName}}</span> 
+                                    <!-- <span>
+                                        <span>{{l(record.typeName)}}</span><br class="m--hidden-mobile" />
+                                        <span *ngIf="record.type == 10" class="m-badge margin-left-0 m-badge--wide default margin-right-10">
+                                            {{l("Transfer")}}
+                                        </span>
+                                        <span *ngIf="record.type == 11" class="m-badge margin-left-0 m-badge--wide default margin-right-10">
+                                            {{l("Adjustment")}}
+                                        </span>
+                                        <span *ngIf="record.type == 12" class="m-badge margin-left-0 m-badge--wide default margin-right-10">
+                                            {{l("Other")}}
+                                        </span>
+                                        <span *ngIf="record.type == 13"class="m-badge m-badge--wide default margin-left-0">
+                                            {{l("SaleReturn")}}
+                                        </span>
+                                        <span *ngIf="record.type == 3" class="m-badge margin-left-0 m-badge--wide default margin-right-10">
+                                            {{l("Purchase")}}
+                                        </span>
+                                        <span *ngIf="record.type == 19" class="m-badge margin-left-0 m-badge--wide default margin-right-10">
+                                            {{l("PhysicalCount")}}
+                                        </span>
+                                        <span *ngIf="record.type == 23" class="m-badge margin-left-0 m-badge--wide default margin-right-10">
+                                            {{l("Production")}}
+                                        </span>
+                                    </span> -->
+                                </td>
+                                <td [style.width]="tableWidth.transactionNo">
+                                    <span class="ui-column-title width-110">{{l('TransactionNo')}}</span>
+                                    <span>
+                                        <span>{{record.journalNo}}</span><br class="m--hidden-mobile" />
+                                        <span class="m-badge m-badge--wide default margin-left-0" *ngIf="record.accountName && canViewAccount">{{record.accountName}}</span>
+                                    </span>
+                                </td>
+                            
+                                <td [style.width]="tableWidth.transactionNo">
+                                    <span class="ui-column-title width-110">{{l('Reference')}}</span>
+                                    {{record.reference}}
+                                </td>
+                                <td [style.width]="tableWidth.vendor">
+                                    <span class="ui-column-title width-110">{{l('Partner')}}</span>
+                                    <span>
+                                        <span>{{record.vendor != null ? record.vendor.vendorName : record.customer?.customerName}}</span>
+                                        <br class="m--hidden-mobile" />
+                                        <span class="m-badge m-badge--wide default margin-left-0" *ngIf="record.vendor != null">{{l("Vendor")}}</span>
+                                        <span class="m-badge m-badge--wide default margin-left-0" *ngIf="record.customer != null">{{l("Customer")}}</span>
+                                        <span *ngIf="record.customer == null && record.vendor == null">{{l("NA")}}</span>
+                                    </span>
+                                </td>
+                                <td [style.width]="tableWidth.location">
+                                    <span class="ui-column-title width-110">{{l('Location')}}</span>
+                                    {{record.locationName}}
+                                </td>
+                                <td *ngIf="canSeePrice" [style.width]="tableWidth.total">
+                                    <span class="ui-column-title width-110">{{l('Total')}}</span>
+                                    {{record.total | numberFilter: true}}
+                                </td>
+                                <td [style.width]="tableWidth.user">
+                                    <span class="ui-column-title width-110">{{l('User')}}</span>
+                                    {{record.user.userName}}
+                                    <br class="m--hidden-mobile" />
+                                    <span class="m-badge margin-left-0 m-badge--wide default">{{record.creationTime | date: defaultDateTimeFormat}}</span>  
+                                </td>
+                                <td [style.width]="tableWidth.status">
+                                    <span class="ui-column-title width-110">{{l('Status')}}</span>
+                                    <journal-color-status [statusCode]="record.status"
+                                                          [showMore]="record.status != 3 ? true : false"
+                                                          (voidEvent)="updateToVoid(record, i)"
+                                                          (draftEvent)="updateToDraft(record, i)"
+                                                          (publishEvent)="updateToPublish(record, i)"
+                                                          [canDraft]="canDraft && record.isCanVoidOrDraftOrClose"
+                                                          [canVoid]="canVoid && record.isCanVoidOrDraftOrClose"
+                                                          [canPublish]="canPublish"></journal-color-status>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage" let-columns>
+                            <tr class="tr-color">
+                                <td style="text-align:center"
+                                    [attr.colspan]="9">
+                                    {{l("NoData")}}
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+
+                    <div class="primeng-paging-container">
+                        <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                     #paginator
+                                     (onPageChange)="getLists($event, true)"
+                                     [totalRecords]="primengTableHelper.totalRecordsCount"
+                                     [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                        </p-paginator>
+                        <span class="total-records-count">
+                            {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm($event)"></confirm-popup>
+<confirm-password-popup #confirmPasswordPopupModal (onSubmit)="confirmPassword($event)"></confirm-password-popup>
+<import-excel-item-receipt-order-modal #uploadModal (modalSave)="getLists()"></import-excel-item-receipt-order-modal>
+<import-excel-item-receipt-adjustment-modal #uploadModelForAdjustment (modalSave)="getLists()"></import-excel-item-receipt-adjustment-modal>

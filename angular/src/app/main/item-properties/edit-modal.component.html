@@ -1,0 +1,108 @@
+<div bsModal #editModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #propertyForm="ngForm"
+                  [formGroup]="form"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state">
+                <header-modal [title]="'UpdateProperty'"
+                              (cancel)="close(propertyForm)"></header-modal>
+                <div class="modal-body modal-body-overflow">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger" *ngIf="!form.valid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("UpdateProperty")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="isFieldValid('name')">
+                                    {{l("PropertyTitleIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="form-group" [ngClass]="displayFieldCss('name')">
+                        <label for="name" class="form-control-label">
+                            {{l("PropertyTitle")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                               type="text" name="name"
+                               [(ngModel)]="model.name"
+                               formControlName="name"
+                               [placeholder]="l('EnterPropertyTitle')">
+                    </div>
+                    <div class="form-group">
+                        <div class="same-as">
+                            <label style="width:100%"
+                                   class="m-checkbox">
+                                <input type="checkbox"
+                                       id="isUnit"
+                                       class="md-check"
+                                       [(ngModel)]="model.isUnit"
+                                       formControlName="isUnit"
+                                       (ngModelChange)="useIsUnitChange(model.isUnit)"
+                                       name="isUnit">
+                                <span></span>
+                                {{l('IsUnit')}}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="same-as">
+                            <label style="width:100%"
+                                   class="m-checkbox">
+                                <input type="checkbox"
+                                       id="isItemGroup"
+                                       class="md-check"
+                                       [(ngModel)]="model.isItemGroup"
+                                       formControlName="isItemGroup"
+                                       (ngModelChange)="useIsItemGroupChange(model.isItemGroup)"
+                                       name="isItemGroup">
+                                <span></span>
+                                {{l('IsItemGroup')}}
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" *ngIf="hasProductionFeature">
+                        <div class="same-as">
+                            <label style="width:100%"
+                                   class="m-checkbox">
+                                <input type="checkbox"
+                                       id="isStandardCostGroup"
+                                       class="md-check"
+                                       [(ngModel)]="model.isStandardCostGroup"
+                                       formControlName="isStandardCostGroup"
+                                       (ngModelChange)="isStandardCostGroupChange($event)"
+                                       name="isStandardCostGroup">
+                                <span></span>
+                                {{l('IsStandardCostGroup')}}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="same-as">
+                            <label style="width:100%"
+                                   class="m-checkbox">
+                                <input type="checkbox"
+                                       id="isRequired"
+                                       class="md-check"
+                                       [(ngModel)]="model.isRequired"
+                                       formControlName="isRequired"
+                                       name="isRequired">
+                                <span></span>
+                                {{l('Required')}}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit()"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

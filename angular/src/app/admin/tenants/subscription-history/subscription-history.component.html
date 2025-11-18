@@ -1,0 +1,165 @@
+<div [@routerTransition]>
+    <div class="m-subheader ">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto col-xs-6">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("SubscriptionHistory")}}</span>
+                </h3>
+            </div>
+        </div>
+    </div>
+    <div class="m-content">
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__body">
+                <div class="m-form m-form--label-align-right">
+                    <form (submit)="getSubsriptionHistory()" autocomplete="off">
+                        <div class="form-body">
+
+                            <div class="row m--margin-bottom-10">
+                                <div class="col-xl-6">
+                                    <label for="Active">{{l('Tenant')}}</label>
+                                    <tenant-api-client-combo [(selectedTenant)]="filters.tenantIds" [isMultiple]="true"
+                                                             (selectedTenantChange)="search()" [clearable]="true"></tenant-api-client-combo>
+                                </div>
+
+                                <div class="col-xl-6 text-right">
+                                    <button name="RefreshButton" class="btn btn-primary" (click)="search()">
+                                        <i class="fa fa-refresh"></i>
+                                        {{l('Refresh')}}
+                                    </button>
+                                </div>
+
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="row align-items-center">
+                    <!--<Primeng-TurboTable-Start>-->
+                    <div class="primeng-datatable-container" [busyIf]="primengTableHelper.isLoading">
+                        <p-table #dataTable (onLazyLoad)="getSubsriptionHistory($event)"
+                            [value]="primengTableHelper.records"
+                            rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                            [paginator]="false"
+                            [lazy]="true"
+                            [scrollable]="true"
+                            ScrollWidth="100%"
+                            [responsive]="primengTableHelper.isResponsive">
+                            <ng-template pTemplate="header">
+                                <tr>
+                                    <th style="width: 250px;">{{l('Tenant')}}</th>
+                                    <th   style="width: 120px;" pSortableColumn="startDate">{{l('StartDate')}}
+                                        <p-sortIcon field="startDate"></p-sortIcon>
+                                    </th>
+                                    <th pSortableColumn="endate"  style="width: 120px;">
+                                        {{l('EndDate')}}
+                                        <p-sortIcon field="endate"></p-sortIcon>
+                                    </th>
+                                    <th style="width: 120px;" pSortableColumn="invoiceDate">
+                                        {{l('InvoiceDate')}}
+                                        <p-sortIcon field="invoiceDate"></p-sortIcon>
+                                    </th>
+
+                                    <th style="width: 250px;">
+                                        {{l('EditionName')}}
+                                    </th>
+                                    <th style="width: 150px;">
+                                        {{l('Package')}}
+                                    </th>
+
+                                    <th style="width: 100px;">
+                                        {{l('PackagePrice')}}
+                                    </th>
+                                    <th  style="width: 50px;">
+                                        {{l('IsTrail')}}
+                                    </th>
+                                    <th style="width: 100px;">
+                                        {{l('Discount')}}
+                                    </th>
+                                    <th style="width: 100px;">
+                                        {{l('Deduction')}}
+                                    </th>
+                                    <th style="width: 150px;">
+                                        {{l('TotalPrice')}}
+                                    </th>
+                                    <th  style="width: 100px;">
+                                        {{l('Type')}}
+                                    </th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-record="$implicit">
+                                <tr>
+                                    <td style="width: 250px;">
+                                        <span class="ui-column-title">{{l('Tenant')}}</span>
+                                        {{record.tenantName}}
+                                    </td>
+                                    <td  style="width: 120px;">
+                                        <span class="ui-column-title">{{l('StartDate')}}</span>
+                                        {{record.startDate | date: formatDate}}
+                                    </td>
+                                    <td  style="width: 120px;">
+                                        <span class="ui-column-title">{{l('Endate')}}</span>
+                                        {{record.endate | date: formatDate}}
+                                    </td>
+                                    <td style="width: 120px;">
+                                        <span class="ui-column-title">{{l('InvoiceDate')}}</span>
+                                        {{record.invoiceDate | date: formatDate}}
+                                    </td>
+                                    <td style="width: 250px;">
+                                        <span class="ui-column-title">{{l('EditionName')}}</span>
+                                        {{record.editionName}}
+                                    </td>
+
+                                    <td style="width: 150px;">
+                                        <span class="ui-column-title">{{l('Package')}}</span>
+                                        {{record.package}}
+                                    </td>
+
+                                    <td style="width: 100px;">
+                                        <span class="ui-column-title">{{l('PackagePrice')}}</span>
+                                        {{record.packagePrice}}
+                                    </td>
+                                    <td style="width: 50px;">
+                                        <span class="ui-column-title">{{l('IsTrail')}}</span>
+                                        {{record.isTrail}}
+                                    </td>
+                                    <td style="width: 100px;">
+                                        <span class="ui-column-title">{{l('Discount')}}</span>
+                                        {{record.discount}}
+                                    </td>
+                                    <td style="width: 100px;">
+                                        <span class="ui-column-title">{{l('Deduction')}}</span>
+                                        {{record.upgradeDeduction}}
+                                    </td>
+                                    <td  style="width: 150px;">
+                                        <span class="ui-column-title">{{l('TotalPrice')}}</span>
+                                        {{record.totalPrice}}
+                                    </td>
+                                    <td  style="width: 100px;">
+                                        <span class="ui-column-title">{{l('SubscriptionType')}}</span>
+                                        {{record.subscriptionType}}
+
+                                    </td>
+
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                        <div class="primeng-no-data" *ngIf="primengTableHelper.totalRecordsCount == 0">
+                            {{l('NoData')}}
+                        </div>
+                        <div class="primeng-paging-container">
+                            <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}" #paginator
+                                (onPageChange)="getSubsriptionHistory($event)"
+                                [totalRecords]="primengTableHelper.totalRecordsCount"
+                                [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                            </p-paginator>
+                            <span class="total-records-count">
+                                {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

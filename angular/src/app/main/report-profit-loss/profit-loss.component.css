@@ -1,0 +1,47 @@
+.noStyleUl {
+    margin-left: 100px;
+    margin-right: 100px;
+    list-style: none;
+    width: 1200px;
+}
+.noStyleUl ul {
+    margin-left: 100px
+}
+ul > li {
+    clear: both;
+    list-style: none;
+}
+.subAccount900px {
+    width: 800px;
+    float: left;
+}
+.subAccount100px {
+    width: 200px;
+    float: left;
+}
+.subAccountautowidth {
+    width: auto;
+    float: left;
+}
+
+.subAccountautowidth940px {
+    width: 840px;
+    float: left;
+}
+.subAccountautowidth980px {
+    width: 880px;
+    float: left;
+}
+.line {
+    width: 180px;
+    border-color: black;
+    margin-top: 0px;
+    margin-bottom: 0px;
+}
+
+.line-percentag {
+    width: 70px;
+    border-color: black;
+    margin-top: 0px;
+    margin-bottom: 0px;
+}

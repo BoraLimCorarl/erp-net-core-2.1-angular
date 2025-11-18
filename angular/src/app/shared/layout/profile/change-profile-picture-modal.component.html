@@ -1,0 +1,45 @@
+<div bsModal #changeProfilePictureModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="editItemModa" aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content" [busyIf]="loading">
+            <form #changeProfilePictureModalForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation"
+                  role="form"
+                  *ngIf="active"
+                  novalidate>
+                <header-modal [title]="'ChangeProfilePicture'"
+                              (cancel)="closeForm(changeProfilePictureModalForm)"></header-modal>
+                <div class="col-md-12">              
+                    <div class="row border-bottom">
+                        <div class="col-12" style="text-align: center;">
+                            <div class="form-group">
+                                <label class="form-control-label">
+                                    {{l("Profile")}}
+                                </label>
+                                <div>
+                                    <img [src]="blankItemImageUrl"
+                                         alt="ProfilePicture"
+                                         style="margin: 10px 0px; max-height: 140px; max-width: 140px;"                                    
+                                         id="editImage"
+                                         #editImage />
+                                    <input type="file" name="image" accept="image/*" style="display:none;" #editImageFile (change)="fileChange(editImage,$event)" />
+                                </div>
+                                <button type="button" class="btn btn-primary" (click)="editImageFile.click()" style="padding:3px 15px; margin-bottom: 6px;">
+                                    <i class="icon-camera"></i> {{l("ChooseImage")}}
+                                </button>
+                            </div>
+                        </div>                      
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+                
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="save(changeProfilePictureModalForm)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,455 @@
+<div bsModal #viewModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" [busyIf]="loading">
+            <form #itemForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'ItemInfo'"
+                              (cancel)="close(itemForm)"></header-modal>
+                <div class="col-md-12">
+                    <div class="row border-bottom">
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label class="form-control-label">
+                                    {{l("ItemImage")}}
+                                </label>
+                                <div>
+                                    <img [src]="blankItemImageUrl"
+                                         alt="Image"
+                                         style="margin: 10px 0px; max-height: 140px; max-width: 140px;"
+                                         [ngClass]="{border:!model.imageId}"
+                                         id="image" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <b>{{l("ItemCode")}}:</b>
+                                {{model.itemCode}}
+                            </div>
+                            <div class="form-group">
+                                <b>{{l("ItemName")}}:</b>
+                                {{model.itemName}}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <b>{{l("ItemType")}}:</b>
+                                {{model.itemType?.name}}
+                            </div>
+                            <div class="form-group" *ngIf="model.itemType?.displayInventoryAccount" [hidden]="!hasAccountingFeature">
+                                <b>{{l("InventoryAccount")}}:</b>
+                                {{model.inventoryAccount.accountName}}
+                            </div>
+                        </div>
+                        <div class="col-md-6" *ngIf="model.itemType?.displaySubItem">                       
+                            <span class="form-group">
+                                <label class="m-checkbox">
+                                    <input type="checkbox"
+                                           id="showSubItems"
+                                           class="md-check"
+                                           [(ngModel)]="model.showSubItems"
+                                           name="showSubItems"
+                                           disabled>
+                                    <span></span>
+                                    {{l('DisplaySubitemsInInvoice')}}
+                                </label>
+                            </span>
+                        </div>
+                       
+                        <div class="col-md-12 description-footer">
+                            <div class="form-group">
+                                <b>{{l("Description")}}:</b>
+                                <div [innerHTML]="model.description"></div>
+                            </div>                            
+                        </div>
+                    </div>
+                </div>
+
+                <div class="custom-tap col-md-12">
+                    <span class="corarl-tap"
+                          [ngClass]="[activeTap == 1 ? 'tap-active' : '']"
+                          (click)="activeTap = 1">
+                        {{l('PropertiesInfo')}}
+                    </span>
+                    <span class="corarl-tap"
+                          [ngClass]="[activeTap == 2 ? 'tap-active' : '']"
+                          (click)="activeTap = 2">
+                        {{l('Setting')}}
+                    </span>
+                    <span class="corarl-tap"
+                          [ngClass]="[activeTap == 3 ? 'tap-active' : '']"
+                          (click)="activeTap = 3">
+                        {{l('Share')}}
+                    </span>
+                    <span class="corarl-tap" *ngIf="model.itemType?.displayInventoryAccount"
+                          [ngClass]="[activeTap == 4 ? 'tap-active' : '']"
+                          (click)="activeTap = 4">
+                        {{l('DefaultLot')}}
+                    </span>
+                    <!-- <span class="corarl-tap" *ngIf="model.itemType?.displaySubItem"
+                          [ngClass]="[activeTap == 5 ? 'tap-active' : '']"
+                          (click)="activeTap = 5">
+                        {{l('SubItemInfo')}}
+                    </span> -->
+                    <span class="corarl-tap" *ngIf="model.itemType?.displayPurchase"
+                          [ngClass]="[activeTap == 6 ? 'tap-active' : '']"
+                          (click)="activeTap = 6">
+                        {{l('OtherInfo')}}
+                    </span>
+                </div>
+
+                <ng-container *ngIf="activeTap == 3">
+                    <div class="form-group col-md-12">
+                        <div class="m-radio-inline margin-bottom-15">
+                            <label class="m-radio m-radio--solid">
+                                <input type="radio"
+                                       name="viewType"
+                                       [value]="1"
+                                       [(ngModel)]="model.member">
+                                {{l("All")}}
+                                <span></span>
+                            </label>
+                            <label class="m-radio m-radio--solid">
+                                <input type="radio"
+                                       [value]="2"
+                                       name="viewType"
+                                       [(ngModel)]="model.member">
+                                {{l("Group")}}
+                                <span></span>
+                            </label>
+                        </div>
+                        <div *ngIf="model.member == 2">
+                            <p-table [scrollable]="true"
+                                     [scrollHeight]="'350px'"
+                                     [value]="model.userGroups">
+                                <ng-template pTemplate="colgroup" let-columns>
+                                    <colgroup>
+                                        <col width="7%" />
+                                        <col width="70%" />
+                                    </colgroup>
+                                </ng-template>
+                                <ng-template pTemplate="header" let-columns>
+                                    <tr>
+                                        <th width="7%">
+                                            {{l("No")}}
+                                        </th>
+                                        <th width="70%">
+                                            {{l("GroupName")}}
+                                        </th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body"
+                                             let-rowData
+                                             let-columns="columns"
+                                             let-rowIndex="rowIndex">
+                                    <tr>
+                                        <td>
+                                            {{rowIndex + 1}}
+                                        </td>
+                                        <td>
+                                            {{rowData.userGroupName}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage">
+                                    <tr>
+                                        <td class="text-center" [attr.colspan]="2">
+                                            {{l("NoData")}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </div>
+                </ng-container>
+                <!-- repeat the properties list -->
+                <ng-container *ngIf="activeTap == 1">
+                    <div class="row col-md-12 margin-top-15" style="min-height: 100px;">
+                        <ng-container *ngIf="model.properties && model.properties.length">
+                            <div *ngFor="let x of model.properties; let i = index;">
+                                <div class="form-group">
+                                    <div class="col-md-12">
+                                        <b>{{x.property?.name}}: </b>
+                                        {{x.propertyValue?.value ? x.propertyValue.value : 'N/A'}}
+                                    </div>
+                                </div>
+                            </div>
+                        </ng-container>
+                    </div>
+                    
+                </ng-container>
+
+                <ng-container *ngIf="activeTap == 2">
+                    <!--- barcode--->
+                    <div class="col-md-12">                       
+                        <label class="m-checkbox" *ngIf="model.barcodeSameAsItemCode">
+                            <input type="checkbox"
+                                   id="manualBarcode"
+                                   disabled
+                                   class="md-check"
+                                   [checked]="manualBarcode"
+                                   [(ngModel)]="model.barcodeSameAsItemCode"
+                                   name="manualBarcode">
+                            <span></span>
+                            {{l('SameAsItemCode')}}
+                        </label>
+                        <div class="form-group" *ngIf="!model.barcodeSameAsItemCode && model.barcode">
+                            <b>{{l('Barcode')}}:</b>
+                            {{model.barcode}}                           
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <b>{{l('Min')}}:</b>
+                            {{model.min}}
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <b>{{l('Max')}}:</b>
+                            {{model.max}}
+                        </div>
+                    </div>
+
+                    <!-- track order point -->
+                    <div class="col-md-12" *ngIf="model.itemType?.displayReorderPoint && hasItemFeatureTrackReorderPoints">
+                        <label class="m-checkbox">
+                            <input type="checkbox"
+                                   id="isTrackOrderItem"
+                                   disabled
+                                   class="md-check"
+                                   [checked]="isTrackOrderItem"
+                                   [(ngModel)]="isTrackOrderItem"
+                                   name="isTrackOrderItem">
+                            <span></span>
+                            {{l('TrackOrderPoint')}}: {{model.reorderPoint}}
+                        </label>
+                    </div>
+
+                    <div class="col-md-12"  *ngIf="hasItemFeatureTrackExpiations">
+                        <label class="m-checkbox">
+                            <input type="checkbox"
+                                   disabled
+                                   id="trackExpiration"
+                                   class="md-check"
+                                   [(ngModel)]="model.trackExpiration"
+                                   name="trackExpiration">
+                            <span></span>
+                            {{l('TrackExpiration')}}
+                        </label>
+                    </div>
+
+                    <!-- track serial number -->
+                    <div class="col-md-12" *ngIf="model.itemType?.displayTrackSerialNumber && hasItemFeatureTrackSerials">
+                        <label class="m-checkbox">
+                            <input type="checkbox"
+                                   disabled
+                                   id="trackSerial"
+                                   class="md-check"
+                                   [checked]="model.trackSerial"
+                                   [(ngModel)]="model.trackSerial"
+                                   name="trackSerial">
+                            <span></span>
+                            {{l('TrackSerialNumber')}}
+                        </label>
+                    </div>
+
+                    <ng-container *ngIf="model.itemType?.displayInventoryAccount && hasItemFeatureTrackBatchs">
+                        <div class="col-md-12">
+                            <label class="m-checkbox">
+                                <input type="checkbox"
+                                       disabled
+                                       id="useBatchNo"
+                                       class="md-check"
+                                       [(ngModel)]="model.useBatchNo"
+                                       name="useBatchNo">
+                                <span></span>
+                                {{l('UseBatchNo')}}
+                            </label>
+                        </div>
+                        <div class="col-md-12" *ngIf="model.useBatchNo">
+                            <label class="m-checkbox">
+                                <input type="checkbox"
+                                       disabled
+                                       id="autoBatchNo"
+                                       class="md-check"
+                                       [(ngModel)]="model.autoBatchNo"
+                                       name="autoBatchNo">
+                                <span></span>
+                                {{l('AutoBatchNo')}}
+                            </label>
+                        </div>
+                        <div class="col-md-12 margin-bottom-15" *ngIf="model.autoBatchNo">
+                            <div class="form-group">
+                                <b>{{l('BatchNoFormula')}}:</b>
+                                {{model.batchNoFormulaName}}
+                            </div>
+                        </div>
+                    </ng-container>
+
+                </ng-container>
+
+                <ng-container *ngIf="activeTap == 4 && model.itemType?.displayInventoryAccount">
+                    <div class="form-group col-md-12" style="min-height: 100px;">
+                        <p-table [scrollable]="true"
+                                 [scrollHeight]="'350px'"
+                                 [value]="model.defaultLots">
+                            <ng-template pTemplate="header" let-columns>
+                                <tr>
+                                    <th width="45%">
+                                        {{l("LocationName")}}
+                                    </th>
+                                    <th width="65%">
+                                        {{l("LotName")}}
+                                    </th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body"
+                                         let-rowData
+                                         let-columns="columns"
+                                         let-rowIndex="rowIndex">
+                                <tr>
+                                    <td width="45%">
+                                        {{rowData.locationName}}
+                                    </td>
+                                    <td width="65%">
+                                        {{rowData.lotName}}
+                                    </td>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="emptymessage">
+                                <tr>
+                                    <td class="text-center" [attr.colspan]="2">
+                                        {{l("NoData")}}
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                    </div>
+                </ng-container>
+
+                <!-- <ng-container *ngIf="activeTap == 5">
+                                 
+                    <div class="col-md-12">                       
+                        <span class="form-group">
+                            <label class="m-checkbox">
+                                <input type="checkbox"
+                                       id="showSubItems"
+                                       class="md-check"
+                                       [(ngModel)]="model.showSubItems"
+                                       name="showSubItems"
+                                       disabled>
+                                <span></span>
+                                {{l('DisplaySubitemsInInvoice')}}
+                            </label>
+                        </span>
+                    </div>
+                    <div class="col-md-12 border-bottom table-responsive" *ngIf="model.itemType?.displaySubItem">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        {{l('No')}}
+                                    </th>
+                                    <th>
+                                        {{l('Name')}}
+                                    </th>
+                                    <th>
+                                        {{l('Quantity')}}
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let x of model.subItems; let i = index; let last = last;">
+                                    <td>
+                                        {{i+1}}
+                                    </td>
+                                    <td>
+                                        {{x.item?.itemName}}
+                                        <span class="label label-default">
+                                            {{x.item?.itemCode}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {{x.quantity}}
+                                    </td>
+                                </tr>
+                                <tr *ngIf="model.subItems?.length === 0 || !model.subItems">
+                                    <td colspan="5">
+                                        {{l('NoData')}}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </ng-container> -->
+
+                <ng-container *ngIf="activeTap == 6">
+                    <div class="col-md-12">
+                        <div class="form-group margin-bottom-0" *ngIf="model.itemType?.displayPurchase">
+                            <label style="width:100%" class="m-checkbox">
+                                <input type="checkbox"
+                                       disabled
+                                       id="purchaseThisItem"
+                                       class="md-check"
+                                       [checked]="isPurchase"
+                                       [(ngModel)]="isPurchase"
+                                       name="purchaseThisItem">
+                                <span></span>
+                                {{l('Purchase')}}
+                            </label>
+                            <div class="row" *ngIf="isPurchase">
+                                <div class="col-md-4 form-group">
+                                    <b>{{l('CostPrice')}}:</b>
+                                    {{model.purchaseCost| numberFilter : true}}
+                                </div>
+                                <div class="col-md-4 form-group" [hidden]="!hasAccountingFeature">
+                                    <b>{{l('PurchaseAccount')}}: </b>
+                                    {{model.purchaseAccount.accountName}}
+                                </div>
+                                <div class="col-md-4 form-group" *ngIf="hasTaxFeature">
+                                    <b>{{l('PurchaseTax')}}: </b>
+                                    {{model.purchaseTax.taxName}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group margin-bottom-0" *ngIf="model.itemType?.displaySale">
+                            <label style="width:100%" class="m-checkbox">
+                                <input type="checkbox"
+                                       disabled
+                                       class="md-check"
+                                       [(ngModel)]="isSale"
+                                       name="saleThisItem">
+                                <span></span>
+                                {{l('Sale')}}
+                            </label>
+                            <div class="row" *ngIf="isSale">
+                                <div class="col-md-4 form-group">
+                                    <b>{{l('SalePrice')}}: </b>
+                                    {{model.salePrice| numberFilter : true}}
+                                </div>
+                                <div class="col-md-4 form-group" [hidden]="!hasAccountingFeature">
+                                    <b>{{l('SaleAccount')}}: </b>
+                                    {{model.saleAccount.accountName}}
+                                </div>
+                                <div class="col-md-4 form-group" *ngIf="hasTaxFeature">
+                                    <b>{{l('SaleTax')}}: </b>
+                                    {{model.saleTax.taxName}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>
+
+                <div class="clearfix"></div>
+               
+            </form>
+        </div>
+    </div>
+</div>

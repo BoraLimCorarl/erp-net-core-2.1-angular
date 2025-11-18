@@ -1,0 +1,294 @@
+<p-sidebar [(visible)]="display" [fullScreen]="true" [style]="{'background-color' : '#f1f1f1'}">
+    <div position="top" style="width: 100%; height: 100% ;">      
+        <div class="margin-top-15">
+            <div class="clearfix border-top-filter"></div>
+            <div class="row">
+                <div class="col-md-5">
+                    <div class="m-portlet border-1">
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <div class="m-portlet__head-title">
+                                    <h3 class="m-portlet__head-text m--font-brand">
+                                        <span>{{l('SelectItemToPrintBarcode')}}</span>
+                                    </h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div class="filter-containerMulti">
+                                <div class="col-md-12 row" *ngIf="!moreSetting" style="padding-left:0px;padding-right:0px;margin-right:0px;margin-right:0px; margin-left:0px">
+                                    <ng-container *ngFor="let x of properties; let i = index; trackBy: trackByFn">
+                                        <div class="col-md-4 " [hidden]="!x.isCheck" style="padding-right:0px; padding-left:5px">
+                                            <div class="form-group m-form__group">
+                                                <ng-select [items]="x.items.value"
+                                                           [multiple]="true"
+                                                           name="propertyValueId_{{i}}"
+                                                           bindLabel="value"
+                                                           bindValue="id"
+                                                           placeholder="{{x.items.name}}"
+                                                           (change)="filterSubmit(false)"
+                                                           [(ngModel)]="x.propertyValueIds">
+                                                </ng-select>
+                                            </div>
+                                        </div>
+                                    </ng-container>
+                                </div>
+                                <div class="col-md-12" style="padding-left:0px; padding-top:10px;padding-right:0px">
+                                    <div class="form-group m-form__group">
+                                        <div class="input-group">
+                                            <input type="text" class="form-control"
+                                                   [placeholder]="l('Filter')"
+                                                   name="filter"
+                                                   (keydown.enter)="filterSubmit(true)"
+                                                   [(ngModel)]="model.filter" />
+                                            <span class="input-group-btn" style="padding-right:5px;">
+                                                <button (click)="filterSubmit(true)" type="button" class="btn btn-primary">
+                                                    <i class="icon-search"></i>
+                                                </button>
+                                            </span>
+                                            <button class="btn btn-primary"
+                                                    (click)="card = !card ; resetTableMulti();"
+                                                    type="button"
+                                                    [title]="l('BrowseItem')">
+                                                <i class="icon-server"></i>
+                                            </button>
+                                            <div class="btn-group" dropdown style="padding-left:5px;">
+                                                <button dropdownToggle type="button" class=" btn btn-primary">
+                                                    <i class="icon-filter"></i><span class="caret"></span>
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-right"
+                                                    *dropdownMenu>
+                                                    <li class="paddingli">
+                                                        <div *ngFor="let row of properties; let index = index">
+                                                            <label class="m-checkbox" for="c_{{index}}">
+                                                                <input type="checkbox"
+                                                                       name="c_{{index}}"
+                                                                       [(ngModel)]="row.isCheck"
+                                                                       (change)="updateHeightContainerMulti()"
+                                                                       class="filled-in"
+                                                                       id="c_{{index}}" />
+                                                                <span></span>
+                                                                {{l(row.items.name)}}
+                                                            </label>
+                                                        </div>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                            <div class="btn-group" dropdown style="padding-left:5px;">
+                                                <button dropdownToggle class="btn btn-primary">
+                                                    <span *ngIf="AddFilter == 'LessSettings'"> <span class="icon-eye"></span></span>
+                                                    <span *ngIf="AddFilter == 'MoreSettings'"> <span class="icon-eye-slash"></span></span>
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-right"
+                                                    *dropdownMenu>
+                                                    <li>
+                                                        <a href="javascript:;" *ngIf="moreSetting" (click)="moreSetting = !moreSetting; AdvFlter(1);">
+                                                            {{l('MoreSettings')}}
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="javascript:;" *ngIf="!moreSetting" (click)="moreSetting = !moreSetting; AdvFlter(2);">
+                                                            {{l("LessSettings")}}
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+        
+                            <div class="align-items-center primeng-datatable-container"
+                                [busyIf]="primengTableHelper.isLoading" [hidden]="card == false">
+                                <div class="primeng-datatable-container">
+                                    <div
+                                        [ngStyle]="{'overflow': 'auto', 'height': innerHeightCardItem  +'px', 'width': '100%' }">
+                                        <div *ngFor="let i of itemLists; trackBy: trackByFn; let index = index;">
+                                            <div class="box-card-item-none" (click)="selectItem(i)"
+                                                [style.border]="i.isCheck ? '1px solid blue' : ''">
+                                                <div class="item-card cursor-pointer">
+                                                    <img [src]="i.imageUrl | safeResourceUrl" alt="Blank Imge"
+                                                        style="width:100%;">
+                                                    <div class="content">
+                                                        <div title="{{i.itemName}}" class="multi-line-ellisis"
+                                                            style="-webkit-box-orient: vertical;">
+                                                            {{i.itemName}}
+                                                        </div>
+                                                        <div title="{{i.itemCode}}" class="zobookk-color">
+                                                            {{i.itemCode}}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div *ngIf="itemLists.length <= 0">
+                                            <div class="tr-color">
+                                                <div style="text-align:center">
+                                                    {{l("NoData")}}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div [hidden]="card == true">
+                                <div class="align-items-center primeng-datatable-container"
+                                    [busyIf]="primengTableHelper.isLoading">
+                                    <div class="primeng-datatable-container full-height">
+                                        <p-table #dataTableFilterItem [value]="itemLists"
+                                            rows="{{primengTableHelper.defaultRecordsCountPerPage}}" [paginator]="false"
+                                            [scrollable]="true" [scrollHeight]="innerHeightListItem +'px'"
+                                            [lazy]="true" [responsive]="false">
+                                            <ng-template pTemplate="header">
+                                                <tr>
+
+                                                    <th [style.width]="tableWidth.itemCode">
+                                                        {{l('ItemCode')}}
+                                                    </th>
+                                                    <th [style.width]="tableWidth.itemName">
+                                                        {{l('ItemName')}}
+                                                    </th>
+                                                    <th [style.width]="tableWidth.costPrice">
+                                                        {{l('SalePrice')}}
+                                                    </th>
+                                                </tr>
+                                            </ng-template>
+                                            <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                                <tr>
+
+                                                    <td [style.width]="tableWidth.itemCode" href="javascript:;"
+                                                        (click)="selectItem(record)">
+                                                        <span class="ui-column-title"></span>
+                                                        {{record.itemCode}}
+                                                    </td>
+                                                    <td [style.width]="tableWidth.itemName" href="javascript:;"
+                                                        (click)="selectItem(record)">
+                                                        <span class="ui-column-title"></span>
+                                                        {{record.itemName}}
+                                                    </td>
+                                                    <td [style.width]="tableWidth.costPrice" href="javascript:;"
+                                                        (click)="selectItem(record)">
+                                                        <span class="ui-column-title"></span>
+                                                        {{record.salePrice | numberFilter : true}}
+                                                    </td>
+                                                </tr>
+                                            </ng-template>
+                                            <ng-template pTemplate="emptymessage" let-columns>
+                                                <tr class="tr-color">
+                                                    <td style="text-align:center" [attr.colspan]="8">
+                                                        {{l("NoData")}}
+                                                    </td>
+                                                </tr>
+                                            </ng-template>
+                                        </p-table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="primeng-datatable-container">
+                                <div class="primeng-paging-container">
+                                    <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                        #paginatorFilterItem (onPageChange)="getListsItem($event)"
+                                        [totalRecords]="primengTableHelper.totalRecordsCount"
+                                        [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                                    </p-paginator>
+                                    <span class="total-records-count">
+                                        {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-7">                 
+                    <div class="m-portlet border-1">
+                        <div class="m-portlet__head">
+                            <div class="m-portlet__head-caption portlet-custom-header">
+                                <div class="m-portlet__head-title">
+                                    <h3 class="m-portlet__head-text m--font-brand">
+                                        <span>{{l('BarcodeToPrint')}}</span>
+                                    </h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="m-portlet__body">
+                            <div [busyIf]="primengTableHelper.isLoading" >
+                                <div class="primeng-datatable-container  ui-table-scrollable-body full-height">
+                                    <p-table #dataTable [value]="itemsForPrint" rows="{{100}}" [paginator]="false"                                     
+                                        [scrollable]="true" [scrollHeight]="innerHeightListItem + 10 +'px'"                                     
+                                        [lazy]="true" [responsive]="false">
+                                        <ng-template pTemplate="header">
+                                            <tr class="barckround-color-th">
+                                                <th class="barckround-color-th">
+                                                    {{l('ItemCode')}}
+                                                </th>
+                                                <th class="barckround-color-th"> {{l('ItemName')}}
+                                                </th>
+                                                <th class="barckround-color-th"> {{l('Barcode')}}</th>
+                                                <th class="barckround-color-th"></th>
+                                                <th class="barckround-color-th">
+                                                    {{l('Qty')}}
+                                                </th>
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="body" let-record="$implicit" let-g="rowIndex">
+                                            <tr
+                                                style="background-color: #ffffff !important; border-bottom:0px #F4F5FA  !important; border-bottom: 0px !important">
+                                                <td style="padding: 0px 10px !important;">
+                                                    <span
+                                                        style="font-weight: bold; font-size: 12px;">{{record.itemCode}}</span>
+                                                </td>
+                                                <td style="padding: 0px 10px !important;">
+                                                    <span
+                                                        style="font-weight: bold; font-size: 12px;">{{record.itemName}}</span>
+                                                </td>
+                                                <td style="padding: 0px 10px !important;" colspan="2">
+                                                    <span class="barcodeFont">{{record.barcode}}</span>
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex">
+                                                        <div class="flex-grow-1">
+                                                            <input class="form-control customtexbox"
+                                                                mask="comma_separator" type="text" required step="any"
+                                                                min="1" name="qty_{{g}}" [(ngModel)]="record.qty"
+                                                                [placeholder]="l('Qty')" />
+                                                        </div>
+                                                        <div class="mx-3">
+                                                            <a href="javascript:;" (click)="deleteItem(record,g)">
+                                                                <i class="icon-trash red"></i>
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </ng-template>
+                                        <ng-template pTemplate="emptymessage" let-columns>
+                                            <tr class="tr-color">
+                                                <td style="text-align:center" [attr.colspan]="8">
+                                                    {{l("NoData")}}
+                                                </td>
+                                            </tr>
+                                        </ng-template>
+                                    </p-table>
+                                </div>
+                            </div>                                                    
+                        </div>
+                        <div class="m-portlet__foot" style="height: 70px; margin-top: 15px;">                           
+                                <div class="text-right" style="float:right">
+                                    <button class="btn btn-default" type="button" (click)="close()">
+                                        <i class="icon-close"></i>
+                                        {{l('Discard')}}
+                                    </button>
+                                    <button class="btn btn-primary" type="button" (click)="save()"
+                                        [disabled]="itemsForPrint.length <=0 || loading">
+                                        <i class="icon-printer"></i>
+                                        {{l('Print')}}
+                                    </button>               
+                                </div>                           
+                        </div>                       
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</p-sidebar>

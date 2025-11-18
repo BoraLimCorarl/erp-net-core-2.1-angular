@@ -1,0 +1,178 @@
+<div [@routerTransition]>
+    <div class="m-subheader ">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto col-xs-6">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("AccountTypes")}}</span>
+                </h3>
+            </div>
+            <div class="col-xs-6 text-right">
+                <div class="btn-group dropdown" dropdown
+                     *ngIf="canCreate || canImport || canExport">
+                    <button dropdownToggle class="dropdown-toggle btn btn-primary">
+                        <i class="fa fa-cog"></i><span class="caret"></span>
+                        {{l("TypeOfAccount")}}
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-right"
+                        *dropdownMenu>
+                        <li *ngIf="canCreate">
+                            <a (click)="createNewAccountType()" href="javascript:;">
+                                <i class="icon-plus"></i>
+                                {{l("CreateNewAccountType")}}
+                            </a>
+                        </li>
+                        <li *ngIf="canImport">
+                            <a (click)="importExcel()" href="javascript:;">
+                                <i class="flaticon-download"></i>
+                                {{l("ImportExcel")}}
+                            </a>
+                        </li>
+                        <li *ngIf="canExport">
+                            <a (click)="exportExcel()" href="javascript:;">
+                                <i class="flaticon-download"></i>
+                                {{l("ExportExcel")}}
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <!--<div class="col-xs-6 text-right">
+                <button *ngIf="canCreate" class="btn btn-primary"
+                        (click)="createNewAccountType()">
+                    <i class="fa fa-plus"></i>
+                    {{l("CreateNewAccountType")}}
+                </button>
+            </div>-->
+        </div>
+    </div>
+    <div class="m-content">
+        <div class="m-portlet m-portlet--mobile">
+            <!-- BEGIN PORTLET-->
+            <div class="m-portlet__body">
+                <div class="m-form m-form--label-align-right">
+                    <div class="caption col-md-4 form-group search-header margin-left-30-minus">
+                        <form autocomplete="off">
+                            <div class="input-group">
+                                <input id="filter"
+                                       [(ngModel)]="filterText"
+                                       name="filter" class="form-control"
+                                       placeholder="{{l('Search')}}" type="text">
+                                <span class="input-group-btn">
+                                    <button class="btn btn-primary" type="button" (click)="getLists()">
+                                        <i class="flaticon-search-1" [attr.aria-label]="l('Search')"></i>
+                                    </button>
+                                </span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="row align-items-center">
+                    <div class="portlet-body" [busyIf]="primengTableHelper.isLoading">
+                        <div class="primeng-datatable-container">
+                            <p-table #dataTable
+                                     (onLazyLoad)="getLists($event)"
+                                     [value]="primengTableHelper.records"
+                                     rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                     [paginator]="false"
+                                     [lazy]="true"
+                                     [responsive]="primengTableHelper.isResponsive">
+                                <ng-template pTemplate="header">
+                                    <tr>
+                                        <th style="width:70px">
+                                            {{l('No')}}
+                                        </th>
+                                        <th pSortableColumn="accountTypeName">
+                                            {{l('Name')}}
+                                            <p-sortIcon field="accountTypeName"></p-sortIcon>
+                                        </th>
+                                        <th>{{l('Type')}}</th>
+                                        <th pSortableColumn="description">
+                                            {{l('Description')}}
+                                            <p-sortIcon field="description"></p-sortIcon>
+                                        </th>
+                                        <th pSortableColumn="isActive" style="width: 110px">
+                                            {{l('Status')}}
+                                            <p-sortIcon field="isActive"></p-sortIcon>
+                                        </th>
+                                        <th style="width:130px">{{l('Actions')}}</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                    <tr>
+                                        <td style="width: 70px">
+                                            {{i + 1 + indexSkipCount}}
+                                        </td>
+                                        <td>
+                                            {{record.accountTypeName}}
+                                        </td>
+                                        <td>
+                                            {{l(record.type)}}
+                                        </td>
+                                        <td>
+                                            {{record.description}}
+                                        </td>
+                                        <td style="width: 110px">
+                                            <span class="m-badge m-badge--success m-badge--wide" *ngIf="record.isActive">{{l('Active')}}</span>
+                                            <span class="m-badge m-badge--metal m-badge--wide" *ngIf="!record.isActive">{{l('Inactive')}}</span>
+                                        </td>
+                                        <td style="width: 130px">
+                                            <div class="btn-group dropdown" dropdown>
+                                                <button dropdownToggle class="dropdown-toggle btn btn-sm btn-primary">
+                                                    <i class="fa fa-cog"></i><span class="caret"></span> {{l("Actions")}}
+                                                </button>
+                                                <ul class="dropdown-menu" *dropdownMenu>
+                                                    <li *ngIf="canEdit">
+                                                        <a (click)="editAccountType(record)" href="javascript:;">
+                                                            <i class="icon-note icons"></i>
+                                                            {{l('Edit')}}
+                                                        </a>
+                                                    </li>
+                                                    <li *ngIf="record.isActive && canDisable">
+                                                        <a (click)="disableAccountType(record)" href="javascript:;">
+                                                            <i class="icon-ban icons"></i>
+                                                            {{l('Disable')}}
+                                                        </a>
+                                                    </li>
+                                                    <li *ngIf="!record.isActive && canEnable">
+                                                        <a (click)="enableAccountType(record)" href="javascript:;">
+                                                            <i class="icon-check icons"></i>
+                                                            {{l('Enable')}}
+                                                        </a>
+                                                    </li>
+                                                    <li *ngIf="canDelete">
+                                                        <a (click)="removeAccountType(record)" href="javascript:;">
+                                                            <i class="icon-trash icons"></i>
+                                                            {{l('Delete')}}
+                                                        </a>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                            <div class="primeng-no-data" *ngIf="primengTableHelper.records?.length == 0">
+                                {{l('NoData')}}
+                            </div>
+                            <div class="primeng-paging-container">
+                                <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                             #paginator
+                                             (onPageChange)="getLists($event)"
+                                             [totalRecords]="primengTableHelper.totalRecordsCount"
+                                             [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                                </p-paginator>
+                                <span class="total-records-count">
+                                    {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- END PORTLET-->
+        </div>
+        <createAccountTypeModal #createAccountTypeModal (modalSave)="getLists()"></createAccountTypeModal>
+        <editAccountTypeModal #editAccountTypeModal (modalSave)="getLists()"></editAccountTypeModal>
+        <import-excel-type-of-account-modal #uploadModal (modalSave)="getLists()"></import-excel-type-of-account-modal>
+    </div>
+</div>

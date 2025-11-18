@@ -1,0 +1,462 @@
+<div bsModal #editVendorModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editVendorModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg" [busyIf]="loading">
+        <div class="modal-content">
+            <form #vendorForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate>
+                <header-modal [title]="'VendorInfo'" (cancel)="close(vendorForm)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!vendorForm.valid || !isValidPhoneNumber || !model.vendorTypeId">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("UpdateVendor")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="vendorForm.controls.vendorCode.invalid">
+                                    {{l("VendorCodeIsRequired")}}
+                                </li>
+                                <li *ngIf="vendorForm.controls.vendorName.invalid">
+                                    {{l("VendorNameIsRequired")}}
+                                </li>
+                                <li *ngIf="!isValidPhoneNumber">
+                                    {{l("PhoneNumberIsInvalid")}}
+                                </li>
+                                <li *ngIf="!model.vendorTypeId">
+                                    {{l("VendorTypeIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="row col-md-12">
+                    <div class="col-md-2">
+                        <div class="form-group" [ngClass]="{ 'has-danger': !model.vendorTypeId && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("VendorType")}}<i class="required">*</i>
+                            </label>
+                            <vendor-type-combo [(selectedVendorType)]="model.vendorTypeId"
+                                               (selectedVendorTypeChange)="vendorSelectedTypeChange($event)"></vendor-type-combo>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group" [ngClass]="{ 'has-danger': !vendorForm.value.vendorCode && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("VendorCode")}}<i class="required">*</i>
+                            </label>
+                            <input #nameInput class="form-control"
+                                   type="text"
+                                   name="vendorCode"
+                                   required
+                                   [(ngModel)]="model.vendorCode"
+                                   [placeholder]="l('EnterVendorCode')">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group" [ngClass]="{ 'has-danger': !vendorForm.value.vendorName && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("VendorName")}}<i class="required">*</i>
+                            </label>
+                            <input class="form-control"
+                                   type="text" name="vendorName"
+                                   [(ngModel)]="model.vendorName"
+                                   required
+                                   [placeholder]="l('EnterVendorName')">
+                        </div>
+                    </div>
+                    <div class="col-md-4" [hidden]="!hasAccountingFeature">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("Account")}}<i class="required">*</i>
+                            </label>
+                            <chart-account-combo [(selectedChartOfAccount)]="model.accountId"
+                                                 [isValidate]="!model.accountId && isSubmitted"
+                                                 [(chartOfAccountObj)]="chartOfAccountObj"
+                                                 #chartOfAccount
+                                                 (updateAccountId)="getAccountId($event)"></chart-account-combo>
+                        </div>
+                    </div>
+                </div>
+                <div class="row col-md-12">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="email" class="form-control-label">
+                                {{l("Email")}}
+                            </label>
+                            <input type="email"
+                                   class="form-control"
+                                   name="email"
+                                   [(ngModel)]="model.email"
+                                   [placeholder]="l('EnterEmail')" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group" [ngClass]="{'has-danger': !isValidPhoneNumber && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("PhoneNumber")}}
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   name="phoneNumber"
+                                   [(ngModel)]="model.phoneNumber"
+                                   ng2TelInput
+                                   [ng2TelInputOptions]="{initialCountry: 'kh'}"
+                                   (hasError)="hasError($event)"
+                                   (ng2TelOutput)="getNumber($event)"
+                                   (countryChange)="onCountryChange($event)" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("Website")}}
+                            </label>
+                            <input type="text"
+                                   class="form-control"
+                                   [(ngModel)]="model.websit"
+                                   name="Website"
+                                   [placeholder]="l('EnterWebsite')" />
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+
+                <!-- Billing Address -->
+                <div class="modal-header margin-bottom-15">
+                    <h4 class="header-modal-title">
+                        <span>{{l('BillingAddress')}}</span>
+                    </h4>
+                </div>
+                <div class="row col-md-12">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <input type="text"
+                                   class="form-control"
+                                   name="billingstreet"
+                                   [(ngModel)]="model.billingAddress.street"
+                                   [placeholder]="l('EnterStreet')" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <input type="text"
+                                   class="form-control"
+                                   [(ngModel)]="model.billingAddress.cityTown"
+                                   name="billingcity"
+                                   [placeholder]="l('EnterCity')" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <input type="text"
+                                   class="form-control"
+                                   [(ngModel)]="model.billingAddress.province"
+                                   name="billingstateProvince"
+                                   [placeholder]="l('EnterStateProvince')" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <input type="text"
+                                   class="form-control"
+                                   [(ngModel)]="model.billingAddress.postalCode"
+                                   name="billingpostalCode"
+                                   [placeholder]="l('EnterPostalCode')" />
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="form-group">
+                            <country-combo [(selectedCountry)]="model.billingAddress.country" [name]="'billingcountry'"></country-combo>
+                        </div>
+                    </div>
+                </div>
+                <!-- Check box same as -->
+                <div class="col-md-12">
+                    <!--<div class="md-checkbox-list">
+            <div class="md-checkbox">
+                <input type="checkbox"
+                       id="useSameAs"
+                       class="md-check"
+                       [(ngModel)]="model.sameAsShippngAddress"
+                       name="useSameAs">
+                <label for="useSameAs" class="form-control-label">
+                    <span class="inc"></span>
+                    <span class="check"></span>
+                    <span class="box"></span>
+                    {{l('SameAsShippingAddress')}}
+                </label>
+            </div>
+        </div>-->
+                    <label style="width:100%"
+                           class="m-checkbox m-checkbox--solid m-checkbox--single m-checkbox--brand">
+                        <input type="checkbox"
+                               id="useSameAs"
+                               class="md-check"
+                               [(ngModel)]="model.sameAsShippngAddress"
+                               name="useSameAs">
+                        <span></span>
+                        {{l('SameAsShippingAddress')}}
+                    </label>
+                </div>
+                <!-- Shipping Address-->
+                <div *ngIf="!model.sameAsShippngAddress">
+                    <div class="modal-header margin-bottom-15">
+                        <h4 class="header-modal-title">
+                            <span>{{l('ShipingAddress')}}</span>
+                        </h4>
+                    </div>
+                    <div class="row col-md-12">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <input type="text"
+                                       class="form-control"
+                                       name="shippingStreet"
+                                       [(ngModel)]="model.shippingAddress.street"
+                                       [placeholder]="l('EnterStreet')" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <input type="text"
+                                       class="form-control"
+                                       name="shippingcity"
+                                       [(ngModel)]="model.shippingAddress.cityTown"
+                                       [placeholder]="l('EnterCity')" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <input type="text"
+                                       [(ngModel)]="model.shippingAddress.province"
+                                       class="form-control"
+                                       name="shippingstateProvince"
+                                       [placeholder]="l('EnterStateProvince')" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <input type="text"
+                                       class="form-control"
+                                       [(ngModel)]="model.shippingAddress.postalCode"
+                                       name="shippingpostalCode"
+                                       [placeholder]="l('EnterPostalCode')" />
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group">
+                                <country-combo [(selectedCountry)]="model.shippingAddress.country" [name]="'billingcountry'"></country-combo>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="custom-tap col-md-12">
+                    <span class="corarl-tap"
+                          [ngClass]="[activeTap == 1 ? 'tap-active' : '']"
+                          (click)="activeTap = 1">
+                        {{l('Share')}}
+                    </span>
+                    <span class="corarl-tap"
+                          [ngClass]="[activeTap == 2 ? 'tap-active' : '']"
+                          (click)="activeTap = 2">
+                        {{l('ContactPerson')}}
+                    </span>
+                </div>
+
+                <div *ngIf="activeTap == 1">
+                    <div class="form-group col-md-12">
+                        <div class="m-radio-inline">
+                            <label class="m-radio m-radio--solid">
+                                <input type="radio"
+                                       name="viewType"
+                                       [value]="1"
+                                       [(ngModel)]="model.member">
+                                {{l("All")}}
+                                <span></span>
+                            </label>
+                            <label class="m-radio m-radio--solid">
+                                <input type="radio"
+                                       [value]="2"
+                                       name="viewType"
+                                       [(ngModel)]="model.member">
+                                {{l("Group")}}
+                                <span></span>
+                            </label>
+                        </div>
+                        <div *ngIf="model.member == 2">
+                            <div class="item-back-ground">
+                                <div class="form-group m-form__group row col-md-12">
+                                    <div class="col-md-6 form-group">
+                                        <user-group-combo [(selectedUserGroup)]="userGroup" [isOnlyLocation]="true" (selectedUserGroupChange)="selectedMember($event)"></user-group-combo>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-primary btn-sm" (click)="addUserGroups()">
+                                                <i class="icon-plus"></i>
+                                                {{l('AddMember')}}
+                                            </button>
+                                            <button type="button" class="btn btn-danger btn-sm" (click)="deleteAllUserGroups()">
+                                                <i class="icon-trash"></i>
+                                                {{l('ClearAllMember')}}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p-table [scrollable]="true"
+                                     [scrollHeight]="'350px'"
+                                     [value]="model.userGroups">
+                                <ng-template pTemplate="colgroup" let-columns>
+                                    <colgroup>
+                                        <col width="7%" />
+                                        <col width="70%" />
+                                        <col width="8%" />
+                                    </colgroup>
+                                </ng-template>
+                                <ng-template pTemplate="header" let-columns>
+                                    <tr>
+                                        <th width="7%">
+                                            {{l("No")}}
+                                        </th>
+                                        <th width="70%">
+                                            {{l("GroupName")}}
+                                        </th>
+                                        <th width="8%">
+
+                                        </th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body"
+                                             let-rowData
+                                             let-columns="columns"
+                                             let-rowIndex="rowIndex">
+                                    <tr>
+                                        <td>
+                                            {{rowIndex + 1}}
+                                        </td>
+                                        <td>
+                                            {{rowData.userGroupName}}
+                                        </td>
+                                        <td>
+                                            <a href="javascript:;" [title]="l('Delete')" (click)="removeUserGroup(rowIndex)">
+                                                <i class="icon-trash red"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage">
+                                    <tr>
+                                        <td class="text-center" [attr.colspan]="3">
+                                            {{l("NoData")}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </div>
+                </div>
+                <!-- Contact Person -->
+                <div *ngIf="activeTap == 2">
+                    <div *ngFor="let v of model.contactPersons; let i = index;" class="row col-md-12">
+                        <div class="col-md-12 margin-bottom-5">
+                            <a href="javascript:;" class="primary-contact" (click)="checkPrimary(i)" [ngClass]="{'primary-contact-active': v.isPrimary}">
+                                <i class="icon-check icons"></i>
+                                {{l('PrimaryPerson')}}
+                            </a>
+                            <a href="javascript:;" (click)="deleteContact(i)">
+                                <i class="icon-trash red"></i>
+                            </a>
+                        </div>
+                        <div class="col-md-1 no-padding-rigth">
+                            <div class="form-group">
+                                <input class="form-control"
+                                       type="text"
+                                       name="title_{{i}}"
+                                       [(ngModel)]="v.title"
+                                       [placeholder]="l('Title')" />
+                            </div>
+                        </div>
+                        <div class="col-md-2 no-padding-rigth">
+                            <div class="form-group">
+                                <input class="form-control"
+                                       type="text"
+                                       name="firstName_{{i}}"
+                                       [(ngModel)]="v.firstName"
+                                       [placeholder]="l('FirstName')" />
+                            </div>
+                        </div>
+                        <div class="col-md-2 no-padding-rigth">
+                            <div class="form-group">
+                                <input class="form-control"
+                                       type="text"
+                                       name="lastName_{{i}}"
+                                       [(ngModel)]="v.lastName"
+                                       [placeholder]="l('LastName')" />
+                            </div>
+                        </div>
+                        <div class="col-md-2 no-padding-rigth">
+                            <div class="form-group">
+                                <select class="form-control"
+                                        name="displayName_{{i}}"
+                                        [(ngModel)]="v.displayNameAs">
+                                    <option [ngValue]="null">{{l('DisplayAs')}}</option>
+                                    <option>{{v.firstName}} {{v.lastName}}</option>
+                                    <option>{{v.lastName}} {{v.firstName}}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-2 no-padding-rigth">
+                            <div class="form-group">
+                                <input class="form-control"
+                                       type="text"
+                                       name="contactEmail_{{i}}"
+                                       [(ngModel)]="v.email"
+                                       [placeholder]="l('Email')" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <input type="text"
+                                       [placeholder]="l('PhoneNumber')"
+                                       name="contactPhoneNumber_{{i}}"
+                                       [(ngModel)]="v.phoneNumber"
+                                       class="form-control"
+                                       ng2TelInput
+                                       [ng2TelInputOptions]="{initialCountry: countryCode}"
+                                       (hasError)="hasErrorInContactPhone($event)"
+                                       (ng2TelOutput)="getTelephoneNumber($event, i)"
+                                       (countryChange)="onCountryChange($event)" />
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="clearfix"></div>
+                    <div class="col-md-12 margin-bottom-15 margin-top-15">
+                        <a href="javascript:;" (click)="addMoreContact()">
+                            <i class="icon-plus"></i>
+                            {{l('AddContactPerson')}}
+                        </a>
+                    </div>
+                </div>
+                <!-- Remark -->
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <textarea class="form-control"
+                                  name="remark"
+                                  [(ngModel)]="model.remark"
+                                  [placeholder]="l('EnterRemark')"></textarea>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(vendorForm)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

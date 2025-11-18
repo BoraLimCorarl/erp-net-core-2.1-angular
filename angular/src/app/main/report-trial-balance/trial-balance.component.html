@@ -1,0 +1,283 @@
+<div [@routerTransition] class="m-subheader" [style.max-width.px]="pdfSizePrintLandscape">
+    <div class="d-flex align-items-center margin-top-15"></div>
+
+    <!-- Search Section-->    
+    <filter-saction #filterSaction
+                    [(display)]="display"
+                    (submitChange)="filterSubmit($event)"
+                    [displayAdvanceFilterReport]="true"
+                    [disableAdvanceFilterReport]="!isCreateUpdate"
+                    [isFilterByAuto]="true"
+                    [isUpdateDate]="false"
+                    [displayReportTrialBalanceTemplate]="true"
+                    (reportTemplateSelectedChange)="reportTemplateChange($event)"
+                    (reportTemplate2SelectedChange)="reportTemplate2Change($event)"
+                    [reportTemplateId]="templateId"
+                    [displayAdvanceFilterGeneral]="false"></filter-saction>
+  
+    <div class="m-portlet m-portlet--mobile">
+        <!-- Search Section-->
+        <!-- BEGIN PORTLET-->
+        <div class="m-portlet__body report-template" [busyIf]="loading">
+            <div class="margin-top-button-report">
+                <div class="report-right-button">
+                    <button type="button"
+                            (click)="display = true"
+                            class="btn btn-primary"
+                            [title]="l('Filter')">
+                        <i class="icon-filter"></i>
+                    </button>&nbsp;
+                    <div class="btn-group dropdown" dropdown>
+                        <button dropdownToggle class="btn btn-primary">
+                            <i class="fa fa-cog"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                            <li *ngIf="canExportExcel">
+                                <a href="javascript:;" (click)="exportExcel()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('ExportExcel')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canExportPdf">
+                                <a href="javascript:;" (click)="exportPdf()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('ExportPDF')}}
+                                </a>
+                            </li>
+                            <li *ngIf="!templateId">
+                                <a href="javascript:;" (click)="saveNewPopup()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('Save')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canCreate && templateId && templatePermission">
+                                <a href="javascript:;" (click)="savePopup()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('Save')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canUpdate && templateId && templatePermission">
+                                <a href="javascript:;" (click)="saveNewPopup()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('SaveNew')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canDelete && templateId && templatePermission">
+                                <a href="javascript:;" (click)="deleteTemplate()">
+                                    <i class="fa fa-trash"></i>
+                                    {{l("DeleteTemplate")}}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>&nbsp;
+                    <button class="btn btn-primary" [title]="l('Back')" (click)="backToPrevious()">
+                        <i class="icon-action-undo"></i>
+                    </button>
+                </div>
+            </div>
+            <div>
+                <h5 class="text-center bold">{{companyName}}</h5>
+            </div>
+            <div class="bold">
+                <h5 class="text-center bold" *ngIf="!editTitleHeader">
+                    {{reportFilter?.reportTemplate?.headerTitle}}
+                    <i *ngIf="(canCreate || canUpdate) && templatePermission" class="flaticon-edit cursor-pointer" (click)="editTitleHeader = !editTitleHeader"></i>
+                </h5>
+                <div class="col-md-12" *ngIf="editTitleHeader">
+                    <div class="form-group m-form__group row m-form__group row">
+                        <div class="col-md-4 col-lg-5"></div>
+                        <div class="col-md-4 col-lg-2">
+                            <input name="headerTitle" style="width: 100%"
+                                   [(ngModel)]="reportFilter.reportTemplate.headerTitle" />
+                            <span *ngIf="(canCreate || canUpdate) && templatePermission"  class="icon-check close-cursor cursor-pointer icon-cycle-check-font"
+                                  (click)="editTitleHeader = !editTitleHeader"></span>
+                        </div>
+                        <div class="col-md-4 col-lg-5"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="bold">
+                <h5 class="text-center bold">
+                    <span *ngIf="isAsOf">
+                        {{l("AsOf")}}
+                    </span>
+                    <span *ngIf="!isAsOf">
+                        {{filter.fromDate | date: 'MMM - dd, yyyy'}} -
+                    </span>
+                    {{filter.toDate | date: 'MMM - dd, yyyy'}}
+                </h5>
+            </div>
+            <p-table [columns]="cols"
+                     [value]="groupItems"
+                     [reorderableColumns]="true"
+                     [tableStyle]="{'width':totalFullWidth+'px'}"
+                     (onColResize)="colResize($event)"
+                     [resizableColumns]="true"
+                     columnResizeMode="expand"
+                     [scrollable]="true"
+                     [scrollHeight]="innerHeight+'px'">
+                <ng-template pTemplate="colgroup" let-columns>
+                    <colgroup>
+                        <col *ngFor="let col of cols"
+                             [style.width]="col.columnLength+'px'">
+                    </colgroup>
+                </ng-template>
+                <ng-template pTemplate="header" let-columns>
+                    <tr>
+                        <th *ngFor="let col of cols; let index = index"
+                            pResizableColumn
+                            class="th-color"
+                            [style.width]="col.columnLength+'px'">
+
+                            <ng-container *ngIf="!col.edit">
+                                <ng-container *ngIf="col.columnName == 'Account'">
+                                    <div [title]="col.columnTitle">
+                                        <span *ngIf="(canCreate || canUpdate) && templatePermission"
+                                              class="flaticon-edit cursor-pointer font-10"
+                                              (click)="col.edit = !col.edit"></span>
+                                        {{col.columnTitle}}
+                                    </div>
+                                </ng-container>
+                                <ng-container *ngIf="col.columnName !== 'Account' && viewOption !== 1">
+                                    <div [title]="col.columnTitle"
+                                         class="text-center">
+                                        <span *ngIf="(canCreate || canUpdate) && templatePermission && !isLocationHeader(col.columnName)"
+                                                class="flaticon-edit cursor-pointer font-10"
+                                                (click)="col.edit = !col.edit"></span>
+                                        {{col.columnTitle}}
+                                    </div>
+                                </ng-container>
+                            </ng-container>
+                           
+                            <div *ngIf="col.edit">
+                                <input name="col_{{index}}"
+                                       [style.width]="col.columnLength - thMinusWidthDefault +'px'"
+                                       [(ngModel)]="col.columnTitle" />
+                                <span *ngIf="(canCreate || canUpdate) && templatePermission"
+                                      class="icon-check close-cursor cursor-pointer icon-cycle-check-font"
+                                      (click)="col.edit = !col.edit"></span>
+                            </div>
+
+                            <div *ngIf="col.columnName == 'Total' || isLocationHeader(col.columnName)">
+                                <div class="sub-group-th"
+                                     [ngClass]="[viewOption == 1 ? 'border-0': 'margin-top-5']"
+                                     [title]="l('Debit')"
+                                     [style.width]="(col.columnLength/2) - minusSubLength + 'px'">
+                                    {{l('Debit')}}
+                                </div>
+                                <div class="sub-group-th"
+                                     [ngClass]="[viewOption == 1 ? 'border-0': 'margin-top-5']"
+                                     [title]="l('Credit')"
+                                     [style.width]="(col.columnLength/2) - minusSubLength + 'px'">
+                                    {{l('Credit')}}
+                                </div>
+                            </div>
+                        </th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body"
+                             let-rowData
+                             let-columns="columns"
+                             let-index="rowIndex">
+                    <!-- level 1 header of account transaction -->
+                    <tr class="tr-color">
+                        <td *ngFor="let col of columns"
+                            [style.width]="col.columnLength+'px'"
+                            class="td-color">
+                            <div *ngIf="col.columnName == 'Account'">
+                                {{rowData.accountCode}} - {{rowData.accountName}}
+                                <a class="cursor-pointer" target="_blank"
+                                   *ngIf="rowData.id && linkLedger"
+                                   [routerLink]="['/app/main/reports/ledger']"
+                                   [queryParams]="{ accountId: rowData.id, fromDate: filter.fromDate, toDate: filter.toDate, date: selectDefaultDateName, id: saveTemplateId, locations: filter.locationIds}">
+                                    <i class="icon-eye"></i>
+                                </a>
+                            </div>
+                            <div class="text-right"
+                                 *ngIf="col.columnName == 'Total'">
+                                <div class="sub-group-td"
+                                     [title]="rowData.debit | numberFilter: false: roundDigit"
+                                     [style.width]="(col.columnLength/2) - minusSubLength + 'px'">
+                                    {{rowData.debit | numberFilter}}
+                                </div>
+                                <div class="sub-group-td"
+                                     [title]="rowData.credit | numberFilter: false: roundDigit"
+                                     [style.width]="(col.columnLength/2) - minusSubLength + 'px'">
+                                    {{rowData.credit | numberFilter}}
+                                </div>
+                            </div>
+                            <ng-container *ngIf="viewOption !== 1 && isLocationHeader(col.columnName) ">
+                                <div [style.width]="col.columnLength+'px'">
+                                    <div class="sub-group-td"
+                                         [title]="rowData.totalLocationColumns[col.columnName].debit | numberFilter: false: roundDigit"
+                                         [style.width]="(col.columnLength/2) - minusSubLength + 'px'">
+                                        {{rowData.totalLocationColumns[col.columnName].debit | numberFilter}}
+                                    </div>
+                                    <div class="sub-group-td"
+                                         [title]="rowData.totalLocationColumns[col.columnName].credit | numberFilter: false: roundDigit"
+                                         [style.width]="(col.columnLength/2) - minusSubLength + 'px'">
+                                        {{rowData.totalLocationColumns[col.columnName].credit | numberFilter}}
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="footer" let-columns>
+                    <tr class="tr-color font-bold">
+                        <td class="td-color text-uppercase bold">
+                            {{l("Total")}}
+                        </td>
+                        <ng-container *ngFor="let col of columns; let i = index">
+                            <td [style.width]="col.columnLength+'px'"
+                                *ngIf="i > 0"
+                                class="td-color text-right">
+                                <ng-container *ngIf="col.allowFunction">
+
+                                    <ng-container *ngIf="col.columnName == 'Total'">
+                                        <div class="sub-group-td bold"
+                                             [title]="model.debit | numberFilter: false: roundDigit"
+                                             [style.width]="(col.columnLength/2) - minusSubLength + 'px'">
+                                            {{model.debit | numberFilter}}
+                                        </div>
+                                        <div class="sub-group-td bold"
+                                             [title]="model.credit | numberFilter: false: roundDigit"
+                                             [style.width]="(col.columnLength/2) - minusSubLength + 'px'">
+                                            {{model.credit | numberFilter}}
+                                        </div>
+                                    </ng-container>
+                                    <ng-container *ngIf="viewOption !== 1 && isLocationHeader(col.columnName)">
+                                        <div class="sub-group-td bold"
+                                             [title]="model.locationColumnDic[col.columnName].debit | numberFilter: false: roundDigit"
+                                             [style.width]="(col.columnLength/2) - minusSubLength + 'px'">
+                                            {{model.locationColumnDic[col.columnName].debit | numberFilter}}
+                                        </div>
+                                        <div class="sub-group-td bold"
+                                             [title]="model.locationColumnDic[col.columnName].credit | numberFilter: false: roundDigit"
+                                             [style.width]="(col.columnLength/2) - minusSubLength + 'px'">
+                                            {{model.locationColumnDic[col.columnName].credit | numberFilter}}
+                                        </div>
+                                    </ng-container>
+                                </ng-container>
+                            </td>
+                        </ng-container>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage" let-columns>
+                    <tr class="tr-color">
+                        <td [style.width]="totalFullWidth+'px'"
+                            class="td-color"
+                            style="text-align:center"
+                            [attr.colspan]="columns.length">
+                            {{l("NoData")}}
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+            <div class="m--padding-bottom-20"></div>
+        </div>
+
+    </div>
+</div>
+
+<save-template-popup #saveTemplate (modalSave)="saveTemplatePopup($event)"></save-template-popup>

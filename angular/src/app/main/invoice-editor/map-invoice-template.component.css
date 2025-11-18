@@ -1,0 +1,6 @@
+.flex { display: flex;}
+.flex-reverse { flex-direction: row-reverse; }
+.flex-justify { justify-content: space-between; }
+.flex-align-top { align-self: flex-start; }
+.flex-align-center { align-self: center; }
+.flex-align-bottom { align-self: flex-end; }

@@ -1,0 +1,37 @@
+.report-body {
+    padding-top: 30px;
+    padding-bottom: 30px;
+}
+.report-color-icon {
+    color: #716aca;
+}
+.report-template {
+    padding: 25px 10px 25px 10px;
+}
+.report-template-save {
+    border: 1px solid #ddd;
+    padding: 25px 10px 25px 10px;
+}
+.template-name-save {
+    font-weight: 600;
+    font-size: 16px;
+}
+.template-name {
+    font-weight: 600;
+    font-size: 16px;
+    padding: 10px;
+}
+.template-group {
+    max-height: 600px;
+    overflow: auto;
+}
+.color-orange {
+    color: #E8A464;
+}
+.report-filter {
+    border-top: 1px solid #ebedf2;
+    padding: 10px 0px 10px 0px;
+}
+.color-white{
+    color: #ffffff !important;
+}

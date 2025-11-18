@@ -1,0 +1,136 @@
+<div bsModal #invoiceEditItemModal="bs-modal"
+     (onShown)="onShown()"
+     class="modal fade"
+     tabindex="-1"
+     role="dialog"
+     aria-labelledby="invoiceEditItemModal"
+     aria-hidden="true"
+     [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form #invoiceEditItemForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation"
+                  role="form"
+                  novalidate>
+                <header-modal [title]="'EditItem'" (cancel)="close(invoiceEditItemForm)"></header-modal>
+                <div class="col-md-12 margin-top-10" *ngIf="model.saleOrderItem">
+                    <div class="alert alert-info">
+                        <div class="col-md-3">
+                            <div class="color-item">
+                                {{l("Qty")}}
+                            </div>
+                            <div class="color-black">
+                                {{model.saleOrderItem?.qty | number}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="color-item">
+                                {{l("UnitPrice")}}
+                            </div>
+                            <div class="color-black">
+                                {{model.saleOrderItem?.unitCost | numberFilter}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="color-item">
+                                {{l("Discount")}}
+                            </div>
+                            <div class="color-black">
+                                {{model.saleOrderItem?.discountRate | number}}
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="color-item">
+                                {{l("Total")}}
+                            </div>
+                            <div class="color-black">
+                                {{model.saleOrderItem?.total | numberFilter}}
+                            </div>
+                        </div>
+                        <div class="clearfix"></div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <div class="col-md-12">
+                    <div class="row border-bottom">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("ItemCode")}}
+                                </label>
+                                <input type="text" class="form-control" disabled name="itemCode" [value]="model.item?.itemCode" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("ItemName")}}
+                                </label>
+                                <input type="text" class="form-control" disabled name="itemName" [value]="model.item?.itemName" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="control-label">                                  
+                                </label>
+                                <lot-combo [(selectedLot)]="model.fromLotId"
+                                           (selectedLotChange)="lotSelectedChange" [locations]="locationIds"></lot-combo>
+                            </div>
+                        </div>
+                        <div class="col-md-6" [hidden]="!canViewAccount">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("InventoryAccount")}}
+                                </label>
+                                <chart-account-combo [(selectedChartOfAccount)]="model.inventoryAccountId"
+                                                     [(chartOfAccountObj)]="chartOfAccountObj"
+                                                     #chartOfAccount
+                                                     [disabled]="!canEditAccount"
+                                                     (selectedChange)="getDefaultSelectedTax($event)"></chart-account-combo>
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6" [hidden]="!canViewAccount">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("COGSAccount")}}
+                                </label>
+                                <chart-account-combo [(selectedChartOfAccount)]="model.purchaseAccountId"
+                                                     [(chartOfAccountObj)]="chartOfPAccountObj"
+                                                     #chartOfPAccount
+                                                     [disabled]="!canEditAccount"
+                                                     (selectedChange)="getDefaultSelectedPTax($event)"></chart-account-combo>
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    {{l("Description")}}
+                                </label>
+                                <textarea class="form-control"
+                                          [(ngModel)]="model.description"
+                                          name="description"
+                                          rows="4"
+                                          placeholder="{{l('Description')}}"></textarea>
+                            </div>
+                        </div>
+                        <!-- detail item-->
+
+
+
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [saveTitle]="l('Done')"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(invoiceEditItemForm, false)">
+                </footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

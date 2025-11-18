@@ -1,0 +1,215 @@
+<div [@routerTransition] class="m-subheader" [style.max-width.px]="pdfSizePrintLandscape">
+    <div class="d-flex align-items-center margin-top-15"></div>
+
+    <!-- Search Section-->    
+    <filter-saction #filterSaction
+                    [(display)]="display"
+                    (submitChange)="filterSubmit($event)"
+                    [displayAdvanceFilterReport]="true"
+                    [disableAdvanceFilterReport]="!isCreateUpdate"
+                        [isFilterByAuto]="true"
+                    [isUpdateDate]="false"
+                    [displayReportBalanceTemplate]="true"
+                    (reportTemplateSelectedChange)="reportTemplateChange($event)"
+                    (reportTemplate2SelectedChange)="reportTemplate2Change($event)"
+                    [reportTemplateId]="templateId"
+                    [displayAdvanceFilterGeneral]="false"
+                    [hideCustomDateSelectDate]="true"></filter-saction>
+  
+    <div class="m-portlet m-portlet--mobile">
+        <!-- Search Section-->
+        <!-- BEGIN PORTLET-->
+        <div class="m-portlet__body report-template" [busyIf]="loading">
+            <div class="margin-top-button-report">
+                <div class="report-right-button">
+                    <button type="button"
+                            (click)="display = true"
+                            class="btn btn-primary"
+                            [title]="l('Filter')">
+                        <i class="icon-filter"></i>
+                    </button>&nbsp;
+                    <div class="btn-group dropdown" dropdown>
+                        <button dropdownToggle class="btn btn-primary">
+                            <i class="fa fa-cog"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                            <li *ngIf="canExportExcel">
+                                <a href="javascript:;" (click)="exportExcel()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('ExportExcel')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canExportPdf">
+                                <a href="javascript:;" (click)="exportPdf()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('ExportPDF')}}
+                                </a>
+                            </li>
+                            <li *ngIf="!templateId">
+                                <a href="javascript:;" (click)="saveNewPopup()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('Save')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canCreate && templateId && templatePermission">
+                                <a href="javascript:;" (click)="savePopup()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('Save')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canUpdate && templateId && templatePermission">
+                                <a href="javascript:;" (click)="saveNewPopup()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('SaveNew')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canDelete && templateId && templatePermission">
+                                <a href="javascript:;" (click)="deleteTemplate()">
+                                    <i class="fa fa-trash"></i>
+                                    {{l("DeleteTemplate")}}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>&nbsp;
+                    <button class="btn btn-primary" [title]="l('Back')" (click)="backToPrevious()">
+                        <i class="icon-action-undo"></i>
+                    </button>
+                </div>
+            </div>
+            <div>
+                <h5 class="text-center bold">{{companyName}}</h5>
+            </div>
+            <div class="bold">
+                <h5 class="text-center bold" *ngIf="!editTitleHeader">
+                    {{reportFilter?.reportTemplate?.headerTitle}}
+                    <i *ngIf="(canCreate || canUpdate) && templatePermission" class="flaticon-edit cursor-pointer" (click)="editTitleHeader = !editTitleHeader"></i>
+                </h5>
+                <div class="col-md-12" *ngIf="editTitleHeader">
+                    <div class="form-group m-form__group row m-form__group row">
+                        <div class="col-md-4 col-lg-5"></div>
+                        <div class="col-md-4 col-lg-2">
+                            <input name="headerTitle" style="width: 100%"
+                                   [(ngModel)]="reportFilter.reportTemplate.headerTitle" />
+                            <span *ngIf="(canCreate || canUpdate) && templatePermission"  class="icon-check close-cursor cursor-pointer icon-cycle-check-font"
+                                  (click)="editTitleHeader = !editTitleHeader"></span>
+                        </div>
+                        <div class="col-md-4 col-lg-5"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="bold">
+                <h5 class="text-center bold">
+                    <span *ngIf="isAsOf">
+                        {{l("AsOf")}}
+                    </span>
+                    <span *ngIf="!isAsOf">
+                        {{filter.fromDate | date: 'MMM - dd, yyyy'}} -
+                    </span>
+                    {{filter.toDate | date: 'MMM - dd, yyyy'}}
+                </h5>
+            </div>
+            <p-table [columns]="cols"
+                     [value]="groupItems"
+                     [reorderableColumns]="true"
+                     [tableStyle]="{'width':totalFullWidth+'px'}"
+                     (onColResize)="colResize($event)"
+                     [resizableColumns]="true"
+                     columnResizeMode="expand"
+                     [scrollable]="true"
+                     [scrollHeight]="innerHeight+'px'">
+                <ng-template pTemplate="colgroup" let-columns>
+                    <colgroup>
+                        <col *ngFor="let col of cols"
+                             [style.width]="col.columnLength+'px'">
+                    </colgroup>
+                </ng-template>
+                <ng-template pTemplate="header" let-columns>
+                    <tr>
+                        <th *ngFor="let col of cols; let index = index"
+                            pResizableColumn
+                            class="th-color"
+                            [style.width]="col.columnLength+'px'">
+                            <div *ngIf="!col.edit" [title]="col.columnTitle">
+                                <span *ngIf="(canCreate || canUpdate) && templatePermission && !isLocationHeader(col.columnName)"
+                                      class="flaticon-edit cursor-pointer font-10"
+                                      (click)="col.edit = !col.edit"></span>
+                                {{col.columnTitle}}
+                            </div>
+                            <div *ngIf="col.edit">
+                                <input name="col_{{index}}"
+                                       [style.width]="col.columnLength - thMinusWidthDefault +'px'"
+                                       [(ngModel)]="col.columnTitle" />
+                                <span *ngIf="(canCreate || canUpdate) && templatePermission"
+                                       class="icon-check close-cursor cursor-pointer icon-cycle-check-font"
+                                      (click)="col.edit = !col.edit"></span>
+                            </div>
+                        </th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body"
+                             let-rowData
+                             let-columns="columns"
+                             let-index="rowIndex">
+                    <!-- level 1 header of account transaction -->
+                    <tr class="tr-color">
+                        <td *ngFor="let col of columns"
+                            [style.width]="col.columnLength+'px'"
+                            class="td-color">
+                            <div *ngIf="col.columnName == 'Account'" [ngClass]="[rowData.marginClass, rowData.fontBold ? 'bold' : '']">
+                                {{rowData.name}}
+                                <a class="cursor-pointer" target="_blank"
+                                   *ngIf="rowData.id && rowData.name != 'Net Income' && linkLedger"
+                                   [routerLink]="['/app/main/reports/ledger']"
+                                   [queryParams]="{ accountId: rowData.id, fromDate: filter.fromDate, toDate: filter.toDate, date: selectDefaultDateName, id: saveTemplateId, locations: filter.locationIds}">
+                                    <i class="icon-eye"></i>
+                                </a>
+                                <a class="cursor-pointer" target="_blank"
+                                   *ngIf="!rowData.id && rowData.name == 'Net Income' && linkNetIncome"
+                                   [routerLink]="['/app/main/reports/profit-loss']"
+                                   [queryParams]="{
+                                    date: selectDefaultDateName,
+                                    fromDate: filter.fromDate,
+                                    toDate: filter.toDate,
+                                    viewOption: viewOption,
+                                    id: saveTemplateProfitLossId,
+                                    locations: filter.locationIds }">
+                                    <i class="icon-eye"></i>
+                                </a>
+                            </div>
+                            <div class="text-right"
+                                 *ngIf="col.columnName == 'Total' && rowData.display"
+                                 [ngClass]="[rowData.fontBold ? 'bold' : '']">
+                                {{rowData.totalAmount | numberFilter: false: roundDigit}}
+                            </div>
+                            <ng-container *ngIf="isLocationHeader(col.columnName) && rowData.totalLocationColumns && rowData.totalLocationColumns[col.columnName]">
+                                <div [style.width]="col.columnLength+'px'"
+                                     [ngClass]="[rowData.fontBold ? 'bold' : '']">
+                                    <div class="text-right"
+                                         style="float:left;"
+                                         [title]="rowData.totalLocationColumns[col.columnName].total | numberFilter: false: roundDigit"
+                                         [style.width]="(col.columnLength/(showPercentageCol ? 2 : 1))-minusSubLength+'px'">
+                                        {{rowData.totalLocationColumns[col.columnName].total | numberFilter: false: roundDigit}}
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </td>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage" let-columns>
+                    <tr class="tr-color">
+                        <td [style.width]="totalFullWidth+'px'"
+                            class="td-color"
+                            style="text-align:center"
+                            [attr.colspan]="columns.length">
+                            {{l("NoData")}}
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+            <div class="m--padding-bottom-20"></div>
+        </div>
+
+    </div>
+</div>
+
+<save-template-popup #saveTemplate (modalSave)="saveTemplatePopup($event)"></save-template-popup>

@@ -1,0 +1,236 @@
+<div bsModal #createModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog"
+     aria-labelledby="createModal" aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form #propertyForm="ngForm" role="form" autocomplete="off" novalidate
+                  class="form form-validation m-form m-form--state">
+                <header-modal [title]="'CreateProperty'" (cancel)="close(propertyForm)"></header-modal>
+                <div class="modal-body modal-body-overflow">
+                    <!-- template create property -->
+                    <div *ngIf="!isCreatePropertyValue">
+                        <div *ngIf="isSubmitted">
+                            <div class="alert alert-danger"
+                                 *ngIf="!propertyForm.valid || checkValuesList() || model.values.length == 0">
+                                <h4 class="block">
+                                    <strong>
+                                        {{l("CreateProperty")}}
+                                        {{l("Error")}}
+                                    </strong>
+                                </h4>
+                                <ul>
+                                    <li *ngIf="!model.name">
+                                        {{l("PropertyTitleIsRequired")}}
+                                    </li>
+                                    <li *ngIf="checkValuesList() || model.values.length == 0">
+                                        {{l("PropertyValueIsRequired")}}
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="form-group" [ngClass]="{'has-danger': !propertyForm.value.name && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("PropertyTitle")}}<i class="required">*</i>
+                            </label>
+                            <input #nameInput class="form-control" type="text" name="name" required
+                                   [(ngModel)]="model.name" [placeholder]="l('EnterPropertyTitle')">
+                        </div>
+                        <div class="form-group">
+                            <div class="same-as">
+                                <label style="width:100%" class="m-checkbox">
+                                    <input type="checkbox" id="isUnit" class="md-check" [(ngModel)]="model.isUnit"
+                                           (ngModelChange)="useIsUnitChange(model.isUnit)" name="isUnit">
+                                    <span></span>
+                                    {{l('IsUnit')}}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="same-as">
+                                <label style="width:100%" class="m-checkbox">
+                                    <input type="checkbox" id="isItemGroup" class="md-check"
+                                           [(ngModel)]="model.isItemGroup"
+                                           (ngModelChange)="useIsItemGroupChange(model.isItemGroup)" name="isItemGroup">
+                                    <span></span>
+                                    {{l('IsItemGroup')}}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group" *ngIf="hasProductionFeature">
+                            <div class="same-as">
+                                <label style="width:100%" class="m-checkbox">
+                                    <input type="checkbox" id="isStandardCostGroup" class="md-check"
+                                           [(ngModel)]="model.isStandardCostGroup"
+                                           (ngModelChange)="isStandardCostGroupChange($event)" name="isStandardCostGroup">
+                                    <span></span>
+                                    {{l('IsStandardCostGroup')}}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <div class="same-as">
+                                <label style="width:100%" class="m-checkbox">
+                                    <input type="checkbox" id="isRequired" class="md-check"
+                                           [(ngModel)]="model.isRequired" name="isRequired">
+                                    <span></span>
+                                    {{l('Required')}}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <ng-container *ngIf="!model.isUnit">
+                                <label for="value" class="form-control-label" style="width: 50%;">
+                                    {{l("PropertyValue")}}
+                                    <i class="required">*</i>
+                                </label>
+                                <label for="code" *ngIf="!model.isUnit" class="form-control-label" style="width: 42%;">
+                                    {{l("Code")}}
+                                </label>
+                            </ng-container>
+                            <ng-container *ngIf="model.isUnit">
+                                <label for="value" class="form-control-label" style="width: 36%;">
+                                    {{l("PropertyValue")}}
+                                    <i class="required">*</i>
+                                </label>
+
+                                <label for="code" class="form-control-label" style="width: 28%;">
+                                    {{l("Code")}}
+                                </label>
+
+                                <label for="value" class="form-control-label" style="width: 28%;">
+                                    {{l("NetWeight")}}<i class="required">*</i>
+                                </label>
+                            </ng-container>
+                          
+                            <label for="value" class="form-control-label" style="width: 8%;">
+                                {{l("Default")}}
+                            </label>
+
+                            <div class="margin-bottom-10 input-group"
+                                 [ngClass]="{'has-danger': !x.value && isSubmitted }"
+                                 *ngFor="let x of model.values; let i=index;">
+                                <input name="value_{{i}}" type="text" required [(ngModel)]="x.value" style="width: 100px;"
+                                       class="form-control" [placeholder]="l('Name')" />
+                                <input name="code_{{i}}" type="text" [(ngModel)]="x.code" class="form-control"
+                                       [placeholder]="l('Code')" />
+
+                                <input name="netWeight_{{i}}" mask="comma_separator" type="text" *ngIf="model.isUnit"
+                                       required [(ngModel)]="x.netWeight" class="form-control"
+                                       [placeholder]="l('NetWeight')" />
+
+                                <div class="input-group-append">
+                                    <label style="width:100%;background: #f4f5f8;" class="m-checkbox">
+                                        <input type="checkbox" class="md-check" [(ngModel)]="x.isDefault"
+                                               id="isDefault_{{i}}" name="isDefault_{{i}}">
+                                        <span style="margin-top: 10px;margin-left: 10px;"></span>
+                                    </label>
+                                </div>
+                                <div class="input-group-append">
+                                    <span class="input-group-text cursor-pointer"
+                                          [attr.disabled]="model.values.length > 1 ? '' : null" (click)="deleteValue(i)">
+                                        <i class="icon-trash trash-icon red"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="javascript:;" (click)="addValue()">
+                            <i class="icon-plus"></i>
+                            {{l('AddMoreValue')}}
+                        </a>
+                    </div>
+
+                    <!-- template create property value -->
+                    <div *ngIf="isCreatePropertyValue">
+                        <div *ngIf="isSubmitted">
+                            <div class="alert alert-danger" *ngIf="!propertyForm.valid">
+                                <h4 class="block">
+                                    <strong>
+                                        {{l("CreateProperty")}}
+                                        {{l("Error")}}
+                                    </strong>
+                                </h4>
+                                <ul>
+                                    <li *ngIf="!modelPropertyValue.propertyId">
+                                        {{l("PleaseSelectProperty")}}
+                                    </li>
+                                    <li *ngIf="!modelPropertyValue.value">
+                                        {{l("PropertyValueIsRequired")}}
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="form-group" [ngClass]="{'has-danger': !property.name && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("PropertyTitle")}}<i class="required">*</i>
+                            </label>
+                            <input class="form-control" type="text" name="propertyName" required
+                                   [(ngModel)]="property.name" disabled [placeholder]="l('EnterPropertyTitle')">
+                        </div>
+                        <div class="form-group" [ngClass]="{'has-danger': !modelPropertyValue.value && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("Name")}}<i class="required">*</i>
+                            </label>
+                            <input class="form-control" type="text" name="value" required
+                                   [(ngModel)]="modelPropertyValue.value" [placeholder]="l('Name')">
+                        </div>
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("Code")}}
+                            </label>
+                            <input class="form-control" type="text" name="code" [(ngModel)]="modelPropertyValue.code"
+                                   [placeholder]="l('Code')">
+                        </div>
+                        <div class="form-group">
+                            <div class="same-as">
+                                <label style="width:100%" class="m-checkbox">
+                                    <input type="checkbox" id="isDefault" class="md-check"
+                                           [(ngModel)]="modelPropertyValue.isDefault" name="isDefault">
+                                    <span></span>
+                                    {{l('DefaultValue')}}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group" *ngIf="property.isUnit">
+                            <label for="name" class="form-control-label">
+                                {{l("NetWeight")}}<i class="required">*</i>
+                            </label>
+                            <input class="form-control" mask="comma_separator" type="text" required name="netWeight"
+                                   [(ngModel)]="modelPropertyValue.netWeight" [placeholder]="l('NetWeight')">
+                        </div>
+
+                        <div class="form-group" *ngIf="property.isUnit">
+                            <div class="same-as">
+                                <label style="width:100%" class="m-checkbox">
+                                    <input type="checkbox" id="isBaseUnit" class="md-check"
+                                           [(ngModel)]="modelPropertyValue.isBaseUnit" name="isBaseUnit">
+                                    <span></span>
+                                    {{l('IsBaseUnit')}}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group" *ngIf="property.isUnit && !modelPropertyValue.isBaseUnit">
+                            <label for="name" class="form-control-label">
+                                {{l("BaseUnit")}}<i class="required">*</i>
+                            </label>
+                            <base-unit-combo [(selected)]="modelPropertyValue.baseUnitId">
+
+                            </base-unit-combo>
+                        </div>
+
+                        <div class="form-group" *ngIf="property.isUnit && !modelPropertyValue.isBaseUnit">
+                            <label for="name" class="form-control-label">
+                                {{l("Factor")}}<i class="required">*</i>
+                            </label>
+                            <input class="form-control" mask="comma_separator" type="text" required name="factor"
+                                   [(ngModel)]="modelPropertyValue.factor" [placeholder]="l('Factor')">
+                        </div>
+                    </div>
+                </div>
+                <footer-modal (saveNew)="onSubmit(propertyForm, true)" [saving]="saving" [isCreate]="true"
+                              (saveClose)="onSubmit(propertyForm, false)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

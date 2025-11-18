@@ -1,0 +1,1010 @@
+<div [@routerTransition]>
+    <div class="m-subheader">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("EditReceivePayment")}}</span>
+                </h3>
+            </div>
+            <div class="text-right">
+                <button class="btn btn-primary" (click)="backToPrevious()">
+                    <i class="icon-action-undo"></i>
+                    {{l('Back')}}
+                </button>
+            </div>
+        </div>
+    </div>
+    <form [busyIf]="loading"
+          #receivePaymentForm="ngForm"
+          autocomplete="off"
+          class="form form-validation m-content m-form m-form--state m-form m-form--label-align-right"
+          role="form" novalidate>
+        <div class="">
+            <div *ngIf="isSubmitted">
+                <div class="alert alert-danger margin-top-15"
+                     *ngIf="!isValidCreditDate || isValidPayDate.length > 0
+                            || ((!model.totalPayment || model.totalPayment == 0) && modelEdit.receiveFrom == 1) || !receivePaymentForm.valid
+                            || (countSelectedCustomerCredit == 0 && countSelected == 0) || !validateMultiPayment
+                            || (!model.receivePaymentAccountId && modelEdit.receiveFrom == 1 )|| (!model.reference && requireReference)
+                            || (validateChangeOfExpense && modelEdit.receiveFrom == 1)">
+                    <h4 class="block">
+                        <strong>
+                            {{l("EditReceivePayment")}}
+                            {{l("Error")}}
+                        </strong>
+                    </h4>
+                    <ul>
+                        <li *ngIf="!model.receivePaymentNo && isAutoSequence">
+                            {{l("PaymentNoIsRequired")}}
+                        </li>
+                        <li *ngIf="!date">
+                            {{l("PaymentDateIsRequired")}}
+                        </li>
+                        <li *ngIf="!model.receivePaymentAccountId">
+                            {{l("PaymentAccountIsRequired")}}
+                        </li>
+                        <li *ngIf="!this.classId">
+                            {{l("ClassIsRequired")}}
+                        </li>
+                        <li *ngIf="!model.reference && requireReference">
+                            {{l("RequireReferenceNo")}}
+                        </li>
+                        <li *ngIf="(!model.totalPayment || model.totalPayment == 0) && modelEdit.receiveFrom == 1">
+                            {{l("YouMustHavePayment")}}
+                        </li>
+
+                        <li *ngIf="validateChangeOfExpense && modelEdit.receiveFrom == 1">
+                            {{l("YouMustAddAccountOfChange")}}
+                        </li>
+                        <li *ngIf="countSelectedCustomerCredit == 0 && countSelected == 0">
+                            {{l("AtLeastOneInvoiceOrCustomerCreditIsSelected")}}
+                        </li>
+                        <li *ngFor="let row of isValidPayDate">
+                            {{l("ReceiveDateMustGreaterThanTransactionDate", row.transactionNo)}}
+                        </li>
+                        <li *ngIf="!isValidCreditDate">
+                            {{l("CreditDateMustGreaterThanReceiveDate")}}
+                        </li>
+                        <li *ngIf="!validateMultiPayment">
+                            {{l("TotalInvoicePaymentMustEqualCustomerCreditPayment")}}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="m-portlet m-portlet--mobile">
+            <div class="m-portlet__head">
+                <div class="m-portlet__head-caption portlet-custom-header">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l('PaymentInfo')}}
+                        <publish-draft-status-combo [(status)]="modelEdit.status" (selectedChange)="updateStatus($event)"></publish-draft-status-combo>
+                    </h5>
+                </div>
+
+            </div>
+
+            <div class="m-portlet__body">
+                <div class="row">
+                    <div class="text-center col-md-2">
+                        <div class="receive-from cursor-pointer" (click)="modelEdit.receiveFrom = 1; resetColumns();" [ngClass]="{'active-selected': modelEdit.receiveFrom == 1}">
+                            <span class="icon-cash">
+                                <span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span><span class="path6"></span><span class="path7"></span><span class="path8"></span>
+                            </span>
+                        </div>
+                        {{l('Cash')}}
+                    </div>
+                    <div class="text-center col-md-2">
+                        <div class="receive-from cursor-pointer" (click)="modelEdit.receiveFrom = 2; resetColumns();" [ngClass]="{'active-selected': modelEdit.receiveFrom == 2}">
+                            <span class="icon-credit">
+                                <span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span>
+                            </span>
+                        </div>
+                        {{l('PayByCredit')}}
+                    </div>
+                </div>
+                <hr />
+                <div class="row">
+                    <div class="col-md-3 col-sm-3">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("Location")}}<i class="required">*</i>
+                            </label>
+                            <location-combo [(selectedLocation)]="locationId"
+                                            [locationData]="locationData" #location
+                                            (selectedLocationChange)="locationChange($event)"></location-combo>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3" *ngIf="IsMultiCurrency">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("UseCurrency")}}
+                            </label>
+                            <multi-currency-combo [(selectedMultiCurrency)]="multiCurrencyId"
+                                                  (getMultiCurrencyChange)="getMultiCurrencyChangeObj($event)"></multi-currency-combo>
+                        </div>
+                    </div>
+                    <div class="col-md-3" *ngIf="showExchangeRate">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("ExchangeRate")}}<i class="required">*</i>
+                                <span class="icons icon-pencil px-2" (click)="editExchangeRate(model.exchangeRate)" *ngIf="displayExchangeRate && canEditExchangeRate"></span>
+                            </label>
+                            <div class="form-control" disabled *ngIf="displayExchangeRate">{{displayExchangeRate}}</div>
+                            <div class="form-control red" disabled *ngIf="!displayExchangeRate">{{l("IsRequired", l("ExchangeRate"))}}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3" *ngIf="IsMultiCurrency && !model.useExchangeRate" style="padding-top: 24px;">
+                        <div class="input-group-btn btn-group dropdown margin" dropdown>
+                            <button type="button"
+                                    class="dropdown-toggle btn btn-primary"
+                                    dropdownToggle>
+                                <ng-container *ngIf="IsCurrency">
+                                    {{currencySwitch}}
+                                </ng-container>
+                                <ng-container *ngIf="!IsCurrency">
+                                    {{l("Acc")}}
+                                </ng-container>
+                            </button>
+                            <ul class="dropdown-menu" *dropdownMenu>
+                                <li (click)="currencySwitch = currency; IsCurrency = false;">
+                                    <a href="javascript:;">
+                                        {{l("Acc")}}
+                                    </a>
+                                </li>
+                                <li (click)="currencySwitch = symbolMultiCurrrency; IsCurrency = true;">
+                                    <a href="javascript:;">
+                                        {{symbolMultiCurrrency}}
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" *ngIf="modelEdit.receiveFrom == 1">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("Amount")}}
+                            </label>
+
+                            <ng-container *ngIf="currencySwitch === currency && !model.useExchangeRate">
+                                <corarl-input-number [(corarlModel)]="model.totalPayment"
+                                                     name="totalPayment"
+                                                     [className]="'form-control'"
+                                                     [placeholder]="l('Amount')"
+                                                     (corarlModelChange)="onTotalPaymentChange()"></corarl-input-number>
+                            </ng-container>
+                            <ng-container *ngIf="currencySwitch !== currency || model.useExchangeRate">
+                                <corarl-input-number [(corarlModel)]="model.multiCurrencyTotalPayment"
+                                                     name="totalPaymentMultiCurrency"
+                                                     [placeholder]="l('Amount')"
+                                                     [className]="'form-control'"
+                                                     (corarlModelChange)="onMultiCurrencyTotalPaymentChange()"></corarl-input-number>
+                            </ng-container>                         
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("Change")}}
+                            </label>
+                            <ng-container *ngIf="currencySwitch === currency && !model.useExchangeRate">
+                                <corarl-input-number [(corarlModel)]="model.change"
+                                                     name="change"
+                                                     [disabled]="true"
+                                                     [className]="'form-control'"
+                                                     [placeholder]="l('Change')"></corarl-input-number>
+                            </ng-container>
+                            <ng-container *ngIf="currencySwitch !== currency || model.useExchangeRate">
+                                <corarl-input-number [(corarlModel)]="model.multiCurrencyChange"
+                                                     name="changeMulti"
+                                                     [placeholder]="l('Change')"
+                                                     [className]="'form-control'"></corarl-input-number>
+                            </ng-container>
+                           
+                        </div>
+                    </div>
+                    <div class="col-md-3"
+                         *ngIf="((model.change && model.change != 0) || (model.useExchangeRate && model.multiCurrencyChange && model.multiCurrencyChange != 0)) && canViewAccount">
+                        <button class="btn btn-primary" type="button"
+                                (click)="expense()"
+                                [disabled]="model.change == 0 && !model.useExchangeRate"
+                                style="margin-top: 25px;">
+                            <span *ngIf="model.change > 0 || (model.useExchangeRate && model.multiCurrencyChange > 0)">
+                                {{l("AddExpense")}}
+                            </span>
+                            <span *ngIf="model.change < 0 || (model.useExchangeRate && model.multiCurrencyChange < 0)">
+                                {{l("AddRevenue")}}
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3" *ngIf="disableDisplayCombo">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("ReceiveFrom")}}
+                            </label>
+                            <customer-combo [(selectedCustomer)]="filter.customers"
+                                            [isMultiSelect]="true"
+                                            #customerCombo [locations]="[locationId]"
+                                            (getCustomerObjChange)="selectedCustomerChange($event)"></customer-combo>
+                        </div>
+                    </div>
+                    <div class="col-md-3" *ngIf="isAutoSequence">
+                        <div class="form-group " [ngClass]="{ 'has-danger': !receivePaymentForm.value.receivePaymentNo && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("PaymentNo")}}<i class="required">*</i>
+                            </label>
+                            <input class="form-control"
+                                   type="text"
+                                   name="receivePaymentNo"
+                                   [(ngModel)]="model.receivePaymentNo"
+                                   required
+                                   [placeholder]="l('EnterPaymentNo')">
+
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group" [ngClass]="{ 'has-danger': !date && isSubmitted }">
+                            <label for="email" class="form-control-label">
+                                {{l("ReceiveDate")}}
+                            </label>
+                            <div class="m-input-icon  m-input-icon--right">
+                                <corarl-date-picker [(date)]="date"
+                                                    (dateChange)="onDateChange()"
+                                                    [placeholder]="l('EnterReceivePaymentDate')"></corarl-date-picker>
+                                <span class="m-input-icon__icon m-input-icon__icon--right">
+                                    <span><i class="flaticon-calendar"></i></span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3" *ngIf="model.receiveFrom == 1">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("PaymentMethod")}}
+                            </label>
+                            <payment-method-combo [(selectedPaymentMethod)]="model.paymentMethodId"
+                                                  [locationId]="locationId"
+                                                  [name]="selectPaymentMethod"
+                                                  (getPaymentMethodObjChange)="paymentMethodChange($event)">
+                            </payment-method-combo>
+                        </div>
+                    </div>
+                    <div class="col-md-3" [hidden]="modelEdit.receiveFrom != 1 || !canViewAccount">
+                        <div class="form-group" [ngClass]="{ 'has-danger': !model.receivePaymentAccountId  && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("PaymentAccount")}}<i class="required">*</i>
+                            </label>
+                            <chart-account-combo [(selectedChartOfAccount)]="model.receivePaymentAccountId "
+                                                 (updateAccountId)="getAccountId($event)"
+                                                 #chartOfAccount
+                                                 [disabled]="!canEditAccount"
+                                                 [(chartOfAccountObj)]="chartOfAccountObj"></chart-account-combo>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group"
+                             [ngClass]="{ 'has-danger': !model.reference && requireReference && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("Reference")}}
+                                <i class="required" *ngIf="requireReference">*</i>
+                            </label>
+                            <input class="form-control"
+                                   type="text"
+                                   name="Reference"
+                                   [(ngModel)]="model.reference"
+                                   [attr.required]="requireReference ? 'required' : false"
+                                   [placeholder]="l('EnterReference')">
+                        </div>
+                    </div>
+                    <div class="col-md-3" *ngIf="hasClassFeature">
+                        <div class="form-group" [ngClass]="{ 'has-danger': !classId && isSubmitted }">
+                            <label for="name" class="form-control-label">
+                                {{l("Class")}}<i class="required">*</i>
+                            </label>
+                            <class-combo [(selectedClass)]="classId" [isValidate]="!classId && isSubmitted"></class-combo>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="name" class="form-control-label">
+                                {{l("Currency")}}
+                            </label>
+                            <input type="text"
+                                   disabled
+                                   [value]="currency"
+                                   class="form-control"
+                                   name="currency"
+                                   [placeholder]="l('EnterCurrency')" />
+                        </div>
+                    </div>
+                    <div class="col-md-3" *ngIf="model.receiveFrom == 1 && (!IsCurrency || model.useExchangeRate)">
+                        <div class="form-group custom-checkbox">
+                            <label class="m-checkbox">
+                                <input type="checkbox"
+                                       id="glowl_dismiss"
+                                       [(ngModel)]="model.fiFo"
+                                       name="fifo"
+                                       (ngModelChange)="onFIFOChange()">
+                                {{l('FIFO')}}
+                                <span></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <hr />
+                <filter-saction #filterSaction (submitChange)="filterSubmit($event)"
+                                [displayAdvanceFilterReceivePayment]="true"
+                                [displayAdvanceFilterGeneral]="false"
+                                [(advanceFilter)]="advanceFilter"
+                                [displayDateFilter]="displayDateFilter"
+                                [selectDefaultDateName]="selectDefaultDateName"
+                                [fromDate]="filter?.fromDate"
+                                [toDate]="filter?.toDate"
+                                (advanceFilterChange)="updateAdanceFilter($event)"
+                                (customerSelectedChange)="customerSelectedChangeFromFilter($event)"></filter-saction>
+
+                <div class="margin-bottom-15 margin-top-15 primeng-datatable-container">
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l("CustomerCredits")}}
+                    </h5>
+                    <hr />
+                    <p-table [value]="customerCreditItems"
+                             [scrollable]="true"
+                             [scrollHeight]="innerHeight+'px'">
+                        <ng-template pTemplate="colgroup" let-columns>
+                            <colgroup>
+                                <col [style.width]="checkBoxWidth" />
+                                <col [style.width]="noWidth" />
+                                <ng-container *ngFor="let col of cols">
+                                    <col *ngIf="col.columnTitle != l('Expense') || model.change != 0"
+                                         [style.width]="col.columnLength+'px'">
+                                </ng-container>
+                            </colgroup>
+                        </ng-template>
+                        <ng-template pTemplate="header" let-columns let-rowData>
+                            <tr>
+                                <th [style.width]="checkBoxWidth ">
+                                    <label class="m-checkbox padding-left-5">
+                                        <input id="EditRole_IsDefault"
+                                               type="checkbox"
+                                               [(ngModel)]="isCheckAllCustomerCredit"
+                                               (ngModelChange)="onCheckAllCustomerCredit()"
+                                               name="check_{{index}}">
+                                        <span class="margin-left-5"></span>
+                                    </label>
+                                </th>
+                                <th [style.width]="noWidth">
+                                    {{l("CustomerCreditNo")}}
+                                </th>
+                                <ng-container *ngFor="let col of cols; let index = index">
+                                    <th *ngIf="col.columnTitle != l('Expense') || model.change != 0"
+                                        [style.width]="col.columnLength+'px'">
+                                        {{col.columnTitle}}
+                                    </th>
+                                </ng-container>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-rowData let-index="rowIndex">
+                            <tr>
+                                <td>
+                                    <label class="m-checkbox m-checkbox--single padding-left-5">
+                                        <input id="check_{{index}}"
+                                               type="checkbox"
+                                               [(ngModel)]="rowData.isCheck"
+                                               [ngModelOptions]="{standalone: true}"
+                                               (ngModelChange)="onCheckCustomerCreditChange(rowData)"
+                                               name="check_{{index}}">
+                                        <span></span>
+                                    </label>
+                                </td>
+                                <td>
+                                    {{rowData.customerCredit?.journalNo}}
+                                    <br>
+                                    <span *ngIf="rowData.customerCredit?.reference" class="m-badge margin-left-0 m-badge--wide default">{{rowData.customerCredit?.reference}}</span>
+                                </td>
+                                <td>
+                                    {{rowData.customerCredit?.date | date: formatDate}}
+                                </td>
+                                <td>
+                                    {{rowData.customerCredit?.dueDate | date: formatDate}}
+                                </td>
+                                <td>
+                                    {{rowData.customer?.customerName}}
+                                </td>
+                                <td>
+                                    <span *ngIf="!IsCurrency && !model.useExchangeRate">
+                                        {{currency}}
+                                    </span>
+                                    <div *ngIf="IsCurrency || model.useExchangeRate">
+                                        {{rowData.multiCurrencyCode}}
+                                        <div *ngIf="rowData.isCheck && model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                            <span *ngIf="rowData.exchangeRate">{{displayInvoiceExchangeRate(rowData)}}</span>
+                                            <span class="red" *ngIf="!rowData.exchangeRate">{{l("IsRequired", l("ExchangeRate"))}}</span>
+                                            <span class="icons icon-pencil px-2" (click)="editExchangeRate(rowData.exchangeRate)" *ngIf="rowData.exchangeRate && canEditExchangeRate"></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span *ngIf="!IsCurrency && !model.useExchangeRate">
+                                        {{formatTotalValue(rowData.openBalance)}}
+                                    </span>
+                                    <div *ngIf="IsCurrency || model.useExchangeRate">
+                                        <div>
+                                            <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                            {{formatTotalValue(rowData.multiCurrencyOpenBalance)}}
+                                        </div>
+                                        <div *ngIf="rowData.isCheck && model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                            <span>{{symbolMultiCurrrency}}</span>
+                                            {{formatTotalValue(rowData.openBalanceInPaymentCurrency)}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td *ngIf="!isSplitCashCreditPayment ||  model.receiveFrom == 2">
+                                    <div *ngIf="!IsCurrency && !model.useExchangeRate">
+                                        <corarl-input-number [(corarlModel)]="rowData.payment"
+                                                             name="payment_{{index}}"
+                                                             [placeholder]="l('Amount')"
+                                                             [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                             [disabled]="!rowData.isCheck"
+                                                             (corarlOnChange)="onCustomerCreditPaymentChange(rowData)"></corarl-input-number>
+                                    </div>
+                                    <div *ngIf="IsCurrency || model.useExchangeRate">
+                                        <div class="flex">
+                                            <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                            <corarl-input-number [(corarlModel)]="rowData.multiCurrencyPayment"
+                                                                 name="multiCurrencyPayment_{{index}}"
+                                                                 [placeholder]="l('Amount')"
+                                                                 [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                                 [disabled]="(currency === rowData.multiCurrencyCode && !model.useExchangeRate) || !rowData.isCheck"
+                                                                 (corarlOnChange)="onCustomerCreditMultiCurrencyPaymentChange(rowData)"></corarl-input-number>
+                                        </div>
+                                        <div *ngIf="rowData.isCheck && model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                            <span>{{symbolMultiCurrrency}}</span>
+                                            {{formatTotalValue(rowData.paymentInPaymentCurrency)}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td *ngIf="isSplitCashCreditPayment &&  model.receiveFrom == 1">
+                                    <span *ngIf="!IsCurrency && !model.useExchangeRate">
+                                        <corarl-input-number [(corarlModel)]="rowData.cash"
+                                                             name="paymentCash_{{index}}"
+                                                             [disabled]="!rowData.isCheck || isCreditPayment"
+                                                             [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                             (corarlOnChange)="onCustomerCreditPaymentCashChange(rowData)"
+                                                             [placeholder]="l('Cash')"></corarl-input-number>
+
+                                    </span>
+                                    <div *ngIf="IsCurrency || model.useExchangeRate">
+                                        <div class="flex">
+                                            <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                            <corarl-input-number [(corarlModel)]="rowData.multiCurrencyCash"
+                                                                 name="multiCurrencyPaymentCash_{{index}}"
+                                                                 [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                                 [disabled]="(currency === rowData.multiCurrencyCode && !model.useExchangeRate) || !rowData.isCheck || isCreditPayment"
+                                                                 (corarlOnChange)="onCustomerCreditMultiPaymentCashChange(rowData)"
+                                                                 [placeholder]="l('Cash')"></corarl-input-number>
+                                        </div>
+                                        <div *ngIf="rowData.isCheck && model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                            <span>{{symbolMultiCurrrency}}</span>
+                                            {{formatTotalValue(rowData.cashInPaymentCurrency)}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td *ngIf="isSplitCashCreditPayment &&  model.receiveFrom == 1">
+                                    <span *ngIf="!IsCurrency && !model.useExchangeRate">
+                                        <corarl-input-number [(corarlModel)]="rowData.credit"
+                                                             name="paymentCredit_{{index}}"
+                                                             [disabled]="!rowData.isCheck"
+                                                             [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                             (corarlOnChange)="onCustomerCreditPaymentCreditChange(rowData)"
+                                                             [placeholder]="l('Credit')"></corarl-input-number>
+
+                                    </span>
+                                    <div *ngIf="IsCurrency || model.useExchangeRate">
+                                        <div class="flex">
+                                            <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                            <corarl-input-number [(corarlModel)]="rowData.multiCurrencyCredit"
+                                                                 name="multiCurrencyPaymentCredit_{{index}}"
+                                                                 [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                                 [disabled]="(currency === rowData.multiCurrencyCode && !model.useExchangeRate) || !rowData.isCheck"
+                                                                 (corarlOnChange)="onCustomerCreditMultiPaymentCreditChange(rowData)"
+                                                                 [placeholder]="l('Credit')"></corarl-input-number>
+                                        </div>
+                                        <div *ngIf="rowData.isCheck && model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                            <span>{{symbolMultiCurrrency}}</span>
+                                            {{formatTotalValue(rowData.creditInPaymentCurrency)}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td *ngIf="isSplitCashCreditPayment &&  model.receiveFrom == 1 && model.change != 0">
+                                    <span *ngIf="!IsCurrency && !model.useExchangeRate">
+                                        <corarl-input-number [(corarlModel)]="rowData.expense"
+                                                             name="paymentExpense_{{index}}"
+                                                             [disabled]="!rowData.isCheck || isCreditPayment"
+                                                             [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                             (corarlOnChange)="onCustomerCreditPaymentExpenseChange(rowData)"
+                                                             [placeholder]="l('Expense')"></corarl-input-number>
+
+                                    </span>
+                                    <div *ngIf="IsCurrency || model.useExchangeRate">
+                                        <div class="flex">
+                                            <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                            <corarl-input-number [(corarlModel)]="rowData.multiCurrencyExpense"
+                                                                 name="multiCurrencyPaymentExpense_{{index}}"
+                                                                 [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                                 [disabled]="(currency === rowData.multiCurrencyCode && !model.useExchangeRate) || !rowData.isCheck || isCreditPayment"
+                                                                 (corarlOnChange)="onCustomerCreditMultiPaymentExpenseChange(rowData)"
+                                                                 [placeholder]="l('Expense')"></corarl-input-number>
+                                        </div>
+                                        <div *ngIf="rowData.isCheck && model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                            <span>{{symbolMultiCurrrency}}</span>
+                                            {{formatTotalValue(rowData.expenseInPaymentCurrency)}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span *ngIf="!IsCurrency && !model.useExchangeRate">
+                                        {{formatTotalValue(rowData.amount)}}
+                                    </span>
+                                    <div *ngIf="IsCurrency || model.useExchangeRate">
+                                        <div>
+                                            <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                            {{formatTotalValue(rowData.multiCurrencyAmount)}}
+                                        </div>
+                                        <div *ngIf="rowData.isCheck && model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                            <span>{{symbolMultiCurrrency}}</span>
+                                            {{formatTotalValue(rowData.totalAmountInPaymentCurrency)}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <a href="javascript:;" (click)="deleteItemCustomerCredit(index)">
+                                        <i class="icon-trash red"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="footer" let-columns>
+                            <tr>
+                                <td [colSpan]="5">
+                                    {{l("CustomerCreditSelected", countSelectedCustomerCredit)}}
+                                </td>
+                                <td>
+                                    <div *ngIf="IsCurrency == false || model.useExchangeRate || (IsMultiCurrency && model.receiveFrom == 2)">
+                                        {{l("Total")}}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div *ngIf="IsCurrency == false && !model.useExchangeRate">
+                                        {{currency}}
+                                        {{model.totalOpenBalanceCustomerCredit | numberFilter : false }}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(model.multiCurrencyTotalOpenBalanceCustomerCredit)}}
+                                    </div>
+                                </td>
+                                <td *ngIf="!isSplitCashCreditPayment ||  model.receiveFrom == 2">
+                                    <div *ngIf="IsCurrency == false && !model.useExchangeRate">
+                                        {{currency}}
+                                        {{model.totalPaymentCustomerCredit | numberFilter : false }}
+                                    </div>
+                                    <div *ngIf="IsCurrency == true && !model.useExchangeRate && IsMultiCurrency && model.receiveFrom == 2">
+                                        <corarl-input-number [(corarlModel)]="model.multiCurrencyTotalPaymentCustomerCredit"
+                                                             name="multiCurrencyTotalPaymentCustomerCredit"
+                                                             [className]="'form-control'"
+                                                             [placeholder]="l('Payment')"></corarl-input-number>
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(model.multiCurrencyTotalPaymentCustomerCredit)}}
+                                    </div>
+                                </td>
+                                <td *ngIf="isSplitCashCreditPayment &&  model.receiveFrom == 1">
+                                    <div *ngIf="IsCurrency == false && !model.useExchangeRate">
+                                        {{model.totalCashCustomerCredit | numberFilter : true }}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(model.multiCurrencyTotalCashCustomerCredit)}}
+                                    </div>
+                                </td>
+                                <td *ngIf="isSplitCashCreditPayment &&  model.receiveFrom == 1">
+                                    <div *ngIf="IsCurrency == false && !model.useExchangeRate">
+                                        {{model.totalCreditCustomerCredit | numberFilter : true }}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(model.multiCurrencyTotalCreditCustomerCredit)}}
+                                    </div>
+                                </td>
+                                <td *ngIf="isSplitCashCreditPayment &&  model.receiveFrom == 1 && model.change != 0">
+                                    <div *ngIf="IsCurrency == false && !model.useExchangeRate">
+                                        {{model.totalExpenseCustomerCredit | numberFilter : true }}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(model.multiCurrencyTotalExpenseCustomerCredit)}}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div *ngIf="IsCurrency == false && !model.useExchangeRate">
+                                        {{currency}}
+                                        {{model.totalPaymentDueCustomerCredit | numberFilter : false}}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(model.multiCurrencyTotalPaymentDueCustomerCredit)}}
+                                    </div>
+                                </td>
+                                <td></td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage" let-columns>
+                            <tr class="tr-color">
+                                <td [style.width]="totalFullWidth+'px'"
+                                    class="td-color"
+                                    style="text-align:center"
+                                    [attr.colspan]="cols.length + 2">
+                                    {{l("NoData")}}
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+
+                <div class="margin-bottom-15 margin-top-15 primeng-datatable-container">
+                    <hr />
+                    <h5 class="m-portlet__head-text m--font-brand">
+                        {{l("Invoices")}}
+                    </h5>
+                    <hr />
+                    <p-table [value]="itemDetail"
+                             [scrollable]="true"
+                             [scrollHeight]="innerHeight+'px'">
+                        <ng-template pTemplate="colgroup" let-columns>
+                            <colgroup>
+                                <col [style.width]="checkBoxWidth" />
+                                <col [style.width]="noWidth" />
+                                <ng-container *ngFor="let col of cols">
+                                    <col *ngIf="col.columnTitle != l('Expense') || model.change != 0"
+                                         [style.width]="col.columnLength+'px'">
+                                </ng-container>
+                                
+                            </colgroup>
+                        </ng-template>
+                        <ng-template pTemplate="header" let-columns let-rowData>
+                            <tr>
+                                <th [style.width]="checkBoxWidth">
+                                    <label class="m-checkbox padding-left-5">
+                                        <input id="EditRole_IsDefault"
+                                               type="checkbox"
+                                               [attr.disabled]="(model.fiFo && modelEdit.receiveFrom == 1) ? '': null"
+                                               [(ngModel)]="isCheckAll"
+                                               (ngModelChange)="onCheckAll()"
+                                               name="check_{{index}}">
+                                        <span class="margin-left-5"></span>
+                                    </label>
+                                </th>
+                                <th [style.width]="noWidth">
+                                    {{l("InvoiceNo")}}
+                                </th>
+                                <ng-container *ngFor="let col of cols; let index = index">
+                                    <th *ngIf="col.columnTitle != l('Expense') || model.change != 0"
+                                        [style.width]="col.columnLength+'px'">
+                                        {{col.columnTitle}}
+                                    </th>
+                                </ng-container>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-rowData let-index="rowIndex">
+                            <tr>
+                                <td>
+                                    <label class="m-checkbox m-checkbox--single padding-left-5">
+                                        <input id="check_{{index}}"
+                                               type="checkbox"
+                                               [attr.disabled]="model.fiFo && modelEdit.receiveFrom == 1? '': null"
+                                               [(ngModel)]="rowData.isCheck"
+                                               [ngModelOptions]="{standalone: true}"
+                                               (change)="onCheckInvoiceChange(rowData)"
+                                               name="check_{{index}}">
+                                        <span></span>
+                                    </label>
+                                </td>
+                                <td>
+                                    {{rowData.invoice.journalNo}}
+                                    <br>
+                                    <span *ngIf="rowData.invoice?.reference" class="m-badge margin-left-0 m-badge--wide default">{{rowData.invoice?.reference}}</span>
+                                </td>
+                                <td>
+                                    {{rowData.invoice.date | date: formatDate}}
+                                </td>
+                                <td>
+                                    {{rowData.invoice.dueDate | date: formatDate}}
+                                </td>
+                                <td>
+                                    {{rowData.customer?.customerName}}
+                                </td>
+                                <td>
+                                    <span *ngIf="!IsCurrency && !model.useExchangeRate">
+                                        {{currency}}
+                                    </span>
+                                    <div *ngIf="IsCurrency || model.useExchangeRate">
+                                        {{rowData.multiCurrencyCode}}
+                                        <div *ngIf="rowData.isCheck && model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                            <span *ngIf="rowData.exchangeRate">{{displayInvoiceExchangeRate(rowData)}}</span>
+                                            <span class="red" *ngIf="!rowData.exchangeRate">{{l("IsRequired", l("ExchangeRate"))}}</span>
+                                            <span class="icons icon-pencil px-2" (click)="editExchangeRate(rowData.exchangeRate)" *ngIf="rowData.exchangeRate && canEditExchangeRate"></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span *ngIf="!IsCurrency && !model.useExchangeRate">
+                                        {{formatTotalValue(rowData.openBalance)}}
+                                    </span>
+                                    <div *ngIf="IsCurrency || model.useExchangeRate">
+                                        <div>
+                                            <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                            {{formatTotalValue(rowData.multiCurrencyOpenBalance)}}
+                                        </div>
+                                        <div *ngIf="rowData.isCheck && model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                            <span>{{symbolMultiCurrrency}}</span>
+                                            {{formatTotalValue(rowData.openBalanceInPaymentCurrency)}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td *ngIf="!isSplitCashCreditPayment || model.receiveFrom == 2">
+                                    <span *ngIf="!IsCurrency && !model.useExchangeRate">
+                                        <corarl-input-number [(corarlModel)]="rowData.payment"
+                                                             name="payment_b_{{index}}"
+                                                             [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                             [placeholder]="l('Amount')"
+                                                             [disabled]="!rowData.isCheck || (model.fiFo && model.receiveFrom == 1)"
+                                                             (corarlOnChange)="onInvoicePaymentChange(rowData)"></corarl-input-number>
+                                    </span>
+                                    <div *ngIf="IsCurrency || model.useExchangeRate">
+                                        <div class="flex">
+                                            <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                            <corarl-input-number [(corarlModel)]="rowData.multiCurrencyPayment"
+                                                                 name="multiCurrencyPayment_b_{{index}}"
+                                                                 [placeholder]="l('Amount')"
+                                                                 [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                                 [disabled]="(currency === rowData.multiCurrencyCode && !model.useExchangeRate) || !rowData.isCheck || (model.fiFo && model.useExchangeRate)"
+                                                                 (corarlOnChange)="onInvoiceMultiCurrencyPaymentChange(rowData)"></corarl-input-number>
+                                        </div>
+
+                                        <div *ngIf="rowData.isCheck && model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                            <span>{{symbolMultiCurrrency}}</span>
+                                            {{formatTotalValue(rowData.paymentInPaymentCurrency)}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td *ngIf="isSplitCashCreditPayment &&  model.receiveFrom == 1">
+                                    <span *ngIf="!IsCurrency && !model.useExchangeRate">
+                                        <corarl-input-number [(corarlModel)]="rowData.cash"
+                                                             name="paymentCash_c{{index}}"
+                                                             [disabled]="!rowData.isCheck || (model.fiFo && model.receiveFrom == 1)"
+                                                             [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                             (corarlOnChange)="onInvoicePaymentCashChange(rowData)"
+                                                             [placeholder]="l('Cash')"></corarl-input-number>
+
+                                    </span>
+                                    <div *ngIf="IsCurrency || model.useExchangeRate">
+                                        <div class="flex">
+                                            <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                            <corarl-input-number [(corarlModel)]="rowData.multiCurrencyCash"
+                                                                 name="multiCurrencyPaymentCash_c{{index}}"
+                                                                 [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                                 [disabled]="(currency === rowData.multiCurrencyCode && !model.useExchangeRate) || !rowData.isCheck"
+                                                                 (corarlOnChange)="onInvoiceMultiPaymentCashChange(rowData)"
+                                                                 [placeholder]="l('Cash')"></corarl-input-number>
+                                        </div>
+                                        <div *ngIf="rowData.isCheck && model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                            <span>{{symbolMultiCurrrency}}</span>
+                                            {{formatTotalValue(rowData.cashInPaymentCurrency)}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td *ngIf="isSplitCashCreditPayment &&  model.receiveFrom == 1">
+                                    <span *ngIf="!IsCurrency && !model.useExchangeRate">
+                                        <corarl-input-number [(corarlModel)]="rowData.credit"
+                                                             name="paymentCredit_c{{index}}"
+                                                             [disabled]="!rowData.isCheck || (model.fiFo && model.receiveFrom == 1)"
+                                                             [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                             (corarlOnChange)="onInvoicePaymentCreditChange(rowData)"
+                                                             [placeholder]="l('Credit')"></corarl-input-number>
+
+                                    </span>
+                                    <div *ngIf="IsCurrency || model.useExchangeRate">
+                                        <div class="flex">
+                                            <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                            <corarl-input-number [(corarlModel)]="rowData.multiCurrencyCredit"
+                                                                 name="multiCurrencyPaymentCredit_c{{index}}"
+                                                                 [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                                 [disabled]="(currency === rowData.multiCurrencyCode && !model.useExchangeRate) || !rowData.isCheck"
+                                                                 (corarlOnChange)="onInvoiceMultiPaymentCreditChange(rowData)"
+                                                                 [placeholder]="l('Credit')"></corarl-input-number>
+                                        </div>
+                                        <div *ngIf="rowData.isCheck && model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                            <span>{{symbolMultiCurrrency}}</span>
+                                            {{formatTotalValue(rowData.creditInPaymentCurrency)}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td *ngIf="isSplitCashCreditPayment &&  model.receiveFrom == 1 && model.change != 0">
+                                    <span *ngIf="!IsCurrency && !model.useExchangeRate">
+                                        <corarl-input-number [(corarlModel)]="rowData.expense"
+                                                             name="paymentExpense_c{{index}}"
+                                                             [disabled]="!rowData.isCheck"
+                                                             [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                             (corarlOnChange)="onInvoicePaymentExpenseChange(rowData)"
+                                                             [placeholder]="l('Expense')"></corarl-input-number>
+
+                                    </span>
+                                    <div *ngIf="IsCurrency || model.useExchangeRate">
+                                        <div class="flex">
+                                            <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                            <corarl-input-number [(corarlModel)]="rowData.multiCurrencyExpense"
+                                                                 name="multiCurrencyPaymentExpense_c{{index}}"
+                                                                 [corarlNgStyle]="{'height': 'calc(1.95rem)'}"
+                                                                 [disabled]="(currency === rowData.multiCurrencyCode && !model.useExchangeRate) || !rowData.isCheck"
+                                                                 (corarlOnChange)="onInvoiceMultiPaymentExpenseChange(rowData)"
+                                                                 [placeholder]="l('Expense')"></corarl-input-number>
+                                        </div>
+                                        <div *ngIf="rowData.isCheck && model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                            <span>{{symbolMultiCurrrency}}</span>
+                                            {{formatTotalValue(rowData.expenseInPaymentCurrency)}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span *ngIf="!IsCurrency && !model.useExchangeRate">
+                                        {{formatTotalValue(rowData.amount)}}
+                                    </span>
+                                    <div *ngIf="IsCurrency || model.useExchangeRate">
+                                        <div>
+                                            <span *ngIf="model.useExchangeRate">{{rowData.multiCurrencyCode}}</span>
+                                            {{formatTotalValue(rowData.multiCurrencyAmount)}}
+                                        </div>
+                                        <div *ngIf="rowData.isCheck && model.useExchangeRate && rowData.multiCurrencyCode != symbolMultiCurrrency">
+                                            <span>{{symbolMultiCurrrency}}</span>
+                                            {{formatTotalValue(rowData.totalAmountInPaymentCurrency)}}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <a href="javascript:;" (click)="deleteItem(index)">
+                                        <i class="icon-trash red"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="footer" let-columns>
+                            <tr>
+                                <td [colSpan]="5">
+                                    {{l("InvoiceSelected",countSelected)}}
+                                </td>
+                                <td>
+                                    <div *ngIf="IsCurrency == false || model.useExchangeRate || (IsMultiCurrency && model.receiveFrom == 2)">
+                                        {{l("Total")}}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div *ngIf="IsCurrency == false && !model.useExchangeRate">
+                                        {{currency}}
+                                        {{model.totalOpenBalance | numberFilter : false }}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(model.multiCurrencyTotalOpenBalance)}}
+                                    </div>
+                                </td>
+                                <td *ngIf="!isSplitCashCreditPayment ||  model.receiveFrom == 2">
+                                    <div *ngIf="IsCurrency == false && !model.useExchangeRate">
+                                        {{currency}}
+                                        {{model.totalPaymentInvoice | numberFilter : false }}
+                                    </div>
+                                    <div *ngIf="IsCurrency == true && IsMultiCurrency && model.receiveFrom == 2 && !model.useExchangeRate">
+                                        <corarl-input-number [(corarlModel)]="model.multiCurrencyTotalPaymentInvoice"
+                                                             name="multiCurrencyTotalPaymentInvoice"
+                                                             [className]="'form-control'"
+                                                             [placeholder]="l('Payment')"></corarl-input-number>
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(model.multiCurrencyTotalPaymentInvoice)}}
+                                    </div>
+                                </td>
+                                <td *ngIf="isSplitCashCreditPayment &&  model.receiveFrom == 1">
+                                    <div *ngIf="IsCurrency == false && !model.useExchangeRate">
+                                        {{model.totalCashInvoice | numberFilter : true }}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(model.multiCurrencyTotalCashInvoice)}}
+                                    </div>
+                                </td>
+                                <td *ngIf="isSplitCashCreditPayment &&  model.receiveFrom == 1">
+                                    <div *ngIf="IsCurrency == false && !model.useExchangeRate">
+                                        {{model.totalCreditInvoice | numberFilter : true }}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(model.multiCurrencyTotalCreditInvoice)}}
+                                    </div>
+                                </td>
+                                <td *ngIf="isSplitCashCreditPayment &&  model.receiveFrom == 1 && model.change != 0">
+                                    <div *ngIf="IsCurrency == false && !model.useExchangeRate">
+                                        {{model.totalExpenseInvoice | numberFilter : true }}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(model.multiCurrencyTotalExpenseInvoice)}}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div *ngIf="IsCurrency == false && !model.useExchangeRate">
+                                        {{currency}}
+                                        {{model.totalPaymentDue | numberFilter : false}}
+                                    </div>
+                                    <div *ngIf="model.useExchangeRate">
+                                        <span>{{symbolMultiCurrrency}}</span>
+                                        {{formatTotalValue(model.multiCurrencyTotalPaymentDue)}}
+                                    </div>
+                                </td>
+                                <td></td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage" let-columns>
+                            <tr class="tr-color">
+                                <td [style.width]="totalFullWidth+'px'"
+                                    class="td-color"
+                                    style="text-align:center"
+                                    [attr.colspan]="cols.length + 2">
+                                    {{l("NoData")}}
+                                </td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+
+                <hr />
+                <div class="form-group m-form__group row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <textarea class="form-control"
+                                      name="remark"
+                                      rows="4"
+                                      [(ngModel)]="model.memo"
+                                      [placeholder]="l('EnterMemo')"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group m-form__group row">
+                    <div class="col-md-12 margin-bottom-15">
+                        <footer-save [saving]="saving"
+                                     [isUpdate]="true"
+                                     (saveClose)="onSubmit(receivePaymentForm, false)"
+                                     (cancel)="close(receivePaymentForm)">
+                        </footer-save>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+            </div>
+        </div>
+    </form>
+</div>
+<confirm-password-popup #confirmPasswordPopupModal (onSubmit)="confirmPassword(receivePaymentForm,false, $event)"></confirm-password-popup>
+<expensePayBillModal #expensePopupModal (modalSave)="saveExpense($event)"
+                     [multiCurrency]="symbolMultiCurrrency"></expensePayBillModal>

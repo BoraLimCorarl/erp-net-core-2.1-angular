@@ -1,0 +1,31 @@
+<div position="top" style="width: 100%; height: 100%" >
+        <div class="margin-top-5">                
+        </div>
+        <div class="col-md-12">
+            <div class="form-group">
+                <label for="name" class="form-control-label">
+                    {{l("LastAutoSequeneNumber")}}
+                </label>
+                <input #nameInput class="form-control"
+                        type="text"
+                        name="lastNumber"
+                        required
+                        [(ngModel)]="lastNumber"
+                        [placeholder]="l('LastAutoSequeneNumber')">
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="text-right" style="float:right;padding-bottom: 15px;padding-top: 15px;">
+                <button class="btn btn-default" type="button" (click)="close()">
+                    <i class="icon-close"></i>
+                    {{l('Discard')}}
+                </button>
+                <button class="btn btn-primary" type="button" (click)="save()" [disabled]="saving">
+                    <i class="icon-check"></i>
+                    {{l('Save')}}
+                </button>
+
+            </div>
+        </div>
+     
+</div>

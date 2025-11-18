@@ -1,0 +1,1225 @@
+<div [@routerTransition] [busyIf]="loading">
+    <div class="m-subheader ">
+        <div class="d-flex align-items-center">
+            <div class="mr-auto col-xs-6">
+                <h3 class="m-subheader__title m-subheader__title--separator">
+                    <span>{{l("EditCompanyProfile")}}</span>
+                </h3>
+            </div>
+            <div class="col-xs-6 text-right">
+                <a [routerLink]="['/app/main/company-profile']" class="btn btn-primary">
+                    <i class="icon-action-undo"></i>
+                    {{l('Back')}}
+                </a>
+            </div>
+        </div>
+    </div>
+    <form #companyForm="ngForm" autocomplete="off" class="form form-validation m-form m-form--state" role="form"
+        novalidate>
+        <div class="m-content">
+            <div *ngIf="isSubmitted">
+                <div class="alert alert-danger margin-top-15"
+                    *ngIf="!model.name || !isValidPhoneNumber || !locationId || !classId || !currencyId || !model.formatDate ||!model.formatNumber">
+                    <h4 class="block">
+                        <strong>
+                            {{l("EditCompanyProfile")}}
+                            {{l("Error")}}
+                        </strong>
+                    </h4>
+                    <ul>
+                        <li *ngIf="!model.name">
+                            {{l("CompanyNameIsRequired")}}
+                        </li>
+                        <li *ngIf="!phoneNumberError">
+                            {{l("PhoneNumberIsInvalid")}}
+                        </li>
+                        <li *ngIf="!locationId">
+                            {{l("LocationIsRequired")}}
+                        </li>
+                        <li *ngIf="!classId">
+                            {{l("ClassIsRequired")}}
+                        </li>
+                        <li *ngIf="!model.formatDate">
+                            {{l("DateFormatIsRequired")}}
+                        </li>
+                        <li *ngIf="!model.formatNumber">
+                            {{l("NumberFormatIsRequired")}}
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+            <div class="m-portlet m-portlet--mobile">
+                <div class="m-portlet__body">
+                    <div class="custom-tap">
+                        <span class="corarl-tap" [ngClass]="{'tap-active' : activeTap == 'companyProfile'}"
+                            (click)="activeTap = 'companyProfile'">
+                            {{l('CompanyProfile')}}
+                        </span>
+                        <span class="corarl-tap" [ngClass]="[activeTap == 'defaultValue' ? 'tap-active' : '']"
+                            (click)="activeTap = 'defaultValue'">
+                            {{l('DefaultValue')}}
+                        </span>
+                        <span class="corarl-tap" [hidden]="!hasAccountingFeature"
+                            [ngClass]="[activeTap == 'defaultAccount' ? 'tap-active' : '']"
+                            (click)="activeTap = 'defaultAccount'; defaultAccount();">
+                            {{l('DefaultAccount')}}
+                        </span>
+                        <span class="corarl-tap" [ngClass]="[activeTap == 'autoSequence' ? 'tap-active' : '']"
+                            (click)="activeTap = 'autoSequence'">
+                            {{l('AutoSequence')}}
+                        </span>
+                        <span class="corarl-tap" [ngClass]="[activeTap == 'financialPeriod' ? 'tap-active' : '']"
+                            (click)="activeTap = 'financialPeriod'">
+                            {{l('FinancialPeriod')}}
+                        </span>
+                        <span class="corarl-tap" [ngClass]="[activeTap == 'other' ? 'tap-active' : '']"
+                            (click)="activeTap = 'other'">
+                            {{l('Other')}}
+                        </span>
+                    </div>
+                    <div [ngSwitch]="activeTap">
+                        <div *ngSwitchCase="'companyProfile'">
+                            <div class="m-portlet__head">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <h5 class="m-portlet__head-text m--font-brand">
+                                        {{l('CompanyInfo')}}
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-12" >                                       
+                                        <div class="form-group">
+                                            <label class="form-control-label">
+                                                {{l("Logo")}}
+                                            </label>
+                                            <div>
+                                                <img [src]="blankItemImageUrl"
+                                                     alt="Logo"
+                                                     style="margin: 10px 0px; max-height: 140px; max-width: 140px;"                                                   
+                                                    id="editLogo"                                               
+                                                     #editLogo />
+                                                <input type="file" name="image" accept="image/*" style="display:none;" #editImageFile (change)="fileChange(editLogo,$event)" />
+                                            </div>
+                                            <button type="button" class="btn btn-primary" (click)="editImageFile.click()" style="padding:3px 15px; margin-bottom: 6px;">
+                                                <i class="icon-camera"></i> {{l("ChooseLogo")}}
+                                            </button>
+                                        </div>
+                                     </div>
+                                    <div class="col-md-4"
+                                        [ngClass]="{ 'has-danger': !companyForm.value.companyName && isSubmitted }">
+                                        <div class="form-group">
+                                            <label for="companyName" class="form-form-control-label">
+                                                {{l("CompanyName")}}<i class="required">*</i>
+                                            </label>
+                                            <input type="text" name="companyName" required
+                                                placeholder="{{l('CompanyName')}}" [(ngModel)]="model.name"
+                                                class="form-control" />
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="legalName" class="form-control-label">
+                                                {{l("LegalName")}}
+                                            </label>
+                                            <input type="text" name="legalName" class="form-control"
+                                                placeholder="{{l('LegalName')}}" [(ngModel)]="model.legalName" />
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="BusinessId" class="form-control-label">
+                                                {{l('BusinessId')}}
+                                            </label>
+                                            <input type="text" name="businessID" class="form-control"
+                                                placeholder="{{l('BusinessId')}}" [(ngModel)]="model.businessId" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Contact Info -->
+                            <div class="m-portlet__head">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <h5 class="m-portlet__head-text m--font-brand">
+                                        {{l('ContactInfo')}}
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-4"
+                                        [ngClass]="{'has-danger': model.phoneNumber && !phoneNumberError && isSubmitted }">
+                                        <div class="form-group">
+                                            <label for="PhoneNumber" class="form-control-label">
+                                                {{l("PhoneNumber")}}
+                                            </label>
+                                            <input type="text" name="phoneNumber" [(ngModel)]="model.phoneNumber"
+                                                class="form-control" placeholder="{{l('PhoneNumber')}}" ng2TelInput
+                                                [ng2TelInputOptions]="{initialCountry: 'kh'}"
+                                                (hasError)="hasError($event)" (ng2TelOutput)="getNumber($event)"
+                                                (countryChange)="onCountryChange($event)" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="Email" class="form-control-label">
+                                                {{l('Email')}}
+                                            </label>
+                                            <input type="text" name="email" class="form-control"
+                                                placeholder="{{l('Email')}}" [(ngModel)]="model.email" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="Website" class="form-control-label">
+                                                {{l('Website')}}
+                                            </label>
+                                            <input type="text" name="website" placeholder="{{l('Website')}}"
+                                                [(ngModel)]="model.website" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Company Address -->
+                            <div class="m-portlet__head">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <h5 class="m-portlet__head-text m--font-brand">
+                                        {{l('CompanyAddress')}}
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="Cstreet" class="form-control-label">
+                                                {{l("Street")}}
+                                            </label>
+                                            <input type="text" name="companyStreet" placeholder="{{l('Street')}}"
+                                                [(ngModel)]="model.companyAddress.street" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="Ccity" class="form-control-label">
+                                                {{l('City')}}
+                                            </label>
+                                            <input type="text" name="companyCityTown" placeholder="{{l('City')}}"
+                                                [(ngModel)]="model.companyAddress.cityTown" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="Cprovince" class="form-control-label">
+                                                {{l('Province')}}
+                                            </label>
+                                            <input type="text" name="companyProvince" placeholder="{{l('Province')}}"
+                                                [(ngModel)]="model.companyAddress.province" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="CpostalCode" class="form-control-label">
+                                                {{l('PostalCode')}}
+                                            </label>
+                                            <input type="text" name="companyPostalCode"
+                                                placeholder="{{l('PostalCode')}}"
+                                                [(ngModel)]="model.companyAddress.postalCode" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="Ccountry" class="form-control-label">
+                                                {{l('Country')}}
+                                            </label>
+                                            <country-combo
+                                                [(selectedCountry)]="model.companyAddress.country"></country-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <label style="width:100%" class="m-checkbox">
+                                            <input type="checkbox" id="useSameAs" class="md-check"
+                                                [(ngModel)]="model.sameAsCompanyAddress" name="useSameAs">
+                                            <span></span>
+                                            {{l('SameAsLegalAddress')}}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Legal Address -->
+                            <div class="m-portlet__head" *ngIf="!model.sameAsCompanyAddress">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <h5 class="m-portlet__head-text m--font-brand">
+                                        {{l('LegalAddress')}}
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body" *ngIf="!model.sameAsCompanyAddress">
+                                <div class="row align-items-center">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="Lstreet" class="form-control-label">
+                                                {{l('Street')}}
+                                            </label>
+                                            <input type="text" name="legalStreet" placeholder="{{l('Street')}}"
+                                                [(ngModel)]="model.legalAddress.street" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="Lcity" class="form-control-label">
+                                                {{l('City')}}
+                                            </label>
+                                            <input type="text" name="legalCity" placeholder="{{l('City')}}"
+                                                [(ngModel)]="model.legalAddress.cityTown" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="LProvince" class="form-control-label">
+                                                {{l('Province')}}
+                                            </label>
+                                            <input type="text" name="legalProvince" placeholder="{{l('Province')}}"
+                                                [(ngModel)]="model.legalAddress.province" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="LpostalCode" class="form-control-label">
+                                                {{l('PostalCode')}}
+                                            </label>
+                                            <input type="text" name="legalPostalCode" placeholder="{{l('PostalCode')}}"
+                                                [(ngModel)]="model.legalAddress.postalCode" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="Lcountry" class="form-control-label">
+                                                {{l('Country')}}
+                                            </label>
+                                            <country-combo [(selectedCountry)]="model.legalAddress.country"
+                                                [name]="'legalAddressCountry'"></country-combo>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div *ngSwitchCase="'defaultValue'">
+                            <div class="m-portlet__head">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <h5 class="m-portlet__head-text m--font-brand">
+                                        {{l('General')}}
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-4" [ngClass]="{ 'has-danger': !locationId && isSubmitted }">
+                                        <div class="form-group">
+                                            <label for="accountCurrency" class="form-control-label">
+                                                {{l("Location")}}<i class="required">*</i>
+                                            </label>
+                                            <location-combo [(selectedLocation)]="locationId"
+                                                [(isValidate)]="!locationId && isSubmitted"></location-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4" *ngIf="hasClassFeature"
+                                        [ngClass]="{ 'has-danger': !classId && isSubmitted }">
+                                        <div class="form-group">
+                                            <label for="accountCurrency" class="form-control-label">
+                                                {{l("Class")}}<i class="required">*</i>
+                                            </label>
+                                            <class-combo [(selectedClass)]="classId"
+                                                [(isValidate)]="!classId && isSubmitted"></class-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4" *ngIf="hasTaxFeature">
+                                        <label for="tax" class="form-control-label">
+                                            {{l("Tax")}}
+                                        </label>
+                                        <tax-combo [(selectedTax)]="taxId" [(placeholder)]="selectTax"
+                                            [clearable]="true" [(isValidate)]="!taxId && isSubmitted"></tax-combo>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!--POS-->
+                            <div class="m-portlet__head" *ngIf="hasPosFeature">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <h5 class="m-portlet__head-text m--font-brand">
+                                        {{l('POS')}}
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body" *ngIf="hasPosFeature">
+                                <div class="row align-items-center">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("Property")}}
+                                            </label>
+                                            <item-property-combo
+                                                [(selectedItemProperty)]="model.propertyId"></item-property-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="posCurrency" class="form-control-label">
+                                                {{l("POSCurrency")}}
+                                            </label>
+                                            <currency-combo [(selectedCurrency)]="posCurrencyId"
+                                                name="'posCurrencyId'"></currency-combo>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div *ngSwitchCase="'defaultAccount'" [hidden]="!hasAccountingFeature">
+                            <div class="m-portlet__head">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <h5 class="m-portlet__head-text m--font-brand">
+                                        {{l('General')}}
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-12">
+                                        <div class="m-checkbox-list">
+                                            <label for="CreateTenant_UseDefaultChartAccount" class="m-checkbox">
+                                                <input id="CreateTenant_UseDefaultChartAccount" type="checkbox"
+                                                    name="UseDefaultChartAccount"
+                                                    [(ngModel)]="model.useDefaultAccount" />
+                                                {{l("UseDefaultChartAccount")}}
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("SaleAllowanceAccount")}}
+                                            </label>
+                                            <chart-account-combo
+                                                [(selectedChartOfAccount)]="model.saleAllowanceAccountId"
+                                                (updateAccountId)="getSaleAllowanceAccountId($event)"
+                                                #chartOfSaleAllowanceAccount
+                                                [(chartOfAccountObj)]="chartOfSaleAllowanceAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("RoundDigitAccount")}}
+                                            </label>
+                                            <chart-account-combo [(selectedChartOfAccount)]="model.roundDigitAccountId"
+                                                (updateAccountId)="getRoundDigitAccountId($event)"
+                                                #chartOfRoundDigitAccount
+                                                [(chartOfAccountObj)]="chartOfRoundDigitAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("VendorAccount")}}
+                                            </label>
+                                            <chart-account-combo [(selectedChartOfAccount)]="model.vendorAccountId"
+                                                (updateAccountId)="getVendorAccountId($event)" #chartOfVendorAccount
+                                                [(chartOfAccountObj)]="chartOfVendorAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("CustomerAccount")}}
+                                            </label>
+                                            <chart-account-combo [(selectedChartOfAccount)]="model.customerAccountId"
+                                                (updateAccountId)="getCustomerAccountId($event)" #chartOfCustomerAccount
+                                                [(chartOfAccountObj)]="chartOfCustomerAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4" *ngIf="model.isMultiCurrency">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("ExchangeLossAndGain")}}
+                                            </label>
+                                            <chart-account-combo
+                                                [(selectedChartOfAccount)]="model.exchangeLossAndGainId"
+                                                (updateAccountId)="getExchangeLossAndGainId($event)"
+                                                #chartOfExchangeLossAndGain
+                                                [(chartOfAccountObj)]="chartOfExchangeLossAndGainObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <!-- item Issue info -->
+                            <div class="m-portlet__head">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <h5 class="m-portlet__head-text m--font-brand">
+                                        {{l('ItemIssue')}}
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("Transfer")}}
+                                            </label>
+                                            <chart-account-combo [(selectedChartOfAccount)]="model.itemIssueTransferId"
+                                                (updateAccountId)="getItemIssueTransferAccountId($event)"
+                                                #chartOfItemIssueTransferAccount
+                                                [(chartOfAccountObj)]="chartOfItemIssueTransferAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("Adjustment")}}
+                                            </label>
+                                            <chart-account-combo
+                                                [(selectedChartOfAccount)]="model.itemIssueAdjustmentId"
+                                                (updateAccountId)="getAdjustmentAccountId($event)"
+                                                #chartOfAdjustmentAccount
+                                                [(chartOfAccountObj)]="chartOfAdjustmentAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="accountCurrency" class="form-control-label">
+                                                {{l("Other")}}
+                                            </label>
+                                            <chart-account-combo [(selectedChartOfAccount)]="model.itemIssueOtherId"
+                                                (updateAccountId)="getOtherAccountId($event)" #chartOfOtherAccount
+                                                [(chartOfAccountObj)]="chartOfOtherAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodStart" class="form-control-label">
+                                                {{l("VendorCreditPurchaseReturn")}}
+                                            </label>
+                                            <chart-account-combo
+                                                [(selectedChartOfAccount)]="model.itemIssueVendorCreditId"
+                                                (updateAccountId)="getVendorCreditPurchaseReturnId($event)"
+                                                #chartOfVendorCreditPurchaseReturn
+                                                [(chartOfAccountObj)]="chartOfVendorCreditPurchaseReturnObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="accountCurrency" class="form-control-label">
+                                                {{l("PhysicalCount")}}
+                                            </label>
+                                            <chart-account-combo
+                                                [(selectedChartOfAccount)]="model.itemIssuePhysicalCountId"
+                                                (updateAccountId)="getPhysicalCountIssueAccountId($event)"
+                                                #chartOfPhysicalCountItemIssue
+                                                [(chartOfAccountObj)]="chartOfPhysicalCountIssueAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4" *ngIf="hasProductionFeature">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("RawProductionAccount")}}
+                                            </label>
+                                            <chart-account-combo
+                                                [(selectedChartOfAccount)]="model.rawProductionAccountId"
+                                                (selectedChange)="getRawProductionAccountId($event)"
+                                                #chartOfRawProductionAccount
+                                                [(chartOfAccountObj)]="chartOfRawProductionAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- item Receipt info -->
+                            <div class="m-portlet__head">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <h5 class="m-portlet__head-text m--font-brand">
+                                        {{l('ItemReceipt')}}
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodStart" class="form-control-label">
+                                                {{l("PurchaseAccount")}}
+                                            </label>
+                                            <chart-account-combo [(selectedChartOfAccount)]="model.transitAccountId"
+                                                (updateAccountId)="getTransitAccountId($event)" #chartOfTransitAccount
+                                                [(chartOfAccountObj)]="chartOfTransitAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("Transfer")}}
+                                            </label>
+                                            <chart-account-combo
+                                                [(selectedChartOfAccount)]="model.itemRecieptTransferId"
+                                                (updateAccountId)="getItemReceiptTransferAccountId($event)"
+                                                #chartOfItemReceiptTransferAccount
+                                                [(chartOfAccountObj)]="chartOfItemReceiptTransferAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("Adjustment")}}
+                                            </label>
+                                            <chart-account-combo
+                                                [(selectedChartOfAccount)]="model.itemRecieptAdjustmentId"
+                                                (updateAccountId)="getAdjustmentReceiptAccountId($event)"
+                                                #chartOfAdjustmentReceiptAccount
+                                                [(chartOfAccountObj)]="chartOfAdjustmentReceiptAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="accountCurrency" class="form-control-label">
+                                                {{l("Other")}}
+                                            </label>
+                                            <chart-account-combo [(selectedChartOfAccount)]="model.itemRecieptOtherId"
+                                                (updateAccountId)="getOtherReceiptAccountId($event)"
+                                                #chartOfOtherReceiptAccount
+                                                [(chartOfAccountObj)]="chartOfOtherReceiptAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodStart" class="form-control-label">
+                                                {{l("CustomerCreditSaleReturn")}}
+                                            </label>
+                                            <chart-account-combo
+                                                [(selectedChartOfAccount)]="model.itemRecieptCustomerCreditId"
+                                                (updateAccountId)="getCustomerCreditSaleReturnId($event)"
+                                                #chartOfCustomerCreditSaleReturn
+                                                [(chartOfAccountObj)]="chartOfCustomerCreditSaleReturnObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="accountCurrency" class="form-control-label">
+                                                {{l("PhysicalCount")}}
+                                            </label>
+                                            <chart-account-combo
+                                                [(selectedChartOfAccount)]="model.itemRecieptPhysicalCountId"
+                                                (updateAccountId)="getPhysicalCountReceiptAccountId($event)"
+                                                #chartOfPhysicalCountItemReceipt
+                                                [(chartOfAccountObj)]="chartOfPhysicalCountReceiptAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4" *ngIf="hasProductionFeature">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("ProductionAccount")}}
+                                            </label>
+                                            <chart-account-combo
+                                                [(selectedChartOfAccount)]="model.finishProductionAccountId"
+                                                (selectedChange)="getFinishProductionAccountId($event)"
+                                                #chartOfFinishProductionAccount
+                                                [(chartOfAccountObj)]="chartOfFinishProductionAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!--Receive Payment-->
+                            <div class="m-portlet__head">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <h5 class="m-portlet__head-text m--font-brand">
+                                        {{l('PayBill')}}
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("BillPaymentAccount")}}
+                                            </label>
+                                            <chart-account-combo [(selectedChartOfAccount)]="model.billPaymentAccountId"
+                                                (updateAccountId)="getBillPaymentAccountId($event)" #chartOfBillAccount
+                                                [(chartOfAccountObj)]="chartOfBillAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Bank -->
+                            <div class="m-portlet__head">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <h5 class="m-portlet__head-text m--font-brand">
+                                        {{l('Bank')}}
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("BankTransferAccount")}}
+                                            </label>
+                                            <chart-account-combo
+                                                [(selectedChartOfAccount)]="model.bankTransferAccountId"
+                                                (updateAccountId)="getBankTransferAccountId($event)"
+                                                #chartOfBankTransferAccount
+                                                [(chartOfAccountObj)]="chartOfBankTransferAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bank -->
+                            <div class="m-portlet__head">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <h5 class="m-portlet__head-text m--font-brand">
+                                        {{l('Items')}}
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("InventoryAccount")}}
+                                            </label>
+                                            <chart-account-combo [(selectedChartOfAccount)]="model.inventoryAccountId"
+                                                (updateAccountId)="getInventoryAccountId($event)"
+                                                #chartOfInventoryAccount
+                                                [(chartOfAccountObj)]="chartOfInventoryAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("COGSAccount")}}
+                                            </label>
+                                            <chart-account-combo [(selectedChartOfAccount)]="model.cogsAccountId"
+                                                (updateAccountId)="getCOGSAccountId($event)" #chartOfCOGSAccount
+                                                [(chartOfAccountObj)]="chartOfCOGSAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("RevenueAccount")}}
+                                            </label>
+                                            <chart-account-combo [(selectedChartOfAccount)]="model.revenueAccountId"
+                                                (updateAccountId)="getRevenueAccountId($event)" #chartOfRevenueAccount
+                                                [(chartOfAccountObj)]="chartOfRevenueAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("ExpenseAccount")}}
+                                            </label>
+                                            <chart-account-combo [(selectedChartOfAccount)]="model.expenseAccountId"
+                                                (updateAccountId)="getExpenseAccountId($event)" #chartOfExpenseAccount
+                                                [(chartOfAccountObj)]="chartOfExpenseAccountObj"></chart-account-combo>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                        </div>
+
+                        <div *ngSwitchCase="'autoSequence'">
+                            <!-- <div class="row">
+                                <div class="col-md-6"><h5>{{l("UseAutoItemCode")}}</h5></div>
+                            <div class="col-md-6">
+                                <span style="float:right;padding-right:25px">
+                                    <label style="width: 20px; height: 20px;" class="m-checkbox">
+                                        <input id="isAutoItemCode" type="checkbox"
+                                           name="isAutoItemCode"                                          
+                                           [(ngModel)]="model.autoItemCode">
+                                        <span></span>
+                                    </label>
+                                </span>
+                            </div>            
+                            </div>                                           
+                            <hr *ngIf="model.autoItemCode" class="margin-top-5 margin-bottom-5" />
+                            <div class="m-portlet__body" *ngIf="model.autoItemCode">                    
+                            
+                                <div class="row c_border" style="padding-top: 10px; padding-bottom: 10px;">
+                                    <div class="col-md-6">   
+                                         <label style="padding-top: 15px;" for="Prefix">{{l("ItemCodeFormat")}}</label>
+                                    </div>
+                                    <div class="col-md-3" > <input id="Prefix" type="text" name="Prefix" class="form-control"
+                                         maxlength="4"
+                                        [(ngModel)]="model.prifix">
+                                    </div>
+                                    <div class="col-md-3"> 
+                                        <input id="ItemCodeFormat" type="text" name="ItemCodeFormat" class="form-control"                              
+                                        [(ngModel)]="model.itemCode" pattern="^\d{4,32}$">
+                                    </div>
+                                </div>                      
+                            </div>
+
+                            <hr /> -->
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h5>{{l("UseAutoSequence")}}</h5>
+                                </div>
+                                <div class="col-md-6">
+                                    <span style="float:right;padding-right:25px">
+                                        <label style="width: 20px; height: 20px;" class="m-checkbox">
+                                            <input type="checkbox" id="autoSequence" class="md-check"
+                                                [(ngModel)]="model.isAutoSequence"
+                                                (ngModelChange)="autoSequenceChange($event)"
+                                                [disabled]="!isAutoSequenceEnable()" name="autoSequence">
+                                            <span></span>
+                                        </label>
+                                    </span>
+                                </div>
+                            </div>
+                            <hr *ngIf="model.isAutoSequence" class="margin-top-5 margin-bottom-5" />
+                            <div *ngIf="model.isAutoSequence">
+                                <div class="row" *ngFor="let auto of model.autoSequenceItems; let main = index">
+                                    <div class="col-md-12 m-portlet__head"
+                                        *ngIf="auto.groupByName != 'Production' && auto.groupByName != 'Bank'
+                                                                            || (auto.groupByName == 'Production' && hasProductionFeature)
+                                                                            || (auto.groupByName == 'Bank' && hasBankFeature)">
+                                        <div class="m-portlet__head-caption portlet-custom-header">
+                                            <h5 class="m-portlet__head-text m--font-brand  padding-left-5">
+                                                {{l(auto.groupByName)}}
+                                            </h5>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12" *ngFor="let s of auto.items; let index = index">
+                                        <div class="m-portlet__body"
+                                            *ngIf="s.documentTypeName != 'POS' && s.documentTypeName != 'ProductionOrder' && s.documentTypeName != 'Bill' 
+                                        && s.documentTypeName != 'PayBill' && s.documentTypeName != 'Invoice' && s.documentTypeName != 'RecievePayment'
+                                        && s.documentTypeName != 'BankTransferOrder' && s.documentTypeName != 'Deposit' && s.documentTypeName != 'Withdraw' && s.documentTypeName != 'ProductionPlan'
+                                        && s.documentTypeName !='PhysicalCount' && s.documentTypeName != 'VendorCredit' && s.documentTypeName != 'CustomerCredit'
+                                        && s.documentTypeName !='PurchaseOrder'  && s.documentTypeName !='SaleOrder'
+                                                                          || (s.documentTypeName == 'POS' && hasPosFeature)
+                                                                          || (s.documentTypeName == 'Bill' && hasVendorsFeatureBills)
+                                                                          || (s.documentTypeName == 'PayBill' && hasVendorsFeaturePayBills)
+                                                                          || (s.documentTypeName == 'Invoice' && hasCustomerInvoiceFeature)
+                                                                          || (s.documentTypeName == 'RecievePayment' && hasCustomerReceivePaymentFeature)
+                                                                          || (s.documentTypeName == 'BankTransferOrder' && hasBankFeature )
+                                                                          || (s.documentTypeName == 'Withdraw' && hasBankBankTransactions)
+                                                                          || (s.documentTypeName == 'Deposit' && hasBankBankTransactions)
+                                                                          || (s.documentTypeName == 'ProductionPlan' && hasProductionFeatureProductionPlan)
+                                                                          || (s.documentTypeName !='PhysicalCount' && hasCustomersPhysicalCountFeature)
+                                                                          || (s.documentTypeName !='VendorCredit' && hasVendorsFeatureBills)
+                                                                          || (s.documentTypeName !='CustomerCredit' && hasCustomerInvoiceFeature)
+                                                                          || (s.documentTypeName !='PurchaseOrder' && hasVendorsPurchaseOrderFeature)
+                                                                          || (s.documentTypeName !='SaleOrder' && hasSaleOrderFeature)
+                                                                          ||(s.documentTypeName == 'ProductionOrder' && hasProductionFeature)">
+                                            <div class="row c_border">
+                                                <div class="col-md-6 col-sm-3 margin-top-20px">
+                                                    <span
+                                                        *ngIf="s.documentType != 3 && s.documentType != 11">{{l(s.documentTypeName)}}</span>
+                                                    <span *ngIf="s.documentType == 11">{{l("PurchaseReturn")}}</span>
+                                                    <span *ngIf="s.documentType ==3">{{l("SaleReturn")}}</span>
+                                                </div>
+                                                <div class="col-md-6 col-sm-9 height-55px">
+                                                    <div class="form-group ma" style="margin-bottom: 0px">
+                                                        <div class="input-group margin-top-10px"
+                                                            style="margin-top: 0px;padding-top: 10px">
+                                                            <div style="margin-top: 8px;">
+                                                                <span
+                                                                    style="background-color: #f4f5f8;padding: 10px 10px 11px 10px;">
+                                                                    <label class="m-checkbox">
+                                                                        <input type="checkbox"
+                                                                            id="requireReference_{{main}}_{{index}}"
+                                                                            class="md-check"
+                                                                            [(ngModel)]="s.requireReference"
+                                                                            name="requireReference_{{main}}_{{index}}">
+                                                                        <span></span>
+                                                                        {{l("RequireReferenceNo")}}
+                                                                    </label>
+                                                                </span>
+                                                            </div>
+                                                            <input type="text" *ngIf="s.customFormat"
+                                                                name="defaultPrefix_{{main}}_{{index}}"
+                                                                class="form-control height-36px margin-left-right-5px"
+                                                                (change)="getLastTransactionNo(s)"
+                                                                [(ngModel)]="s.defaultPrefix">
+
+                                                            <input type="text" *ngIf="!s.customFormat"
+                                                                [disabled]="!s.customFormat"
+                                                                name="defaultPrefix_{{main}}_{{index}}"
+                                                                class="form-control height-36px margin-left-right-5px"
+                                                                value="{{l('Custom')}}">
+
+                                                            <div class="form-group margin-left-right-5px width-150px">
+                                                                <ng-select [items]="formatDates" required
+                                                                    [disabled]="!s.customFormat" bindLabel="name"
+                                                                    placeholder="{{l('Select')}}" bindValue="id"
+                                                                    name="p_formatdate_{{main}}_{{index}}"
+                                                                    [(ngModel)]="s.yearFormat"
+                                                                    (change)="getLastTransactionNo(s)"
+                                                                    [clearable]="false">
+                                                                </ng-select>
+
+                                                            </div>
+                                                            <input type="text"
+                                                                class="margin-left-right-5px height-36px width-30px"
+                                                                *ngIf="s.customFormat" name="symbol_{{main}}_{{index}}"
+                                                                style="text-align:center"
+                                                                (change)="getLastTransactionNo(s)"
+                                                                [(ngModel)]="s.symbolFormat">
+                                                            <input type="text" *ngIf="!s.customFormat"
+                                                                [disabled]="!s.customFormat"
+                                                                name="symbol_{{main}}_{{index}}"
+                                                                class="form-control height-36px margin-left-right-5px"
+                                                                value="{{l('Custom')}}">
+
+
+                                                            <input type="text"
+                                                                class="form-control margin-left-right-5px height-36px"
+                                                                name="numberFormat_{{main}}_{{index}}"
+                                                                *ngIf="s.customFormat" min="1" max="8" required
+                                                                [ngStyle]="!s.numberFormat && isSubmitted ? {'border-color':'red'} : {}"
+                                                                (change)="getLastTransactionNo(s)"
+                                                                [(ngModel)]="s.numberFormat">
+                                                            <input type="text" *ngIf="!s.customFormat"
+                                                                [disabled]="!s.customFormat"
+                                                                (change)="getLastTransactionNo(s)"
+                                                                name="numberFormat_{{main}}_{{index}}"
+                                                                class="form-control height-36px margin-left-right-5px"
+                                                                value="{{l('Custom')}}">
+
+                                                            <div class="input-group-append height-36px">
+                                                                <span class="input-group-text ">
+                                                                    <label style="width: 20px;height: 20px;"
+                                                                        class="m-checkbox">
+                                                                        <input type="checkbox" id="customFormat"
+                                                                            class="md-check"
+                                                                            [(ngModel)]="s.customFormat"
+                                                                            name="customFormat_{{main}}_{{index}}">
+                                                                        <span></span>
+                                                                    </label>
+                                                                </span>
+                                                                <div style="padding-top: 10px; padding-left: 10px;"> <a
+                                                                        (click)="editAutoSequence(s)"
+                                                                        href="javascript:;"
+                                                                        [title]="l('LastAutoSequeneNumber')"><i
+                                                                            class="icon-pencil"></i></a></div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div *ngSwitchCase="'financialPeriod'">
+                            <!-- PeriodInfo Info -->
+                            <div class="m-portlet__head">
+                                <div class="m-portlet__head-caption portlet-custom-header">
+                                    <h5 class="m-portlet__head-text m--font-brand">
+                                        {{l('PeriodInfo')}}
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="m-portlet__body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-4"
+                                        [ngClass]="{ 'has-danger': !companyForm.value.periodStart && isSubmitted }">
+                                        <div class="form-group">
+                                            <label for="periodStart" class="form-control-label">
+                                                {{l("PeriodStart")}}<i class="required">*</i>
+                                            </label>
+                                            <div class="m-input-icon  m-input-icon--right">
+                                                <input type="text" name="periodStart" placeholder="{{l('PeriodStart')}}"
+                                                    [disabled]="!model.canChangeCurrentPeriod"
+                                                    [(ngModel)]="periodStartDate" [(bsValue)]="periodStartDate"
+                                                    value="{{ periodStartDate | date: formatDate }}" bsDatepicker
+                                                    required #dp="bsDatepicker" [bsConfig]="bsConfig"
+                                                    class="form-control m-input m-input--square" />
+                                                <span class="m-input-icon__icon m-input-icon__icon--right">
+                                                    <span><i class="flaticon-calendar"></i></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("PeriodEnd")}}<i class="required">*</i>
+                                            </label>
+                                            <div class="m-input-icon  m-input-icon--right">
+                                                <input type="text" disabled="disabled" name="periodEnd"
+                                                    [(ngModel)]="periodEndDate" bsDatepicker [(bsValue)]="periodEndDate"
+                                                    value="{{ periodEndDate | date: formatDate }}" required
+                                                    #dp="bsDatepicker" [bsConfig]="bsConfig"
+                                                    placeholder="{{l('PeriodEnd')}}"
+                                                    class="form-control m-input m-input--square" />
+                                                <span class="m-input-icon__icon m-input-icon__icon--right">
+                                                    <span><i class="flaticon-calendar"></i></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("RoundDigitForTotal")}}
+                                            </label>
+                                            <round-digit-combo [disabled]="!model.canChangeCurrentPeriod"
+                                                [(roundModel)]="model.accountCycle.roundingDigit"
+                                                (selectedChange)="selectedRoundChange($event)"></round-digit-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="periodEnd" class="form-control-label">
+                                                {{l("RoundDigitForUnitCost")}}
+                                            </label>
+                                            <round-digit-combo [disabled]="!model.canChangeCurrentPeriod"
+                                                [(roundModel)]="model.accountCycle.roundingDigitUnitCost"
+                                                (selectedChange)="selectedRoundChangeUnitCost($event)"></round-digit-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4" [ngClass]="{ 'has-danger': !currencyId && isSubmitted }">
+                                        <div class="form-group">
+                                            <label for="accountCurrency" class="form-control-label">
+                                                {{l("AccountingCurrency")}}<i class="required">*</i>
+                                            </label>
+                                            <currency-combo [(selectedCurrency)]="currencyId" name="'currencyId'"
+                                                [(isValidate)]="!currencyId && isSubmitted"></currency-combo>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4" style="padding-top: 10px;" *ngIf="hasAccountingFeature">
+                                        <label class="m-checkbox">
+                                            <input type="checkbox" id="splitCashCreditPayment" class="md-check"
+                                                name="splitCashCreditPayment"
+                                                [(ngModel)]="model.splitCashCreditPayment">
+                                            {{l('SplitCashCreditPayment')}}
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                </div>
+
+                                <div class="row align-items-center" *ngIf="hasCompanyProfileFeatureMultiCurrencies">
+                                    <div class="col-md-12">
+                                        <label class="m-checkbox">
+                                            <input type="checkbox" id="isMultiCurrency" class="md-check"
+                                                name="isMultiCurrency" [(ngModel)]="model.isMultiCurrency">
+                                            {{l('IsMultiCurrency')}}
+                                            <span></span>
+                                        </label>
+                                        <div class="item-back-ground" *ngIf="model.isMultiCurrency">
+                                            <div class="form-group m-form__group row col-md-12">
+                                                <label for="name" class="form-control-label col-md-2">
+                                                    {{l("MultiCurrency")}}
+                                                </label>
+                                                <div class="col-md-5">
+                                                    <div class="form-group">
+                                                        <currency-combo
+                                                            (getCurrencyObjChange)="selectedCurrency($event)"></currency-combo>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-3">
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-primary btn-sm" (click)="addCurrency();">
+                                                            <i class="icon-plus"></i>
+                                                            {{l('AddItem')}}
+                                                        </button>
+                                                        <button class="btn btn-danger btn-sm"
+                                                            (click)="deleteAllItem();">
+                                                            <i class="icon-trash"></i>
+                                                            {{l('ClearAllItem')}}
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12 alert alert-warning "
+                                        *ngIf="(!itemList || itemList.length == 0) && model.isMultiCurrency">
+                                        <span>{{l("NoData")}}</span>
+                                    </div>
+                                    <div class="col-md-12" *ngIf="model.isMultiCurrency">
+                                        <div class="form-group">
+                                            <div *ngFor="let v of itemList; let i = index; let first = first;"
+                                                class="form-group m-form__group row padding-bottom-0">
+                                                <div class="no-padding-rigth col-md-4">
+                                                    <div class="form-group">
+                                                        <label *ngIf="first" class="m--hidden-mobile">
+                                                            {{l('Code')}}
+                                                        </label>
+                                                        <label class="m--visible-mobile">
+                                                            {{l('Code')}}
+                                                        </label>
+                                                        <input type="text" disabled class="form-control"
+                                                            [value]="v.code" name="code_{{i}}" />
+                                                    </div>
+                                                </div>
+
+                                                <div class="no-padding-rigth col-md-4">
+                                                    <div class="form-group">
+                                                        <label *ngIf="first" class="m--hidden-mobile">
+                                                            {{l('Name')}}
+                                                        </label>
+                                                        <label class="m--visible-mobile">
+                                                            {{l('Name')}}
+                                                        </label>
+                                                        <input type="text" disabled class="form-control"
+                                                            [value]="v.name" name="name_{{i}}" />
+                                                    </div>
+                                                </div>
+
+                                                <div class="no-padding-rigth col-md-3">
+                                                    <div class="form-group">
+                                                        <label *ngIf="first" class="m--hidden-mobile">
+                                                            {{l('Symbol')}}
+                                                        </label>
+                                                        <label class="m--visible-mobile">
+                                                            {{l('Symbol')}}
+                                                        </label>
+                                                        <input type="text" disabled class="form-control"
+                                                            [value]="v.symbol" name="symbol_{{i}}" />
+                                                    </div>
+                                                </div>
+
+                                                <div class="no-padding-rigth col-md-1"
+                                                    [ngStyle]="{'padding-top': first ? '30px' : '5px'}">
+                                                    <a href="javascript:;" (click)="deleteItem(i)">
+                                                        <i class="icon-trash red"></i>
+                                                    </a>
+                                                </div>
+                                                <div class="clearfix"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div *ngSwitchCase="'other'">
+                            <div class="m-portlet__body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-3"
+                                         [ngClass]="{ 'has-danger': !companyForm.value.dateFormat && isSubmitted }">
+                                        <div class="form-group">
+                                            <label for="dateFormat" class="form-control-label">
+                                                {{l("DateFormat")}}<i class="required">*</i>
+                                            </label>
+                                            <select class="form-control" [(ngModel)]="model.formatDateId"
+                                                    name="dateFormat">
+                                                <option *ngFor="let x of dateFormatList" [value]="x.id">
+                                                    {{x.name}}
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+
+                                    <!-- <div class="col-md-3" [ngClass]="{ 'has-danger': !companyForm.value.numberFormat && isSubmitted }">
+        <div class="form-group">
+            <label for="numberFormat" class="form-control-label">
+                {{l("NumberFormat")}}<i class="required">*</i>
+            </label>
+            <select class="form-control" [(ngModel)]="model.formatNumberId" name="numberFormat">
+                <option *ngFor="let x of numberFormatList" [value]="x.id">
+                    {{x.name}}
+                </option>
+            </select>
+        </div>
+    </div> -->
+
+                                    <div class="col-md-3" style="padding-top: 10px;" *ngIf="hasProductionFeature">
+                                        <label class="m-checkbox">
+                                            <input type="checkbox" id="validateProductionNetWeight" class="md-check"
+                                                   name="validateProductionNetWeight"
+                                                   [(ngModel)]="model.validateProductionNetWeight">
+                                            {{l('ValidateProductionNetWeight')}}
+                                            <span></span>
+                                        </label>
+                                    </div>
+
+                                    <div class="col-md-3" *ngIf="hasProductionFeature">
+                                        <div class="m-checkbox-list">
+                                            <label class="m-checkbox">
+                                                <input id="productionSummaryQty" type="checkbox"
+                                                       name="productionSummaryQty"
+                                                       [(ngModel)]="model.productionSummaryQty">
+                                                {{l("ProductionSummaryQty")}}
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3" *ngIf="hasProductionFeature">
+                                        <div class="m-checkbox-list">
+                                            <label class="m-checkbox">
+                                                <input id="productionSummaryNetWeight" type="checkbox"
+                                                       name="productionSummaryNetWeight"
+                                                       [(ngModel)]="model.productionSummaryNetWeight">
+                                                {{l("ProductionSummaryNetWeight")}}
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3" *ngIf="hasItemFeatureTrackBatchs">
+                                        <div class="m-checkbox-list">
+                                            <label class="m-checkbox">
+                                                <input id="useBatchNo" type="checkbox" name="useBatchNo"
+                                                       [(ngModel)]="model.useBatchNo">
+                                                {{l("UseBatchNo")}}
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3" *ngIf="hasExchangeRateFeature">
+                                        <div class="m-checkbox-list">
+                                            <label class="m-checkbox">
+                                                <input id="useExchangeRate" type="checkbox" name="useExchangeRate"
+                                                       [(ngModel)]="model.useExchangeRate">
+                                                {{l("UseExchangeRate")}}
+                                                <span></span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="m-portlet__head row">                        
+                               
+                                <div class="portlet-custom-header col-md-12">
+                                    <footer-save [saving]="saving"
+                                                 [isUpdate]="true"
+                                                 (saveClose)="onSubmit(companyForm, false)"
+                                                 (cancel)="close(companyForm)"
+                                                 [isReset]="canClearDefaultValue"
+                                                 (reset)="clearDefaultValue()"></footer-save>
+                                </div>   
+                                                        
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>

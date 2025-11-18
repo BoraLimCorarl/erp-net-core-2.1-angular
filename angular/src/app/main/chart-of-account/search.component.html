@@ -1,0 +1,224 @@
+<div [@routerTransition] class="m-subheader">
+    <div class="margin-top-15 margin-bottom-15">  </div>
+   
+    <!-- Search Section-->
+    <filter-saction #filterSaction
+                    [(display)]="display"
+                    (submitChange)="filterSubmit($event)"
+                    [displayStatus]="displayStatus"
+                    [filterText]="filter?.filter"
+                    [displayAccountType]="displayAccountType"></filter-saction>
+  
+    <div class="m-portlet">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption portlet-custom-header">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text m--font-brand">
+                        <span>{{l('ChartOfAccounts')}}</span>
+                    </h3>
+                </div>
+                <div class="margin-top-button-list">
+                    <button type="button"
+                            (click)="display = true"
+                            class="btn btn-primary"
+                            [title]="l('Filter')">
+                        <i class="icon-filter"></i>
+                    </button>&nbsp;
+                    <div class="btn-group dropdown" dropdown
+                         *ngIf="canCreateAccount || canImport || canExport">
+                        <button dropdownToggle class="dropdown-toggle btn btn-primary">
+                            <i class="fa fa-cog"></i><span class="caret"></span>
+                            {{l("ChartOfAccount")}}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right"
+                            *dropdownMenu>
+                            <li *ngIf="canCreateAccount">
+                                <a (click)="createNewChartOfAccount()" href="javascript:;">
+                                    <i class="icon-plus"></i>
+                                    {{l("CreateNewAccount")}}
+                                </a>
+                            </li>
+                            <li *ngIf="canImport">
+                                <a (click)="importExcel()" href="javascript:;">
+                                    <i class="flaticon-download"></i>
+                                    {{l("ImportExcel")}}
+                                </a>
+                            </li>
+                            <li *ngIf="canExport">
+                                <a (click)="exportExcel()" href="javascript:;">
+                                    <i class="flaticon-download"></i>
+                                    {{l("ExportExcel")}}
+                                </a>
+                            </li>
+                            <li *ngIf="canExportPdf">
+                                <a (click)="exportPdf()" href="javascript:;">
+                                    <i class="flaticon-download"></i>
+                                    {{l("ExportPdf")}}
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- BEGIN PORTLET-->
+        <div class="m-portlet__body">
+            <div class="row align-items-center">
+                <div class="portlet-body table-responsive" [busyIf]="primengTableHelper.isLoading">
+                    <div class="primeng-datatable-container">
+                        <p-table #dataTable
+                                 (onLazyLoad)="getChartOfAccountList($event)"
+                                 [value]="primengTableHelper.records"
+                                 [scrollable]="true"
+                                 [scrollHeight]="innerHeight+'px'"
+                                 rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                 [paginator]="false"
+                                 [lazy]="true"
+                                 [responsive]="primengTableHelper.isResponsive">
+                            <ng-template pTemplate="header">
+                                <tr>
+                                    <th [style.width]="tableWidth.action">{{l('Actions')}}</th>
+                                    <th [style.width]="tableWidth.no">
+                                        {{l('No')}}
+                                    </th>
+                                    <th [style.width]="tableWidth.accountCode" pSortableColumn="accountCode">
+                                        {{l('AccountCode')}}
+                                        <p-sortIcon field="accountCode"></p-sortIcon>
+                                    </th>
+                                    <th pSortableColumn="accountName" [style.width]="tableWidth.accountName">
+                                        {{l('AccountName')}}
+                                        <p-sortIcon field="accountName"></p-sortIcon>
+                                    </th>
+                                    <th pSortableColumn="accountTypeId" [style.width]="tableWidth.accountType">
+                                        {{l('AccountType')}}
+                                        <p-sortIcon field="accountTypeId"></p-sortIcon>
+                                    </th>
+                                    <th pSortableColumn="parentAccount" [style.width]="tableWidth.isSubAccountOf">
+                                        {{l('IsSubAccountOf')}}
+                                        <p-sortIcon field="parentAccount"></p-sortIcon>
+                                    </th>
+                                    <th pSortableColumn="taxId" [style.width]="tableWidth.tax">
+                                        {{l('Tax')}}
+                                        <p-sortIcon field="taxId"></p-sortIcon>
+                                    </th>
+                                    <th pSortableColumn="description" [style.width]="tableWidth.description">
+                                        {{l('Description')}}
+                                        <p-sortIcon field="description"></p-sortIcon>
+                                    </th>
+                                    <!-- <th [style.width]="tableWidth.balance">
+                                        {{l('Balance')}}
+                                    </th> -->
+                                    <th pSortableColumn="isActive" [style.width]="tableWidth.status">
+                                        {{l('Status')}}
+                                        <p-sortIcon field="isActive"></p-sortIcon>
+                                    </th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-record="$implicit" let-i="rowIndex">
+                                <tr>
+                                    <td [style.width]="tableWidth.action">
+                                        <span class="ui-column-title">{{l('Actions')}}</span>
+                                        <div class="btn-group dropdown" dropdown>
+                                            <button dropdownToggle class="dropdown-toggle btn btn-xs btn-primary">
+                                                <i class="fa fa-cog"></i><span class="caret"></span>
+                                            </button>
+                                            <ul class="dropdown-menu" *dropdownMenu>
+                                                <li *ngIf="canEditAccount">
+                                                    <a (click)="edit(record)" href="javascript:;">
+                                                        <i class="icon-note icons"></i>
+                                                        {{l('Edit')}}
+                                                    </a>
+                                                </li>
+                                                <li *ngIf="record.isActive && canDisableAccount">
+                                                    <a (click)="disable(record)" href="javascript:;">
+                                                        <i class="icon-ban icons"></i>
+                                                        {{l('Disable')}}
+                                                    </a>
+                                                </li>
+                                                <li *ngIf="!record.isActive && canEnableAccount">
+                                                    <a (click)="enable(record)" href="javascript:;">
+                                                        <i class="icon-check icons"></i>
+                                                        {{l('Enable')}}
+                                                    </a>
+                                                </li>
+                                                <li *ngIf="canDeleteAccount">
+                                                    <a (click)="delete(record)" href="javascript:;">
+                                                        <i class="icon-trash icons"></i>
+                                                        {{l('Delete')}}
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                    <td [style.width]="tableWidth.no">
+                                        <span class="ui-column-title">{{l('No')}}</span>
+                                        {{i + 1 + numberPageSize}}
+                                    </td>
+                                    <td [style.width]="tableWidth.accountCode">
+                                        <span class="ui-column-title">{{l('AccountCode')}}</span>
+                                        {{record.accountCode}}
+                                    </td>
+                                    <td [style.width]="tableWidth.accountName">
+                                        <span class="ui-column-title">{{l('AccountName')}}</span>
+                                        {{record.accountName}}
+                                    </td>
+                                    <td [style.width]="tableWidth.accountType">
+                                        <span class="ui-column-title">{{l('AccountType')}}</span>
+                                        {{record.accountType?.accountTypeName}}
+                                    </td>
+                                    <td [style.width]="tableWidth.isSubAccountOf">
+                                        <span class="ui-column-title">{{l('IsSubAccountOf')}}</span>
+                                        {{record.parentAccount?.accountName}}
+                                    </td>
+                                    <td [style.width]="tableWidth.tax">
+                                        <span class="ui-column-title">{{l('Tax')}}</span>
+                                        {{record.tax?.taxName}}
+                                    </td>
+                                    <td [style.width]="tableWidth.description">
+                                        <span class="ui-column-title">{{l('Description')}}</span>
+                                        {{record.description}}
+                                    </td>
+                                    <!-- <td [style.width]="tableWidth.balance">
+                                        <span class="ui-column-title">{{l('Balance')}}</span>
+                                        {{record.balance | currency:currency}}
+                                    </td> -->
+                                    <td [style.width]="tableWidth.status">
+                                        <span class="ui-column-title">{{l('Status')}}</span>
+                                        <span class="m-badge m-badge--success m-badge--wide" *ngIf="record.isActive">{{l('Active')}}</span>
+                                        <span class="m-badge m-badge--metal m-badge--wide" *ngIf="!record.isActive">{{l('Inactive')}}</span>
+                                    </td>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="emptymessage" let-columns>
+                                <tr class="tr-color">
+                                    <td style="text-align:center"
+                                        [attr.colspan]="10">
+                                        {{l("NoData")}}
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                        <div class="primeng-paging-container">
+                            <p-paginator rows="{{primengTableHelper.defaultRecordsCountPerPage}}"
+                                         #paginator
+                                         (onPageChange)="getChartOfAccountList($event, true)"
+                                         [totalRecords]="primengTableHelper.totalRecordsCount"
+                                         [rowsPerPageOptions]="primengTableHelper.predefinedRecordsCountPerPage">
+                            </p-paginator>
+                            <span class="total-records-count">
+                                {{l('TotalRecordsCount', primengTableHelper.totalRecordsCount)}}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- END PORTLET-->
+        </div>
+
+        <!-- include popup create chart of account component -->
+        <createChartofAccountModal #createChartofAccountModal (modalSave)="getChartOfAccountList()"></createChartofAccountModal>
+        <editChartofAccountModal #editChartofAccountModal (modalSave)="getChartOfAccountList()"></editChartofAccountModal>
+        <import-excel-chart-of-account-modal #uploadModal (modalSave)="getChartOfAccountList()"></import-excel-chart-of-account-modal>
+    </div>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm()"></confirm-popup>

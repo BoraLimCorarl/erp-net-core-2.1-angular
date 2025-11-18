@@ -1,0 +1,352 @@
+<div [busyIf]="loading">
+ 
+<form #shotCutItemForm="ngForm"
+    autocomplete="off"
+    class="form form-validation m-form m-form--state"
+    role="form"
+    novalidate
+    *ngIf="active">
+    <div class="modal-header">
+        <h4 class="modal-title">
+            <span>{{l("CreateItem")}}</span>
+        </h4>
+        <button type="button" class="close" (click)="close(shotCutItemForm)" [attr.aria-label]="l('Close')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="col-md-12">
+            <div *ngIf="isSubmitted">
+                <div class="alert alert-danger margin-top-15" *ngIf="!shotCutItemForm.valid || isRequireAccountPurchaseOrSale ||
+                     (!model.inventoryAccountId && itemTypeSelected.displayInventoryAccount) || (isPurchase && (!model.purchaseAccountId || !purchaseTaxId )) ||
+                     (isSale && (!model.saleAccountId || !saleTaxId) ) ||
+                     (isTrackOrderItem && !shotCutItemForm.value.reorderPoint)">
+                    <h4 class="block">
+                        <strong>
+                            {{l("CreateItem")}}
+                            {{l("Error")}}
+                        </strong>
+                    </h4>
+                    <ul>
+                        <li *ngIf="!autoItemCode && shotCutItemForm.controls.itemCode.invalid">
+                            {{l("ItemCodeIsRequired")}}
+                        </li>
+                        <li *ngIf="shotCutItemForm.controls.itemName.invalid">
+                            {{l("ItemNameIsRequired")}}
+                        </li>
+                        <li *ngIf="!model.inventoryAccountId && itemTypeSelected.displayInventoryAccount">
+                            {{l("InventoryIsRequired")}}
+                        </li>
+                        <li *ngIf="isPurchase && !model.purchaseAccountId">
+                            {{l("PurchaseAccountIsRequired")}}
+                        </li>
+                        <li *ngIf="isPurchase && !purchaseTaxId">
+                            {{l("TaxAccountIsRequired")}}
+                        </li>
+                        <li *ngIf="isSale && !model.saleAccountId">
+                            {{l("SaleAccountIsRequired")}}
+                        </li>
+                        <li *ngIf="isSale && !saleTaxId">
+                            {{l("SaleTaxIsRequired")}}
+                        </li>
+                        <li *ngIf="isRequireAccountPurchaseOrSale">
+                            {{l("AtLeastOnePurchaseOrSaleAccountIsRequired")}}
+                        </li>
+                        <li *ngIf="isTrackOrderItem && !shotCutItemForm.value.reorderPoint">
+                            {{l("TrackOrderPointIsRequired")}}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="row border-bottom">              
+                <div class="col-md-6" *ngIf="autoItemCode">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !shotCutItemForm.value.itemCode && isSubmitted }" >
+                        <label for="name" class="form-control-label">
+                            {{l("ItemCode")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                               type="text"
+                               name="itemCode"
+                               required
+                               [(ngModel)]="model.itemCode"
+                               [placeholder]="l('EnterItemCode')">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !shotCutItemForm.value.itemName && isSubmitted }">
+                        <label for="name" class="form-control-label">
+                            {{l("ItemName")}}<i class="required">*</i>
+                        </label>
+                        <input class="form-control"
+                               type="text" name="itemName"
+                               [(ngModel)]="model.itemName"
+                               required
+                               [placeholder]="l('EnterItemName')">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="name" class="form-control-label">
+                            {{l("ItemType")}}<i class="required">*</i>
+                        </label>
+                        <select class="form-control"
+                                name="itemType"
+                                (change)="setDefaultAccount()"
+                                [(ngModel)]="itemTypeSelected">
+                            <option *ngFor="let x of itemTypeDetailOutput;" [ngValue]="x">{{x.name}}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group"
+                         [ngClass]="{ 'has-danger': !model.inventoryAccountId && isSubmitted }"
+                         *ngIf="itemTypeSelected?.displayInventoryAccount"
+                         [hidden]="!hasAccountingFeature">
+                        <label for="name" class="form-control-label">
+                            {{l("InventoryAccount")}}<i class="required">*</i>
+                        </label>
+                        <chart-account-combo [(selectedChartOfAccount)]="model.inventoryAccountId"
+                                             [(isHasCreateNew)]="hasCreateNewChartAccount"
+                                             [(placeholder)]="inventoryPlaceholder"
+                                             (selectedChange)="getDefaultSelectedInventory($event)"
+                                             [(isValidate)]="!model.inventoryAccountId && isSubmitted"></chart-account-combo>
+                    </div>
+                </div>  
+                <div class="col-md-6"*ngIf="itemTypeSelected?.displaySubItem">
+                    <span class="form-group">
+                        <label class="m-checkbox">
+                            <input type="checkbox"
+                                   id="showSubItems"
+                                   class="md-check"
+                                   [(ngModel)]="model.showSubItems"
+                                   name="showSubItems">
+                            <span></span>
+                            {{l('DisplaySubitemsInInvoice')}}
+                        </label>
+                    </span>
+                </div>                     
+                <div class="col-md-12 padding-top-10">
+                    <div class="form-group">
+                        <label for="name" class="form-control-label">
+                            {{l("Description")}}
+                        </label>
+                        <textarea class="form-control"
+                                  placeholder="{{l('Description')}}"
+                                  rows="4"
+                                  name="Description"
+                                  [(ngModel)]="model.description"></textarea>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="custom-tap col-md-12">
+        <span class="corarl-tap"
+              [ngClass]="[activeTap == 1  ? 'tap-active' : '']"
+              (click)="activeTap = 1">
+            {{l('PropertiesInfo')}}
+        </span>     
+        <span *ngIf="itemTypeSelected?.displayPurchase || itemTypeSelected?.displaySale"
+              class="corarl-tap"
+              [ngClass]="[activeTap == 3 ? 'tap-active' : '']"
+              (click)="activeTap = 3">
+            {{l('OtherInfo')}}
+        </span>
+        <!-- <span class="corarl-tap" *ngIf="itemTypeSelected?.displaySubItem"
+                          [ngClass]="[activeTap == 2 ? 'tap-active' : '']"
+                          (click)="activeTap = 2">
+                        {{l('SubItemInfo')}}
+       </span> -->
+    </div>
+    <ng-container *ngIf="activeTap == 1">       
+        <div class="col-12"> <button  class="btn btn-sm btn-primary" (click)="createNewItem()"><i class="icon-plus"></i> {{l('CreateProperty')}}</button></div>
+        <div class="col-md-12 row margin-bottom-15 margin-top-15" style="min-height: 100px;">
+            <ng-container *ngIf="itemTypeSelected?.displaySale && modelProperties.length > 0">
+                <div *ngFor="let x of modelProperties; let i = index;" class="col-md-4">
+                    <div class="form-group m-form__group row">
+                        <div class="col-lg-12 m-form__group-sub">
+                            <label for="name">{{x.name}}</label><span class="required" *ngIf="x.isRequired"> *</span>                       
+                            <ng-select
+                                [items]="x.values"
+                                (ngModelChange)="checkProperty(x)"
+                                [(ngModel)]="x.obj.propertyValueId"
+                                name="p_formatdate_{{x.id}}_{{i}}"                            
+                                bindLabel="value"
+                                bindValue="propertyValueId">
+                                <ng-template ng-header-tmp>
+                                    <button (click)="addValue(x)" class="btn btn-sm btn-primary"><i class="icon-plus"></i> {{l('AddPropertyValue')}}</button>
+                                </ng-template>
+                              
+                            </ng-select>
+
+
+                            
+
+                        </div>
+                    </div>
+                </div>
+            </ng-container>
+        </div>
+        <div class="clearfix"></div>
+    </ng-container>
+    <ng-container *ngIf="activeTap == 3">
+        <div class="col-md-12">
+            <div class="form-group margin-bottom-0" *ngIf="itemTypeSelected?.displayPurchase">
+                <label style="width:100%" class="m-checkbox">
+                    <input type="checkbox"
+                           id="purchaseThisItem"
+                           class="md-check"
+                           [(ngModel)]="isPurchase"
+                           name="purchaseThisItem">
+                    <span></span>
+                    {{l('Purchase')}}
+                </label>
+                <div class="row" *ngIf="isPurchase">
+                    <div class="col-md-3 form-group">
+                        <div class="input-group">
+                            <input class="form-control"
+                                   type="text"
+                                   mask="comma_separator"
+                                   name="purchaseCost"
+                                   [(ngModel)]="model.purchaseCost" 
+                                   [placeholder]="l('CostPrice')">
+                            <div class="input-group-append">
+                                <span class="input-group-text">
+                                    {{currency}}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 form-group" [hidden]="!hasAccountingFeature">
+                        <chart-account-combo [(selectedChartOfAccount)]="model.purchaseAccountId"
+                                             [(isHasCreateNew)]="hasCreateNewChartAccount"
+                                             [(placeholder)]="selectPurchasePlaceholder"
+                                             (selectedChange)="getDefaultSelectedPurchase($event)"
+                                             [(isValidate)]="!model.purchaseAccountId && isSubmitted"></chart-account-combo>
+                    </div>
+                    <div class="col-md-3 form-group" *ngIf="hasTaxFeature">
+                        <tax-combo [(selectedTax)]="purchaseTaxId"
+                                   [(isHasCreateNew)]="isCanCreateTax"
+                                   [(placeholder)]="selectPurchaseTaxPlaceholder"
+                                   [(isValidate)]="!purchaseTaxId && isSubmitted"></tax-combo>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group margin-bottom-0" *ngIf="itemTypeSelected?.displaySale">
+                <label style="width:100%" class="m-checkbox">
+                    <input type="checkbox"
+                           id="saleThisItem"
+                           class="md-check"
+                           [(ngModel)]="isSale"
+                           name="saleThisItem">
+                    <span></span>
+                    {{l('Sale')}}
+                </label>
+                <div class="row" *ngIf="isSale">
+                    <div class="col-md-3 form-group">
+                        <div class="input-group">
+                            <input class="form-control"
+                                   type="text"
+                                   mask="comma_separator"
+                                   name="salePrice"
+                                   [(ngModel)]="model.salePrice"
+                                   [placeholder]="l('SalePrice')">
+                            <div class="input-group-append">
+                                <span class="input-group-text">
+                                    {{currency}}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 form-group" [hidden]="!hasAccountingFeature">
+                        <chart-account-combo [(selectedChartOfAccount)]="model.saleAccountId"
+                                             [(placeholder)]="selectSalePlaceholder"
+                                             (selectedChange)="getDefaultSelectedSale($event)"
+                                             [(isHasCreateNew)]="hasCreateNewChartAccount"
+                                             [(isValidate)]="!model.saleAccountId && isSubmitted"></chart-account-combo>
+                    </div>
+                    <div class="col-md-3 form-group" *ngIf="hasTaxFeature">
+                        <tax-combo [(selectedTax)]="saleTaxId"
+                                   [(isHasCreateNew)]="isCanCreateTax"
+                                   [(placeholder)]="selectSaleTaxPlaceholder"
+                                   [(isValidate)]="!saleTaxId && isSubmitted"></tax-combo>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </ng-container>
+
+    <!-- <ng-container *ngIf="activeTap == 2 && itemTypeSelected?.displaySubItem">
+   
+        <div class="col-md-12">
+            <span class="form-group">
+                <label class="m-checkbox">
+                    <input type="checkbox"
+                           id="showSubItems"
+                           class="md-check"
+                           [(ngModel)]="model.showSubItems"
+                           name="showSubItems">
+                    <span></span>
+                    {{l('DisplaySubitemsInInvoice')}}
+                </label>
+            </span>
+        </div>
+        <div class="col-md-12">
+            <div *ngFor="let x of model.subItems;let i = index;let last = last;let first = first;"
+                 class="row">
+                <div class="col-md-7 no-padding-rigth">
+                    <div class="form-group">
+                        <label *ngIf="first" class="m--hidden-mobile">
+                            {{l('Name')}}
+                        </label>
+                        <label class="m--visible-mobile">
+                            {{l('Name')}}
+                        </label>
+                        <item-combo [(selectedItem)]="x.itemId"
+                                    (selectedItemChange)="getSelectItem($event)"
+                                    (getSelectedItemChange)="getSelectedItemChange($event, x)"
+                                    [(placeholder)]="selectItemPlaceholder"></item-combo>
+                    </div>
+                </div>
+                <div class="col-md-4 no-padding-rigth">
+                    <div class="form-group">
+                        <label *ngIf="first" class="m--hidden-mobile">
+                            {{l('Quantity')}}
+                        </label>
+                        <label class="m--visible-mobile">
+                            {{l('Quantity')}}
+                        </label>
+                        <input type="number"
+                               step="any"
+                               name="quantity_{{i}}"
+                               (ngModelChange)="getTotal(x)"
+                               required
+                               placeholder="{{l('Quantity')}}"
+                               class="form-control"
+                               min="0"
+                               [(ngModel)]="x.quantity" />
+                    </div>
+                </div>
+                <div class="col-md-1" [ngStyle]="{'padding-top': first ? '30px' : '20px'}">
+                    <a href="javascript:;" *ngIf="model.subItems.length > 1" (click)="deleteSubItem(x)">
+                        <i class="icon-trash red"></i>
+                    </a>
+                    <a href="javascript:;" (click)="createSubItem(i)"
+                       *ngIf="last">
+                        <i class="icon-plus"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="clearfix"></div>
+    </ng-container> -->
+
+
+    <footer-modal (saveNew)="onSubmit(shotCutItemForm, true)"
+                              [saving]="saving"
+                              [isCreate]="true"
+                              (saveClose)="onSubmit(shotCutItemForm, false)"></footer-modal>
+  </form> 
+</div>
+<createItemProperiesModal #createModal (modalSave)="getItemProperty()"></createItemProperiesModal>

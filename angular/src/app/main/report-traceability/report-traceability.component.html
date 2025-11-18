@@ -1,0 +1,147 @@
+<div [@routerTransition] class="m-subheader margin-top-15 margin-bottom-15" [busyIf]="loading">
+    <div class="margin-top-15"></div>
+
+    <filter-saction #filterSaction
+                    [(display)]="display"
+                    (submitChange)="filterSubmit($event)"
+                    [displayAdvanceFilterReport]="true"
+                    [disableAdvanceFilterReport]="!isCreateUpdate"
+                    [reportTemplateId]="templateId"
+                    [displayReportBatchNoTraceabilityTemplate]="true"
+                    [isFilterByAuto]="false"
+                    [displayAdvanceFilterGeneral]="false"
+                    [filterText]="filter.filter"></filter-saction>
+
+    <div class="m-portlet" [ngStyle]>
+
+        <!-- END PORTLET-->
+        <div class="m-portlet__body">
+            <div class="margin-top-button-report">
+                <div class="report-right-button">
+                    <button type="button"
+                            (click)="showFindBatchNo()"
+                            class="btn btn-primary"
+                            [title]="l('Search')">
+                        <i class="icon-search"></i>
+                    </button>&nbsp;
+                    <button type="button"
+                            (click)="display = true"
+                            class="btn btn-primary"
+                            [title]="l('Filter')">
+                        <i class="icon-filter"></i>
+                    </button>&nbsp;
+                    <div class="btn-group dropdown" dropdown>
+                        <button dropdownToggle class="btn btn-primary">
+                            <i class="fa fa-cog"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                            <li *ngIf="canPrint">
+                                <a href="javascript:;" (click)="showPrint()">
+                                    <i class="fa fa-print"></i>
+                                    {{l('Print')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canDownload">
+                                <a href="javascript:;" (click)="downloadImage()">
+                                    <i class="icon-download icons"></i>
+                                    {{l('Download')}}
+                                </a>
+                            </li>
+                            <li *ngIf="!templateId">
+                                <a href="javascript:;" (click)="saveNewPopup()">
+                                    <i class="flaticon-graphic-1"></i>
+
+                                    {{l('Save')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canCreate && templateId && templatePermission">
+                                <a href="javascript:;" (click)="savePopup()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('Save')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canUpdate && templateId && templatePermission">
+                                <a href="javascript:;" (click)="saveNewPopup()">
+                                    <i class="flaticon-graphic-1"></i>
+                                    {{l('SaveNew')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canDelete && templateId && templatePermission">
+                                <a href="javascript:;" (click)="deleteTemplate()">
+                                    <i class="fa fa-trash"></i>
+                                    {{l("DeleteTemplate")}}
+                                </a>
+                            </li>
+
+                        </ul>
+                    </div>&nbsp;
+                    <button class="btn btn-primary" [title]="l('Back')" (click)="backToPrevious()">
+                        <i class="icon-action-undo"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- Custom Tap Info -->
+            <div id="print">
+                <div>
+                    <h5 class="text-center bold">{{companyName}}</h5>
+                    <h5 class="text-center bold" *ngIf="!reportFilter?.reportTemplate?.headerTitle">{{l('BatchNoTraceability')}}</h5>
+                </div>
+
+                <div>
+                    <h5 class="text-center bold" *ngIf="!editTitleHeader">
+                        {{reportFilter?.reportTemplate?.headerTitle}}
+                        <i *ngIf="(canCreate || canUpdate) && templatePermission" class="flaticon-edit cursor-pointer" (click)="editTitleHeader = !editTitleHeader" id="btnEdit"></i>
+                    </h5>
+                    <div class="col-md-12" *ngIf="editTitleHeader">
+                        <div class="form-group m-form__group row m-form__group row">
+                            <div class="col-md-4 col-lg-5"></div>
+                            <div class="col-md-4 col-lg-2">
+                                <input name="headerTitle" style="width: 100%"
+                                       [(ngModel)]="reportFilter.reportTemplate.headerTitle" />
+                                <span *ngIf="(canCreate || canUpdate) && templatePermission"  class="icon-check close-cursor cursor-pointer icon-cycle-check-font"
+                                      (click)="editTitleHeader = !editTitleHeader"></span>
+                            </div>
+                            <div class="col-md-4 col-lg-5"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="print-image">
+                    <p-tree [value]="data" layout="horizontal">
+                        <ng-template let-node pTemplate="default">
+                            <div class="flex flex-column p-3" [ngClass]="[node.color, node.bgColor ? node.bgColor: 'bg-trace' ]">
+
+                                <ng-container *ngIf="node.journalNo && hasColumn('journalNo')">
+                                    <span class="" *ngIf="!node.link">{{node.journalNo}}</span>
+                                    <a class="color-more" *ngIf="node.link" href="javascript:;" [routerLink]="node.link" target="_blank">{{node.journalNo}}</a>
+                                </ng-container>
+                                <span class="khmer" *ngIf="node.journalTypeName && hasColumn('journalTypeName')">{{l(node.journalTypeName)}}</span>
+                                <span class="khmer" *ngIf="node.reference && hasColumn('reference')">{{l(node.reference)}}</span>
+
+                                <span class="" *ngIf="node.date && hasColumn('date')">{{node.date | date: 'yyyy-MM-dd'}}</span>
+                                <span class="khmer" *ngIf="node.partnerName && hasColumn('partnerName')">{{node.partnerName}}</span>
+
+                                <ng-container *ngIf="node.batchNumber && hasColumn('batchNumber')">
+                                    <span class="" *ngIf="!node.traceMore">{{node.batchNumber}}</span>
+                                    <span class="cursor-pointer" *ngIf="node.traceMore" (click)="traceMore(node.batchNumber)">Trace : {{node.batchNumber}}</span>
+                                </ng-container>
+
+                                <span class="khmer" *ngIf="node.itemCode && hasColumn('itemCode')">{{node.itemCode}}</span>
+                                <span class="khmer" *ngIf="node.itemName && hasColumn('itemName')">{{node.itemName}}</span>
+                                <span class="khmer" *ngIf="(node.qty || node.qty == 0) && hasColumn('qty')">{{node.qty}}</span>
+                                <span class="khmer" *ngIf="node.netWeight && hasColumn('netWeight')">{{node.netWeight}}</span>
+
+                                <span class="cursor-pointer" *ngIf="node.moreItems" (click)="showMoreItems(node.model)">{{l('More')}}</span>
+
+                            </div>
+                        </ng-template>
+                    </p-tree>
+                </div>
+            </div>
+
+            <div class="m--padding-bottom-15"></div>
+            <!-- END PORTLET-->
+        </div>
+    </div>
+</div>
+<save-template-popup #saveTemplate (modalSave)="saveTemplatePopup($event)"></save-template-popup>

@@ -1,0 +1,26 @@
+<div [@routerTransition] class="m-content">
+
+    <div class="custom-tap">
+        <span class="corarl-tap"
+              [ngClass]="[activeTap == 'physicalCount' ? 'tap-active' : '']"
+              (click)="tabClick('physicalCount')">
+            {{l('PhysicalCount')}}
+        </span>
+        <span class="corarl-tap"
+              [ngClass]="{'tap-active' : activeTap == 'setting'}"
+              (click)="tabClick('setting')"
+              *ngIf="canSetting">
+            {{l('Setting')}}
+        </span>
+    </div>
+    <div [ngSwitch]="activeTap">
+        <div *ngSwitchCase="'physicalCount'">
+            <app-physical-count></app-physical-count>
+        </div>
+        <div *ngSwitchCase="'setting'">
+            <app-physical-count-setting></app-physical-count-setting>
+        </div>
+
+    </div>
+
+</div>

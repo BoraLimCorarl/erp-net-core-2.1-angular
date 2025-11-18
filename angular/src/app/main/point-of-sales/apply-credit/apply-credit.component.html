@@ -1,0 +1,111 @@
+<div bsModal #applyCreditModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog"
+    aria-labelledby="applyCreditModal" aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #posForm="ngForm" autocomplete="off" class="form form-validation m-form m-form--state" role="form"
+                novalidate *ngIf="active">
+                <div class="item-back-ground margin-top-10 margin-bottom-10 row"
+                    style="margin-left: 15px;margin-right: 15px; height: 40px; padding-top: 0px !important;background-color: #F4F5FA !important;">
+                    <div class=" col-md-8 col-ms-8 col-8" style="margin-top: 10px;">
+                        <span style="font-weight: bold;">{{l("SelectStoreCredit")}}</span>
+                    </div>
+                    <div class="col-md-4 col-ms-4 col-4" style="margin-bottom: 15px; margin-top: 5px;">
+                        <div class="btn-group" style="float: right;">
+                            <a href="javascript:;" style="font-size: 30px;float: right;" class="icon-close-box"
+                                (click)="close(posForm)"></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!posForm.valid || !model.storeCreditId || amount > 0">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("SelectStoreCredit")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="!model.storeCreditId">
+                                    {{l("StoreCreditIsRequired")}}
+                                </li>
+                                <li *ngIf="amount> 0">
+                                    {{l("TotalIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="row border-bottom">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="name" class="control-label">
+                                    <span style="font-weight: bold;">{{l("StoreCredit")}}</span><i
+                                        class="required">*</i>
+                                </label>
+                                <sale-return-combo [customers]="cusotmers" [locations]="locations"
+                                    (getSaleReturnObjChange)="getCustomerObjChange($event)"></sale-return-combo>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="name" class="form-control-label">
+                                    {{l("Amount")}}
+                                </label>
+                                <ng-container>
+                                    <corarl-input-number [(corarlModel)]="amount" name="amount"
+                                        (keyup)="validate($event)" [placeholder]="l('Amount')"
+                                        [className]="'form-control'"></corarl-input-number> 
+                                </ng-container>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+
+                            <div class="form-group">
+                                <label for="name" class="form-control-label">
+                                    {{l("AppliedAmount")}}
+                                </label>
+                                <ng-container>
+                                    <corarl-input-number [(corarlModel)]="applyAmount" name="applyAmount"
+                                        [disabled]='true' [placeholder]="l('ApplyAmount')" [className]="'form-control'">
+                                    </corarl-input-number>
+                                </ng-container>
+                            </div>
+                            <!-- <div class="row border-top-1-p10"
+                                style="background-color: #F4F5FA; margin-left: 0px;  margin-right: 0px">
+                                <div class="col-md-5 text-left col-xs-6">
+                                    <span style="font-weight: bold; font-size: 14px;">{{l('AppliedAmount')}}</span>
+                                </div>
+                                <div class="col-md-7 col-xs-6">
+                                    <span
+                                        style="font-weight: bold; font-size: 14px; text-align: right; float:right;">{{amount | numberFilter : false}}
+                                        {{countryCode}}</span>
+                                </div>
+                            </div> -->
+                        </div>
+                        <!-- detail item-->
+                    </div>
+                </div>
+
+                <div class="clearfix margin-top-15"></div>
+                <div class="col-md-12">
+                    <div class="text-right" style="float:right">
+                        <button class="btn btn-default" type="button" (click)="close(posForm)">
+                            <i class="icon-close"></i>
+                            {{l('Discard')}}
+                        </button>
+                        <button class="btn btn-primary" type="button" (click)="onSubmit(posForm,false)">
+                            <i class="icon-check"></i>
+                            {{l('Done')}}
+                        </button>
+
+                    </div>
+                    <div class="clearfix margin-bottom-15"></div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

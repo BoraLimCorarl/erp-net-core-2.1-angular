@@ -1,0 +1,83 @@
+<div [@routerTransition]>
+    <div class="margin-top-15 margin-bottom-15"> </div>
+
+    <div class="m-portlet">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption portlet-custom-header">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text m--font-brand">
+                        <span>{{l('HideUnuseColumns')}}</span>
+                    </h3>
+                </div>
+                <div class="margin-top-button-list">
+
+                </div>
+            </div>
+        </div>
+        <!-- BEGIN PORTLET-->
+        <div class="m-portlet__body">
+            <div class="row align-items-center">
+                <div class="col-md-12">
+                    <label style="width:100%" class="m-checkbox">
+                        <input type="checkbox"
+                               id="no"
+                               name="no"
+                               class="md-check"
+                               [(ngModel)]="model.no">
+                        <span></span>
+                        {{l('No')}}
+                    </label>
+                </div>
+                <div class="col-md-12">
+                    <label style="width:100%" class="m-checkbox">
+                        <input type="checkbox"
+                               id="itemCode"
+                               name="itemCode"
+                               class="md-check"
+                               [(ngModel)]="model.itemCode">
+                        <span></span>
+                        {{l('ItemCode')}}
+                    </label>
+                </div>
+                <div class="col-md-12">
+                    <label style="width:100%" class="m-checkbox">
+                        <input type="checkbox"
+                               id="lotName"
+                               name="lotName"
+                               class="md-check"
+                               [(ngModel)]="model.lotName">
+                        <span></span>
+                        {{l('LotName')}}
+                    </label>
+                </div>
+                <div class="col-md-12">
+                    <label style="width:100%" class="m-checkbox">
+                        <input type="checkbox"
+                               id="diffQty"
+                               name="diffQty"
+                               class="md-check"
+                               [(ngModel)]="model.diffQty">
+                        <span></span>
+                        {{l('DiffQty')}}
+                    </label>
+                </div>
+            </div>
+            <!-- END PORTLET-->
+        </div>
+
+        <hr class="mb-0"/>
+
+        <div class="p-4">
+            <button type="button"
+                    [buttonBusy]="loading"
+                    [busyText]="l('SavingWithThreeDot')"
+                    (click)="save()"
+                    class="btn btn-primary blue sm-grow-1"
+                    [disabled]="loading">
+                <i class="fa fa-save"></i>
+                <span>{{l("Save")}}</span>
+            </button>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,14 @@
+<div style="border-top: 1px solid #efefef; margin-top: 10px; padding-top: 10px;">
+    <div style="text-overflow: unset; overflow: hidden; white-space: nowrap;">        
+        <span class="m-menu__link-text">
+            <span *ngIf="appSession.tenant && appSession.tenant.edition && appSession.tenant.edition.displayName">
+            <span *ngIf="appSession.tenant.packageCode">
+                {{appSession.tenant.packageCode}} ({{appSession.tenant.edition.displayName}})
+            </span>
+            <span *ngIf="!appSession.tenant.packageCode">{{appSession.tenant.edition.displayName}}</span>    
+            </span>
+            <br />
+            v{{appSession.application.version}} [{{this.appSession.application.releaseDate | date: formatDate}}]
+        </span>
+    </div>
+</div>

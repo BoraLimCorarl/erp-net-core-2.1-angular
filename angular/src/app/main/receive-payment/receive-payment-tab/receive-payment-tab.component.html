@@ -1,0 +1,25 @@
+<div [@routerTransition] class="m-content">
+
+    <div class="custom-tap">
+        <span class="corarl-tap"
+              [ngClass]="[activeTap == 'customerBalance' ? 'tap-active' : '']"
+              (click)="tabClick('customerBalance')">
+            {{l('CustomerBalance')}}
+        </span>
+        <span class="corarl-tap"
+              [ngClass]="{'tap-active' : activeTap == 'receivePayment'}"
+              (click)="tabClick('receivePayment')">
+            {{l('ReceivePayment')}}
+        </span>
+    </div>
+    <div [ngSwitch]="activeTap">
+        <div *ngSwitchCase="'receivePayment'">
+            <app-receive-payment></app-receive-payment>
+        </div>
+        <div *ngSwitchCase="'customerBalance'">
+            <app-customer-balance></app-customer-balance>
+        </div>
+
+    </div>
+
+</div>

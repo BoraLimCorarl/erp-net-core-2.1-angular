@@ -1,0 +1,63 @@
+<div bsModal #createModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #accountTypeForm="ngForm"
+                  [formGroup]="form"
+                  autocomplete="off"
+                  class="form form-validation">
+                <header-modal [title]="'CreateNewTax'"
+                              (cancel)="close()"></header-modal>
+                <div class="modal-body modal-body-overflow">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger" *ngIf="isFieldValid('name') || isFieldValid('rate') || rateValid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("CreateNewTax")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="isFieldValid('name')">
+                                    {{l("NameIsRequired")}}
+                                </li>
+                                <li *ngIf="isFieldValid('rate') && !rateValid">
+                                    {{l("RateIsRequired")}}
+                                </li>
+                                <li *ngIf="rateValid">
+                                    {{l("RateFormatIsInvalid")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="form-group" [ngClass]="displayFieldCss('name')">
+                        <label for="name" class="control-label">
+                            {{l("Name")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                               type="text" name="name"
+                               [(ngModel)]="tax.taxName"
+                               formControlName="name"
+                               [placeholder]="l('EnterTaxName')">
+                    </div>
+                    <div class="form-group" [ngClass]="displayCustomFieldCss('rate')">
+                        <label for="rate" class="control-label">
+                            {{l("Rate")}}<i class="required">*</i>
+                        </label>
+                        <input name="taxRate" type="number"
+                               class="form-control"
+                               [(ngModel)]="taxRate"
+                               (ngModelChange)="isFieldValidDecimal()"
+                               formControlName="rate"
+                               step="0.01"                               
+                               [placeholder]="l('EnterTaxRate')" />
+                    </div>
+                </div>
+                <footer-modal (saveNew)="onSubmit(true)"
+                              [saving]="saving"
+                              [isCreate]="true"
+                              (saveClose)="onSubmit(false)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

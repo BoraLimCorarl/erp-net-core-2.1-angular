@@ -1,0 +1,71 @@
+<div bsModal #createModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #classForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'CreateNewClass'" (cancel)="close(classForm)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!classForm.valid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("CreateNewClass")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="classForm.controls.className.invalid">
+                                    {{l("ClassNameIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !classForm.value.className && isSubmitted }">
+                        <label for="name" class="form-control-label">
+                            {{l("ClassName")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                                type="text"
+                                name="className"
+                                required
+                                [(ngModel)]="model.className"
+                                [placeholder]="l('EnterClassName')">
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <label style="width:100%" class="m-checkbox m-checkbox--solid m-checkbox--single m-checkbox--brand">
+                        <input type="checkbox"
+                               id="useSameAs"
+                               class="md-check"
+                               [(ngModel)]="model.classParent"
+                               name="useSameAs">
+                        <span></span>
+                        {{l('ClassParent')}}
+                    </label>
+                </div>
+                <div class="col-md-12" *ngIf="model.classParent">
+                    <div class="form-group">
+                        <label for="name" class="control-label">
+                            {{l("ParentClass")}}
+                        </label>
+                        <class-combo [(selectedClass)]="model.parentClassId" [placeholder]="textPlaceholder"></class-combo>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal (saveNew)="onSubmit(classForm, true)"
+                              [saving]="saving"
+                              [isCreate]="true"
+                              (saveClose)="onSubmit(classForm, false)">
+
+                </footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

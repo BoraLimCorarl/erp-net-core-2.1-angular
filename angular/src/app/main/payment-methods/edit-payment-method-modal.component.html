@@ -1,0 +1,162 @@
+<div bsModal #editPaymentMethodModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editPaymentMethodModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}" [busyIf]="isLoading">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #paymentMethodFrom="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="l('Edit') + ' ' + l('Paymenthod')" (cancel)="close(paymentMethodFrom)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!paymentMethodFrom.valid || !model.accountId">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("Edit")}} {{l("PaymentMethod")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="paymentMethodFrom.controls.name.invalid">
+                                    {{l("PaymentMethodNameIsRequired")}}
+                                </li>
+                                <li *ngIf="!model.accountId">
+                                    {{l("AccountIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !paymentMethodFrom.value.name && isSubmitted }">
+                        <label for="name" class="form-control-label">
+                            {{l("Name")}}<i class="required">*</i>
+                        </label>
+                  
+                        <payment-method-base-combo [(selectedPaymentMethod)] = "model.paymentMethodBase.id"
+                                                   [name]="paymentMethodCombo">
+
+                        </payment-method-base-combo>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="form-group"
+                         [ngClass]="{ 'has-danger': !model.accountId && isSubmitted }">
+                        <label for="name" class="form-control-label">
+                            {{l("Account")}}<i class="required">*</i>
+                        </label>
+                        <chart-account-combo [(selectedChartOfAccount)]="model.accountId"
+                                             [isValidate]="!model.accountId && isSubmitted"
+                                             #chartOfAccount
+                                             [(chartOfAccountObj)]="chartOfAccountObj"
+                                             (updateAccountId)="getAccountId($event)"></chart-account-combo>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="name" class="form-control-label">
+                            {{l("Sharing")}}<i class="required">*</i>
+                        </label>
+                        <div class="m-radio-inline margin-bottom-15">
+                            <label class="m-radio m-radio--solid">
+                                <input type="radio"
+                                       name="viewType"
+                                       [value]="1"
+                                       [(ngModel)]="model.member">
+                                {{l("All")}}
+                                <span></span>
+                            </label>
+                            <label class="m-radio m-radio--solid">
+                                <input type="radio"
+                                       [value]="2"
+                                       name="viewType"
+                                       [(ngModel)]="model.member">
+                                {{l("Group")}}
+                                <span></span>
+                            </label>
+                        </div>
+                        <div *ngIf="model.member == 2">
+                            <div class="item-back-ground">
+                                <div class="form-group m-form__group row col-md-12">
+                                    <div class="col-md-6 form-group">
+                                        <user-group-combo [(selectedUserGroup)]="userGroup" [isOnlyLocation]="true" (selectedUserGroupChange)="selectedMember($event)"></user-group-combo>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-primary btn-sm" (click)="addUserGroups()">
+                                                <i class="icon-plus"></i>
+                                                {{l('AddMember')}}
+                                            </button>
+                                            <button type="button" class="btn btn-danger btn-sm" (click)="deleteAllUserGroups()">
+                                                <i class="icon-trash"></i>
+                                                {{l('ClearAllMember')}}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p-table [scrollable]="true"
+                                     [scrollHeight]="'350px'"
+                                     [value]="model.userGroups">
+                                <ng-template pTemplate="colgroup" let-columns>
+                                    <colgroup>
+                                        <col width="7%" />
+                                        <col width="70%" />
+                                        <col width="8%" />
+                                    </colgroup>
+                                </ng-template>
+                                <ng-template pTemplate="header" let-columns>
+                                    <tr>
+                                        <th width="7%">
+                                            {{l("No")}}
+                                        </th>
+                                        <th width="70%">
+                                            {{l("GroupName")}}
+                                        </th>
+                                        <th width="8%">
+
+                                        </th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body"
+                                             let-rowData
+                                             let-columns="columns"
+                                             let-rowIndex="rowIndex">
+                                    <tr>
+                                        <td>
+                                            {{rowIndex + 1}}
+                                        </td>
+                                        <td>
+                                            {{rowData.userGroupName}}
+                                        </td>
+                                        <td>
+                                            <a href="javascript:;" [title]="l('Delete')" (click)="removeUserGroup(rowIndex)">
+                                                <i class="icon-trash red"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage">
+                                    <tr>
+                                        <td class="text-center" [attr.colspan]="3">
+                                            {{l("NoData")}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(paymentMethodFrom, false)"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,269 @@
+<div [@routerTransition]>
+    <div class="margin-top-15 margin-bottom-15"> </div>
+    <div class="m-portlet">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption portlet-custom-header">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text m--font-brand">
+                        <span>{{l('ItemProperties')}}</span>
+                    </h3>
+                </div>
+                <div class="margin-top-button-list">
+                    <div class="btn-group dropdown" dropdown
+                        *ngIf="canCreate || canExportProperty || canImportprperty || canViewItem">
+                        <button dropdownToggle class="dropdown-toggle btn btn-primary">
+                            <i class="fa fa-cog"></i><span class="caret"></span>
+                            {{l("ItemProperty")}}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right" *dropdownMenu>
+                            <li *ngIf="canCreate">
+                                <a (click)="createNewItem()" href="javascript:;">
+                                    <i class="icon-plus"></i>
+                                    {{l('CreateProperty')}}
+                                </a>
+                            </li>
+                            <li *ngIf="canExportProperty">
+                                <a (click)="exportExcelProperty()" href="javascript:;">
+                                    <i class="icon-file-excel-o"></i>
+                                    {{l("ExportExcelProperty")}}
+                                </a>
+                            </li>
+                            <li *ngIf="canImportprperty">
+                                <a (click)="importExcelProperty()" href="javascript:;">
+                                    <i class="icon-file-pdf-o"></i>
+                                    {{l("ImportExcelProperty")}}
+                                </a>
+                            </li>
+
+                            <li *ngIf="canImportprperty">
+                                <a (click)="importExcelUpdateProperty()" href="javascript:;">
+                                    <i class="icon-file-pdf-o"></i>
+                                    {{l("ImportExcelUpdateProperty")}}
+                                </a>
+                            </li>
+
+
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="m-portlet__body">
+            <!-- BEGIN PORTLET-->
+            <div class="row">
+                <div class="margin-bottom-20 col-md-4">
+                    <h5>{{l('Property')}}</h5>
+                    <div class="margin-bottom-10 input-group">
+                        <input class="form-control" type="text" name="filter" [(ngModel)]="filterProperty"
+                            [placeholder]="l('Search')">
+                        <div class="input-group-append">
+                            <span class="input-group-text cursor-pointer" [title]="l('Search')"
+                                (click)="filterSubmit()">
+                                <i class="icon-refresh"></i>
+                            </span>
+                        </div>
+                    </div>
+                    <hr />
+                    <div *ngIf="!properties || properties.length ===0" class="property-box" [busyIf]="propertyLoading">
+                        {{l('NoData')}}
+                    </div>
+                    <div [busyIf]="propertyLoading">
+                        <div class="property-box" *ngFor="let x of properties; let i=index"
+                            [ngClass]="{'property-box-active': i === selected}">
+                            <div (click)="getValue(x, i)" class="cursor-pointer">
+                                <span style="padding-right: 5px;">{{x.name}}</span>
+                                <span *ngIf="!x.isActive" class="m-badge m-badge--success m-badge--wide void">{{l('Inactive')}}</span>
+                            </div>
+
+                            <div class="btn-group dropdown pull-right" dropdown>
+                                <button dropdownToggle style="margin-top: -26px !important;"
+                                    class="dropdown-toggle btn btn-primary btn-sm m-btn m-btn--custom">
+                                    <i class="flaticon-cogwheel"></i><span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu" *dropdownMenu>
+                                    <li>
+                                        <a (click)="edit(x)" href="javascript:;">
+                                            <i class="icon-note"></i>
+                                            {{l('EditThisProperty')}}
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a (click)="disable(x, i)" href="javascript:;" *ngIf="x.isActive">
+                                            <i class="icon-ban"></i>
+                                            {{l('DisableThisProperty')}}
+                                        </a>
+                                        <a (click)="enable(x, i)" href="javascript:;" *ngIf="!x.isActive">
+                                            <i class="icon-ban"></i>
+                                            {{l('EnableThisProperty')}}
+                                        </a>
+                                    </li>
+                                    <li *ngIf="!x.isStatic">
+                                        <a (click)="delete(x, i)" href="javascript:;">
+                                            <i class="icon-trash"></i>
+                                            {{l('DeleteThisProperty')}}
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8" [busyIf]="valueLoading">
+                    <h5>{{l('PropertyValue')}}</h5>
+                    <div class="margin-bottom-10 input-group">
+                        <input class="form-control" type="text" name="filter" [(ngModel)]="filterPropertyValue"
+                            [placeholder]="l('Search')">
+                        <div class="input-group-append">
+                            <span class="input-group-text cursor-pointer" [title]="l('Search')"
+                                (click)="filterSubmitPropertyValue()">
+                                <i class="icon-refresh"></i>
+                            </span>
+                        </div>
+                        <div class="input-group-append">
+                            <button class="btn btn-primary" [title]="l('Add')" (click)="addValue()">
+                                <i class="icon-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <hr />
+                    <div class="primeng-datatable-container margin-bottom-20" *ngIf="!valueLoading">
+                        <p-table [value]="values" [scrollable]="true" scrollHeight="500px">
+                            <ng-template pTemplate="colgroup" let-columns>
+                                <colgroup>
+                                    <col>
+                                    <col width="120">
+                                    <col width="120" *ngIf="property.isUnit">
+                                    <col width="40" *ngIf="property.isUnit">
+                                    <col width="150" *ngIf="property.isUnit">
+                                    <col width="80" *ngIf="property.isUnit">
+                                    <col width="80">
+                                    <col width="60">
+                                </colgroup>
+                            </ng-template>
+                            <ng-template pTemplate="header" let-columns>
+                                <tr>
+                                    <th>
+                                        {{l('Name')}}
+                                    </th>
+                                    <th>
+                                        {{l('Code')}}
+                                    </th>
+                                    <th *ngIf="property.isUnit">
+                                        <span>
+                                            {{l('NetWeight')}}
+                                        </span>
+                                    </th>
+                                    <th *ngIf="property.isUnit" colspan="2">
+                                        <span>
+                                            {{l('BaseUnit')}}
+                                        </span>
+                                    </th>
+                                    <th *ngIf="property.isUnit">
+                                        <span>
+                                            {{l('Factor')}}
+                                        </span>
+                                    </th>
+                                    <th>{{l("Default")}}</th>
+                                    <th></th>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="body" let-rowIndex="rowIndex" let-rowData let-columns="columns">
+                                <tr>
+                                    <td>
+                                        <span *ngIf="!rowData.default">
+                                            {{rowData.value}}
+                                        </span>
+                                        <input type="text" class="form-control" [placeholder]="l('EnterPropertyValue')"
+                                               [(ngModel)]="rowData.value" *ngIf="rowData.default" />
+                                    </td>
+                                    <td>
+                                        <span *ngIf="!rowData.default">{{rowData.code}}</span>
+                                        <input type="text" class="form-control" [placeholder]="l('EnterPropertyCode')"
+                                               [(ngModel)]="rowData.code" *ngIf="rowData.default" />
+                                    </td>
+                                    <td *ngIf="property.isUnit">
+                                        <div>
+                                            <span *ngIf="!rowData.default">
+                                                {{rowData.netWeight | number}}
+                                            </span>
+                                            <input mask="comma_separator" type="text" class="form-control"
+                                                   [placeholder]="l('NetWeight')" [(ngModel)]="rowData.netWeight"
+                                                   *ngIf="rowData.default" />
+                                        </div>
+                                    </td>
+
+                                    <td *ngIf="property.isUnit">
+                                        <input type="checkbox" class="md-check" [(ngModel)]="rowData.isBaseUnit"
+                                               [disabled]="!rowData.default">
+                                    </td>
+                                    <td *ngIf="property.isUnit">
+                                        <div *ngIf="!rowData.isBaseUnit">
+                                            <span *ngIf="!rowData.default">
+                                                {{rowData.baseUnitName}}
+                                            </span>
+                                            <base-unit-combo [(selected)]="rowData.baseUnitId"
+                                                             *ngIf="rowData.default"
+                                                             name="base_unit_{{i}}">
+                                            </base-unit-combo>
+                                        </div>
+                                    </td>
+                                    <td *ngIf="property.isUnit">
+                                        <div *ngIf="!rowData.isBaseUnit">
+                                            <span *ngIf="!rowData.default">
+                                                {{rowData.factor}}
+                                            </span>
+                                            <input mask="comma_separator" type="text" class="form-control"
+                                                   [placeholder]="l('Factor')" [(ngModel)]="rowData.factor"
+                                                   *ngIf="rowData.default" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <input type="checkbox" class="md-check" [(ngModel)]="rowData.isDefault"
+                                               [disabled]="!rowData.default">
+                                    </td>
+                                    <td>
+                                        <div *ngIf="rowData.isEdit">
+                                            <a class="fa fa-floppy-o" href="javascript:;" *ngIf="rowData.value"
+                                               (click)="saveValue(rowData, rowIndex)"></a>
+                                            <a class="icon-close red" href="javascript:;"
+                                               (click)="close(rowData, rowIndex)"></a>
+                                        </div>
+                                        <div *ngIf="!rowData.default">
+                                            <a class="icon-note" href="javascript:;"
+                                               (click)="rowData.isEdit = true;rowData.default = true; rowData.temp = rowData.value;"></a>
+                                            <a class="icon-trash red" href="javascript:;"
+                                               (click)="deleteValue(rowData, rowIndex)" *ngIf="values.length > 0"></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr *ngIf="rowIndex == values.length - 1 && totalCount > values.length">
+                                    <td [colSpan]="5" style="text-align:center">
+                                        <button (click)="loadMore()" class="btn btn-default">
+                                            <i class="icon-refresh"></i>
+                                            {{l('LoadMoreResults')}}
+                                        </button>
+                                    </td>
+                                </tr>
+                            </ng-template>
+                            <ng-template pTemplate="emptymessage" let-columns>
+                                <tr class="tr-color">
+                                    <td style="text-align:center" colspan="4">
+                                        {{l("NoData")}}
+                                    </td>
+                                </tr>
+                            </ng-template>
+                        </p-table>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<confirm-popup #confirmPopup (onSubmit)="confirm()"></confirm-popup>
+<confirm-popup #confirmPopupValue (onSubmit)="confirmValue()"></confirm-popup>
+<createItemProperiesModal #createModal (modalSave)="getLists()"></createItemProperiesModal>
+<editItemProperiesModal #editModal (modalSave)="getLists()"></editItemProperiesModal>
+<import-excel-property-modal #uploadModalProperty (modalSave)="getLists()"></import-excel-property-modal>
+<import-excel-property-update-modal #uploadModalUpdateProperty
+    (modalSave)="getLists()"></import-excel-property-update-modal>

@@ -1,0 +1,84 @@
+<div [ngClass]="{'m-grid m-grid--hor m-grid--root m-page': !useFullWidthLayout(), 'm-content': useFullWidthLayout() }"
+    [style.text-align]="useFullWidthLayout() ? 'center' : 'left'">
+    <div [ngClass]="{'m-grid__item m-grid__item--fluid m-grid m-grid--ver-desktop m-grid--desktop m-grid--tablet-and-mobile m-grid--hor-tablet-and-mobile m-login m-login--1 m-login--singin': !useFullWidthLayout(), 'row':useFullWidthLayout()}"
+        id="m_login">
+        <div *ngIf="!useFullWidthLayout()"
+            class="m-grid__item m-grid__item--fluid m-grid m-grid--center m-grid--hor m-grid__item--order-tablet-and-mobile-1 m-grid-item--center"
+            style="background-color: #5867dd; background-image: url('./assets/images/loginbg.png'); background-size: 100% 100%; background-attachment: local;">
+            <div class="m-grid__item m-grid__item--middle">
+                <img src="./assets/images/login.png" style="width: 100%;height: auto;" />
+            </div>
+        </div>
+
+        <form #accountForm="ngForm" method="post" novalidate (ngSubmit)="saveSubDomain()">
+            <div
+            [ngClass]="{'m-grid__item m-grid__item--order-tablet-and-mobile-2 m-login__aside': !useFullWidthLayout(), 'col-md-12': useFullWidthLayout()}">
+            <div [ngClass]="{'m-stack m-stack--hor m-stack--desktop': !useFullWidthLayout()}">
+                <div [ngClass]="{'m-stack__item m-stack__item--fluid': !useFullWidthLayout()}">
+                    <div class="m-login__wrapper">
+                        <div class="m-login__logo">
+                            <a (click)="goToHome()">
+                                <!--<img *ngIf="!appSession.tenant || !appSession.tenant.logoId" [src]="appRootUrl() + 'assets/common/images/zobookk.svg'" alt="logo" style="max-width: 200px;" />
+                                <img *ngIf="appSession.tenant && appSession.tenant.logoId" [src]="remoteServiceBaseUrl + '/TenantCustomization/GetTenantLogo?skin=light&tenantId=' + appSession.tenant.id + '&id=' + appSession.tenant.logoId" alt="logo" width="139" height="35" />-->
+                                <img [src]="appRootUrl() + 'assets/common/images/' + 'zobookk1.svg'"
+                                    alt="logo" style="max-width: 200px;" />
+                            </a>
+                        </div>
+                        <div class="tenant-change-box flex justify-content-center">
+                            <div style="width: 200px;" class="flex justify-content-end">
+                                <span *ngIf="isMultiTenancyEnabled && isHaveSubDomain">
+                                    <span *ngIf="tenancyName" title="{{name}}"><strong>{{tenancyName}}</strong></span>
+                                    (<a href="javascript:;" (click)="showTenantChange()">{{l("Change")}}</a>)
+                                    <tenantChangeModal #tenantChangeModal></tenantChangeModal>
+                                </span>
+                                <!-- old code -->
+                                <!-- <tenant-change></tenant-change> -->
+                            </div>
+                        </div>
+                        <div *ngIf="isHaveSubDomain">
+                            <router-outlet></router-outlet>
+                        </div>
+
+                        <div class="ui-g-12 ui-md-12" *ngIf="!isHaveSubDomain">
+                            <div class="m-login__signin">
+                                <div class="m-login__head">
+                                    <h3 class="m-login__title my-4">
+                                        {{l("LogIn")}}
+                                    </h3>
+                                </div>
+                            </div>
+                            <div class="form-group m-form__group">
+                                <label for="name" class="form-control-label">
+                                    {{l("CompanySubdomain")}}
+                                </label>
+                                <div class="m-input-icon m-input-icon--left">
+                                    <div class="input-group m-input-group">    
+                                        <input style="border-top-left-radius: 20px;border-bottom-left-radius: 20px;" autoFocus #tenancyNameInput type="text" placeholder="Sub domain name" name="TenancyName" class="form-control" [ngClass]="{'edited':tenancyName}" [(ngModel)]="tenancyName" maxlength="64">
+                                        <div class="input-group-prepend"><span style="border-top-right-radius: 20px;border-bottom-right-radius: 20px;"  class="input-group-text">zobookk.com</span></div>
+                                    </div> 
+                                    <span class="m-input-icon__icon m-input-icon__icon--left" style="font-size:1.3em; z-index:100;">
+                                        <span><i class="icon-globe2"></i></span>
+                                    </span>                                                                                                       
+                                </div>      
+                            </div>
+                            <div class="m-login__form-action">
+                                <button type="submit" class="btn border-round-3"
+                                    style="background-color: transparent !important; width: 100%; width: 100%;color: blue !important; margin-top: 10px; border-color: blue !important;">{{l("LogIn")}}</button>
+                                <div style="text-align :center; width: 100%" class="my-2" *ngIf="signUpEnable">{{l("Or")}}</div>
+                                <button *ngIf="signUpEnable" type="button" class="btn btn-primary border-round-3" (click)="gotoSignUpPage();"
+                                    style="width: 100%;">{{l("SignUp")}}</button>
+                            </div>
+                         
+                        </div>
+                    </div>
+                    <div>
+                        <language-switch></language-switch>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </form>
+      
+
+    </div>
+</div>

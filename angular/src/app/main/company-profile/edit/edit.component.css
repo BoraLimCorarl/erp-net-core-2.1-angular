@@ -1,0 +1,66 @@
+.c_border {
+    border: 1px solid #ebedf2 !important;
+}
+.margin-top-20px {
+    height: 50px;
+    padding-top: 20px;
+}
+.height-55px {
+    height : auto;
+    padding-top: 3px;
+}
+.margin-top-10px{
+    margin-top: 10px;
+}
+.height-36px {
+    height: 36px;
+    
+}
+.margin-left-right-5px {
+    margin-left: 5px;
+    margin-right: 5px
+}
+.width-150px {
+    width: auto;
+}
+.width-20px {
+    width: 20px;
+}
+.width-30px {
+    width: 36px;
+}
+.height-20px {
+    height: 20px;
+}
+.padding0{
+
+    padding-left: 0px !important;
+    padding-right: 0px !important;
+}
+.inputfile {
+    width: 0.1px;
+    height: 0.1px;
+    opacity: 0;
+    overflow: hidden;
+    position: absolute;
+    z-index: -1;
+}
+
+.inputfile + label {
+    /*font-size: 1.25em;
+    font-weight: 700;
+    background: linear-gradient(top, #f9f9f9, #e3e3e3);
+    border: 1px solid #999 !important;*/
+    color: white;
+    display: inline-block;
+    cursor: pointer;
+    padding: 3px 15px;
+    border-radius: 3px;
+    background-color: #5867dd;
+    border-color: #5867dd;
+}
+
+.inputfile:focus + label,
+.inputfile + label:hover {
+    background-color: rgb(56, 74, 215);
+}

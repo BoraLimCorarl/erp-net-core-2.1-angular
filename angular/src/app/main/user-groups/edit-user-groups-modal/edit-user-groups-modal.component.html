@@ -1,0 +1,102 @@
+<div bsModal #editUserGroupModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editUserGroupModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form #userGroup="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'EditUserGroup'" (cancel)="close(userGroup)"></header-modal>
+                <div class="col-md-12">
+                    <div *ngIf="isSubmitted">
+                        <div class="alert alert-danger margin-top-15" *ngIf="!userGroup.valid">
+                            <h4 class="block">
+                                <strong>
+                                    {{l("CreateNewUserGroup")}}
+                                    {{l("Error")}}
+                                </strong>
+                            </h4>
+                            <ul>
+                                <li *ngIf="!model.name">
+                                    {{l("NameIsRequired")}}
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group" [ngClass]="{ 'has-danger': !model.name && isSubmitted }">
+                        <label for="name" class="form-control-label">
+                            {{l("Name")}}<i class="required">*</i>
+                        </label>
+                        <input #nameInput class="form-control"
+                               type="text"
+                               name="Name"
+                               [required]="!disableLocation"
+                               [readonly]="disableLocation"
+                               [(ngModel)]="model.name"
+                               [placeholder]="l('EnterName')">
+                    </div>
+                </div>
+                <label for="name" class="form-control-label col-md-2">
+                    {{l("Member")}}
+                </label>
+                <div class="col-md-12">
+                    <div class="item-back-ground">
+                        <div class="form-group m-form__group row col-md-12">
+                            <div class="col-md-6 form-group">
+                                <member-combo (selectedMemberChange)="selectedMember($event)"></member-combo>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="btn-group">
+                                    <button class="btn btn-primary btn-sm" (click)="addMember()">
+                                        <i class="icon-plus"></i>
+                                        {{l('AddMember')}}
+                                    </button>
+                                    <button class="btn btn-danger btn-sm" (click)="deleteAllItem()">
+                                        <i class="icon-trash"></i>
+                                        {{l('ClearAllMember')}}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-warning" *ngIf="!model.userGroupMemberDetails || model.userGroupMemberDetails.length == 0">
+                        <span>{{l("NoData")}}</span>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div *ngFor="let v of model.userGroupMemberDetails; trackBy:trackByFn;let i = index; let first = first;"
+                             class="form-group m-form__group row padding-bottom-0">
+                            <div class="no-padding-rigth col-md-11">
+                                <div class="form-group">
+                                    <label *ngIf="first" class="m--hidden-mobile">
+                                        {{l('Member')}}
+                                    </label>
+                                    <label class="m--visible-mobile">
+                                        {{l('Member')}}
+                                    </label>
+                                    <input type="text" disabled class="form-control" [value]="v.member?.userName" name="userName_{{i}}" />
+                                </div>
+                            </div>
+                            <div class="no-padding-rigth col-md-1" [ngStyle]="{'padding-top': first ? '30px' : '5px'}">
+                                <a href="javascript:;" (click)="deleteItem(i)">
+                                    <i class="icon-trash red"></i>
+                                </a>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="clearfix"></div>
+                <footer-modal [saving]="saving"
+                              [isUpdate]="true"
+                              (saveClose)="onSubmit(userGroup, false)">
+                </footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

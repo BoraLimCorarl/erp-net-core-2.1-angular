@@ -1,0 +1,93 @@
+<div [busyIf]="loading || saving">
+    <div class="modal-header">
+        <h4 class="modal-title">
+            <span>{{l("ViewDetial") + " " + l("PromotionCampain")}}</span>
+        </h4>
+        <button type="button" class="close" (click)="close()" [attr.aria-label]="l('Close')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+
+    <div class="modal-body">
+
+        <form #createForm="ngForm" autocomplete="off" class="form form-validation m-form m-form--state" role="form"
+              novalidate>
+            <div class="row">
+                <div class="col-md-4">{{l("Name")}}</div>
+                <div class="col-md-8"> : {{model.name}} </div>
+
+                <div class="col-md-4">{{l("Type")}}</div>
+                <div class="col-md-8"> : {{l(model.campaignTypeName)}} </div>
+
+                <div class="col-md-4">{{l("StartDate")}}</div>
+                <div class="col-md-8"> : {{model.startDate | date: formatDate}} </div>
+
+                <div class="col-md-4">{{l("EndDate")}}</div>
+                <div class="col-md-8"> : <span *ngIf="model.neverEnd">{{l('Never')}}</span> <span *ngIf="!model.neverEnd">{{model.endDate | date: formatDate}}</span>  </div>
+
+                <div class="col-md-4">{{l("Description")}}</div>
+                <div class="col-md-8"> : {{model.description}} </div>
+
+                <div class="col-md-4">{{l("IsRenewable")}}</div>
+                <div class="col-md-8">
+                    : <input type="checkbox"
+                             disabled
+                             id="isRenewable"
+                             class="md-check"
+                             [(ngModel)]="model.isRenewable"
+                             name="isRenewable">
+
+                </div>
+
+                <div class="col-md-4">{{l("IsEligibleWithOther", l("Promotion"))}}</div>
+                <div class="col-md-8">
+                    : <input type="checkbox"
+                             disabled
+                             id="isEligibleWithOther"
+                             class="md-check"
+                             [(ngModel)]="model.isEligibleWithOther"
+                             name="isEligibleWithOther">
+
+                </div>
+
+                <div class="col-md-4">{{l("SpecificPackage")}}</div>
+                <div class="col-md-8">
+                    : <input type="checkbox"
+                             disabled
+                             id="isSpecificPackage"
+                             class="md-check"
+                             [(ngModel)]="model.isSpecificPackage"
+                             name="isSpecificPackage">
+
+                </div>
+
+                <ng-container *ngIf="!model.isSpecificPackage">
+                    <div class="col-md-4">{{l("Promotion")}}</div>
+                    <div class="col-md-8"> : {{model.promotionName}} </div>
+                </ng-container>
+                <ng-container *ngIf="model.isSpecificPackage">
+                    <div class="col-md-4">{{l("Package")}}</div>
+                    <div class="col-md-8"> : {{model.packageName}} </div>
+                </ng-container>
+
+                <div class="col-md-12 margin-top-15">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th> {{l('Edition')}} </th>
+                                <th> {{l('Promotion')}} </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let v of packageItems;">
+                                <td>{{v.editionName}}</td>
+                                <td> {{v.promotionName}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+
+</div>

@@ -1,0 +1,43 @@
+<div bsModal #createModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="createModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form #settingForm="ngForm"
+                  autocomplete="off"
+                  class="form form-validation m-form m-form--state"
+                  role="form"
+                  novalidate
+                  *ngIf="active">
+                <header-modal [title]="'Setting'" (cancel)="close(settingForm)"></header-modal>
+
+                <div class="m-content">
+                    <div class="m-radio-inline">
+                        <label class="m-checkbox m-checkbox--solid">
+                            <input type="checkbox"
+                                   name="referenceSameAsGoodsMovement"
+                                   [(ngModel)]="model.referenceSameAsGoodsMovement">
+                            {{l("ReferenceSameAsGoodsMovement")}}
+                            <span></span>
+                        </label>
+                    </div>
+
+                    <div class="m-radio-inline" *ngIf="model.settingType==2">
+                        <label class="m-checkbox m-checkbox--solid">
+                            <input type="checkbox"
+                                   name="turnOffStockValidationForImportExcel"
+                                   [(ngModel)]="model.turnOffStockValidationForImportExcel">
+                            {{l("TurnOffStockValidationForImportExcel")}}
+                            <span></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="clearfix"></div>
+                <footer-modal (saveClose)="onSubmit(settingForm, false, $event)"
+                              [saving]="saving"
+                              [isUpdate]="true"></footer-modal>
+            </form>
+        </div>
+    </div>
+</div>

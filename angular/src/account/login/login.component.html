@@ -1,0 +1,94 @@
+<div class="m-login__signin" [@routerTransition]>
+    <div class="m-login__head">
+        <h3 class="m-login__title">
+            {{l("LogIn")}}
+        </h3>
+    </div>
+    <form #loginForm="ngForm" method="post" novalidate (ngSubmit)="login()">
+        <div class="form-group m-form__group">
+            <label for="name" class="form-control-label">
+                {{l("UserNameOrEmail")}}
+            </label>
+            <div class="m-input-icon m-input-icon--left">
+                <input #userNameOrEmailAddressInput="ngModel" [(ngModel)]="loginService.authenticateModel.userNameOrEmailAddress" class="form-control m-input border-round-3 bg-input" type="text" autocomplete="off" placeholder="{{l('UserNameOrEmail')}} *" name="userNameOrEmailAddress" required />
+                <span class="m-input-icon__icon m-input-icon__icon--left">
+                    <span><i class="flaticon-email"></i></span>
+                </span>
+            </div>
+            <!-- <validation-messages [formCtrl]="userNameOrEmailAddressInput"></validation-messages> -->
+            <span style="color: #f4516c; font-size: 10px;" *ngIf="userNameOrEmailAddressInput !=undefined && userNameOrEmailAddressInput.invalid && (userNameOrEmailAddressInput.dirty || userNameOrEmailAddressInput.touched)">{{l("UserNameOrEmailIsRequired")}}</span> 
+        </div>
+        <div class="form-group m-form__group">
+            <label for="name" class="form-control-label">
+                {{l("Password")}}
+            </label>
+            <div class="m-input-icon m-input-icon--left">
+                <input #passwordInput="ngModel" [(ngModel)]="loginService.authenticateModel.password" class="form-control m-input border-round-3 bg-input" type="password" autocomplete="off" placeholder="{{l('Password')}} *" name="password" required maxlength="32" />
+                <span class="m-input-icon__icon m-input-icon__icon--left">
+                    <span><i class="flaticon-lock"></i></span>
+                </span>
+            </div>
+            <span style="color: #f4516c; font-size: 10px;" *ngIf="passwordInput !=undefined && passwordInput.invalid && (passwordInput.dirty || passwordInput.touched)">{{l("PasswordIsRequired")}}</span> 
+            <!-- <validation-messages [formCtrl]="passwordInput"></validation-messages>     -->
+        </div>
+        <div class="col m--align-right">
+            <a routerLink="/account/forgot-password" id="forget-password" class="m-link forget-password">{{l("ForgotPassword")}}</a>
+        </div>
+        <!--<div class="form-group m-form__group">
+            <input #userNameOrEmailAddressInput="ngModel" [(ngModel)]="loginService.authenticateModel.userNameOrEmailAddress" autoFocus class="form-control m-input" type="text" autocomplete="off" placeholder="{{l('UserNameOrEmail')}} *" name="userNameOrEmailAddress" required />
+            <validation-messages [formCtrl]="userNameOrEmailAddressInput"></validation-messages>
+        </div>
+
+        <div class="form-group m-form__group">
+            <input #passwordInput="ngModel" [(ngModel)]="loginService.authenticateModel.password" class="form-control m-input" type="password" autocomplete="off" placeholder="{{l('Password')}} *" name="password" required maxlength="32" />
+            <validation-messages [formCtrl]="passwordInput"></validation-messages>
+        </div>-->
+
+        <div class="m-login__form-action">
+            <button type="submit" class="btn border-round-3" style="background-color: transparent !important; width: 100%; width: 100%;color: blue !important; margin-top: 10px; border-color: blue !important;" [disabled]="!loginForm.form.valid">{{l("LogIn")}}</button>
+
+            <ng-container *ngIf="signUpEnable" >
+                <div style="text-align :center; width: 100%" class="my-2">{{l("Or")}}</div>
+                <button type="button" class="btn btn-primary border-round-3" style="width: 100%;" (click)="gotoSignUpPage();">{{l("SignUp")}}</button>
+            </ng-container>
+        </div>
+        <br />
+        <div class="row m-login__form-sub">
+            <div class="col m--align-left">
+                <label class="m-checkbox m-checkbox--primary">
+                    <input class="form-control" [(ngModel)]="loginService.rememberMe" type="checkbox" name="rememberMe" value="true" />{{l("RememberMe")}}
+                    <span></span>
+                </label>
+            </div>          
+        </div>
+    </form>
+
+    <div class="login-options" *ngIf="(multiTenancySideIsTeanant || !isMultiTenancyEnabled) && loginService.externalLoginProviders.length > 0">
+        <h4>{{l("LoginWith")}}</h4>
+        <ul class="social-icons">
+            <li *ngFor="let provider of loginService.externalLoginProviders">
+                <a class="social-login-icon social-icon-color {{provider.icon}}"
+                   (click)="externalLogin(provider)"
+                   title="{{provider.name}}"></a>
+            </li>
+        </ul>
+    </div>   
+    <!-- <div class="m-stack__item m-stack__item--center">
+        <div class="m-login__account">
+            <span *ngIf="isSelfRegistrationAllowed">
+                <a routerLink="/account/register" id="register-btn" class="m-link m-link--primary m-login__account-link">{{l("CreateAnAccount")}}</a>
+                <span class="pipe-divider"> | </span>
+            </span>
+            <span *ngIf="!multiTenancySideIsTeanant && isTenantSelfRegistrationAllowed">
+                <a routerLink="/account/select-edition" id="register-btn" class="m-link m-link--primary m-login__account-link">{{l("NewTenant")}}</a>
+                <span class="pipe-divider"> | </span>
+            </span>
+            <a routerLink="/account/email-activation" id="email-activation-btn" class="m-link m-link--primary m-login__account-link">{{l("EmailActivation")}}</a>
+        </div>
+    </div> -->
+
+    <div *ngIf="useCaptcha" class="form-group mt-2 captcha-container">
+        <re-captcha #recaptchaRef size="invisible" (resolved)="$event && captchaResolved($event)" [siteKey]="recaptchaSiteKey"></re-captcha>      
+    </div>
+
+</div>

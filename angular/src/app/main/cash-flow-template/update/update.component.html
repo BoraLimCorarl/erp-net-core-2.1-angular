@@ -1,0 +1,346 @@
+<div [@routerTransition] class="m-content">
+
+    <div class="custom-tap">
+        <span class="corarl-tap"
+              [ngClass]="{'tap-active' : activeTap == 'template'}"
+              (click)="tabClick('template')">
+            {{l('Template')}}
+        </span>
+        <span class="corarl-tap"
+              [ngClass]="[activeTap == 'accounts' ? 'tap-active' : '']"
+              (click)="tabClick('accounts')">
+            {{l('Accounts')}}
+        </span>
+
+
+    </div>
+    <div [ngSwitch]="activeTap">
+        <form #crateForm="ngForm"
+              autocomplete="off"
+              class="form form-validation m-form m-form--state"
+              role="form"
+              novalidate
+              (ngSubmit)="onSubmit(crateForm)">
+
+            <div *ngSwitchCase="'template'" [busyIf]="saving || loading">
+                <div class="m-portlet m-portlet--mobile">
+                    <div class="m-portlet__head">
+                        <div class="m-portlet__head-caption portlet-custom-header">
+                            <h5 class="m-portlet__head-text m--font-brand">
+                                {{l('TemplateInfo')}}
+                            </h5>
+                        </div>
+                        <div class="margin-top-20">
+
+                        </div>
+                    </div>
+                    <div class="m-portlet__body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group m-form__group" [ngClass]="{ 'has-danger': !crateForm.value.name && isSubmitted }">
+                                    <label for="name" class="control-label">
+                                        {{l("TemplateName")}}<i class="required">*</i>
+                                    </label>
+                                    <input class="form-control"
+                                           type="text"
+                                           name="name"
+                                           [(ngModel)]="model.name"
+                                           required
+                                           [placeholder]="l('EnterName')">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group m-form__group">
+                                    <label for="name" class="control-label">
+                                        {{l("Category")}}<i class="required">*</i>
+                                    </label>
+                                    <div class="flex gap-2">
+                                        <app-select-cash-flow-category [isMultiple]="true"
+                                                                       [(selectedModel)]="selectedCategories"
+                                                                       (selectedObjChange)="onCategoryObjChange($event)"
+                                                                       #selectCategory
+                                                                       class="flex-grow-1">
+                                        </app-select-cash-flow-category>
+                                        <button type="button" class="btn btn-primary btn-sm" (click)="showAddCategory()">
+                                            <i class="icon-search"></i>
+                                        </button>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="sortOrder" class="control-label">
+                                        &nbsp;
+                                    </label>
+                                    <div class="same-as">
+                                        <label style="width:100%" class="m-checkbox">
+                                            <input type="checkbox" id="splitCashInAndCashOutFlow" class="md-check"
+                                                   [(ngModel)]="model.splitCashInAndCashOutFlow"
+                                                   name="splitCashInAndOutFlow">
+                                            <span></span>
+                                            {{l('SplitCashInAndCashOutFlow')}}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="m-portlet__head">
+                        <div class="m-portlet__head-caption portlet-custom-header">
+                            <h5 class="m-portlet__head-text m--font-brand">
+                                {{l('TemplatePreview')}}
+                            </h5>
+                        </div>
+                        <div class="margin-top-20">
+
+                        </div>
+                    </div>
+
+                    <div class="m-portlet__body">
+                        <div class="form-group m-form__group">
+                            <table>
+
+                                <ng-container *ngIf="model.splitCashInAndCashOutFlow">
+                                    <tr>
+                                        <th>Cash Inflow</th>
+                                        <th></th>
+                                    </tr>
+                                    <ng-container *ngFor="let c of cashInOutCategories; let i = index;">
+                                        <tr>
+                                            <th><div class="indent">Cash inflow from {{c.name}} ​<span class="m-badge m-badge--success m-badge--wide">{{countItems(c)}}</span></div> </th>
+                                            <th></th>
+                                        </tr>
+                                        <tr>
+                                            <td><div class="indent-2">{{displayAccount}}</div> </td>
+                                            <td class="text-right">$00.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td><div class="indent-2">{{displayAccount}}</div> </td>
+                                            <td class="text-right">$00.00</td>
+                                        </tr>
+                                        <tr>
+                                            <th><div class="indent">Total cash inflow from {{c.name}} </div> </th>
+                                            <th class="text-right">$0.00</th>
+                                        </tr>
+                                    </ng-container>
+                                    <tr>
+                                        <th>Total Cash Inflow</th>
+                                        <th class="text-right">$0.00</th>
+                                    </tr>
+                                    <tr>
+                                        <th>Cash Outflow</th>
+                                        <th></th>
+                                    </tr>
+
+                                    <ng-container *ngFor="let c of cashInOutCategories; let i = index;">
+                                        <tr>
+                                            <th><div class="indent">Cash outflow from {{c.name}} <span class="m-badge m-badge--success m-badge--wide">{{countItems(c)}}</span></div> </th>
+                                            <th></th>
+                                        </tr>
+                                        <tr>
+                                            <td><div class="indent-2">{{displayAccount}}</div> </td>
+                                            <td class="text-right">$00.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td><div class="indent-2">{{displayAccount}}</div> </td>
+                                            <td class="text-right">$00.00</td>
+                                        </tr>
+                                        <tr>
+                                            <th><div class="indent"> Total cash outflow from {{c.name}}</div></th>
+                                            <th class="text-right">$0.00</th>
+                                        </tr>
+                                    </ng-container>
+                                    <tr>
+                                        <th>Total Cash Outflow</th>
+                                        <th class="text-right">$0.00</th>
+                                    </tr>
+                                </ng-container>
+
+                                <ng-container *ngIf="!model.splitCashInAndCashOutFlow">
+                                    <ng-container *ngFor="let c of cashInOutCategories; let i = index;">
+                                        <tr>
+                                            <th><div>Cash flow from {{c.name}} <span class="m-badge m-badge--success m-badge--wide">{{countItems(c)}}</span></div> </th>
+                                            <th></th>
+                                        </tr>
+                                        <tr>
+                                            <td><div class="indent">{{displayAccount}}</div> </td>
+                                            <td class="text-right">$00.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td><div class="indent">{{displayAccount}}</div> </td>
+                                            <td class="text-right">$00.00</td>
+                                        </tr>
+                                        <tr>
+                                            <th><div>Total cash flow from {{c.name}}</div> </th>
+                                            <th class="text-right">$0.00</th>
+                                        </tr>
+                                    </ng-container>
+                                </ng-container>
+
+                                <tr>
+                                    <th>Net cash flow for period</th>
+                                    <th class="text-right">$0.00</th>
+                                </tr>
+                                <tr>
+                                    <th>Cash at the beginning of period</th>
+                                    <th class="text-right">$0.00</th>
+                                </tr>
+
+                                <ng-container *ngFor="let c of cashTransferCategories; let i = index;">
+                                    <tr>
+                                        <th><div>{{c.name}} <span class="m-badge m-badge--success m-badge--wide">{{countItems(c)}}</span></div> </th>
+                                        <th></th>
+                                    </tr>
+                                    <tr>
+                                        <td><div class="indent">{{displayAccount}}</div> </td>
+                                        <td class="text-right">$00.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td><div class="indent">{{displayAccount}}</div> </td>
+                                        <td class="text-right">$00.00</td>
+                                    </tr>
+                                    <tr>
+                                        <th><div>Total {{c.name}}</div> </th>
+                                        <th class="text-right">$0.00</th>
+                                    </tr>
+                                </ng-container>
+
+                                <tr>
+                                    <th>Cash at the end of period</th>
+                                    <th class="text-right">$0.00</th>
+                                </tr>
+                            </table>
+
+                        </div>
+                    </div>
+
+
+                    <div class="p-3 mt-3">
+                        <footer-save [saving]="saving" [isUpdate]="true" (saveClose)="onSubmit(crateForm, false)"
+                                     (cancel)="close(crateForm)"></footer-save>
+                    </div>
+
+                </div>
+
+            </div>
+            <div *ngSwitchCase="'accounts'" [busyIf]="saving || loading">
+                <div class="m-portlet m-portlet--mobile">
+                    <div class="m-portlet__head">
+                        <div class="m-portlet__head-caption portlet-custom-header">
+                            <h5 class="m-portlet__head-text m--font-brand">
+                                {{l('Accounts')}}
+                            </h5>
+                        </div>
+                        <div class="margin-top-20">
+                            <button type="button" class="btn btn-primary" (click)="syncAccounts()">  <i class="fa fa-sync"></i>{{l("SyncAccounts")}} </button>
+                        </div>
+                    </div>
+                    <div class="m-portlet__body">
+                        <div class="form-group m-form__group">
+                            <p-table [scrollable]="true"
+                                     [scrollHeight]="'550px'"
+                                     [value]="groupItem">
+                                <ng-template pTemplate="header" let-columns>
+                                    <tr>
+                                        <th width="40%">
+                                            {{l("Account")}}
+                                        </th>
+                                        <th width="20%">
+                                            {{l("Category")}}
+                                        </th>
+                                        <th width="20%">
+                                            {{l("AccountGroupIn")}}
+                                        </th>
+                                        <th width="20%">
+                                            {{l("AccountGroupOut")}}
+                                        </th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="body"
+                                             let-rowData
+                                             let-columns="columns"
+                                             let-rowIndex="rowIndex">
+
+                                    <tr class="tr-color tr-height">
+                                        <td [style.width]="totalFullWidth+'px'"
+                                            [colSpan]="3"
+                                            class="td-color group-header-tr">
+                                            <span class="bold">
+                                                {{rowData.name}}
+                                            </span>
+                                        </td>
+                                    </tr>
+
+                                    <tr *ngFor="let row of rowData.values; let i = index; let last = last;">
+                                        <td width="40%">
+                                            {{row.accountCode}} - {{row.accountName}}
+                                        </td>
+                                        <td width="20%">
+                                            <div class="input-group">
+                                                <div class="form-control py-2" style="line-height: unset; height: unset;">
+                                                    {{row.categoryName}}
+                                                </div>
+                                                <span class="input-group-btn">
+                                                    <button type="button" class="btn btn-primary btn-sm mr-3" (click)="showSelectCategory(row)">
+                                                        <i class="icon-search"></i>
+                                                    </button>
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td width="20%">
+                                            <div class="input-group">
+                                                <div class="form-control py-2" style="line-height: unset; height: unset;">
+                                                    {{row.inAccountGroupName}} <i class="icon-close" (click)="learAccountGroup(row, true)" *ngIf="row.inAccountGroupName"></i>
+                                                </div>
+                                                <span class="input-group-btn">
+                                                    <button type="button" class="btn btn-primary btn-sm mr-3" (click)="showSelectAccountGroup(row, true)">
+                                                        <i class="icon-search"></i>
+                                                    </button>
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td width="20%">
+                                            <div class="input-group">
+                                                <div class="form-control py-2" style="line-height: unset; height: unset;">
+                                                    {{row.outAccountGroupName}} <i class="icon-close" (click)="learAccountGroup(row, false)" *ngIf="row.outAccountGroupName"></i>
+                                                </div>
+                                                <span class="input-group-btn">
+                                                    <button type="button" class="btn btn-primary btn-sm mr-3" (click)="showSelectAccountGroup(row, false)">
+                                                        <i class="icon-search"></i>
+                                                    </button>
+                                                </span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                                <ng-template pTemplate="emptymessage">
+                                    <tr>
+                                        <td class="text-center" [attr.colspan]="3">
+                                            {{l("NoData")}}
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+
+                        </div>
+
+                    </div>
+
+                    <div class="p-3 mt-3">
+                        <footer-save [saving]="saving" [isUpdate]="true" (saveClose)="onSubmit(crateForm, false)"
+                                     (cancel)="close(crateForm)"></footer-save>
+                    </div>
+
+                </div>
+            </div>
+        </form>
+    </div>
+
+</div>

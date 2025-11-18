@@ -1,0 +1,460 @@
+<div bsModal #editModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="editModal"
+     aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form form #tenantUpdateForm="ngForm" role="form" novalidate class="form-validation" *ngIf="active">
+                <header-modal [title]="'EditTenant'"
+                              (cancel)="close(tenantUpdateForm)"></header-modal>
+                <div class="col-md-12">
+                  
+                    <div class="alert alert-danger margin-top-15" *ngIf="(!tenantUpdateForm.valid || !tenant.editionId || (tenant.subscription.duration == 0 && !tenant.subscription.unlimited && !tenant.subscription.isTrail) || invalidPromotion) && (submited)">
+                        <h4 class="block">
+                            <strong>
+                                {{l("EditTenant")}}
+                                {{l("Error")}}
+                            </strong>
+                        </h4>
+                        <ul>
+                            <li *ngIf="tenantUpdateForm.controls.name.invalid">
+                                {{l("NameIsRequired")}}
+                            </li>
+                            <li *ngIf="!tenant.editionId">
+                                {{l("EditionIsRequired")}}
+                            </li>
+                            <li *ngIf="tenant.subscription.duration == 0 && !tenant.subscription.unlimited && !tenant.subscription.isTrail">
+                                {{l("InvalidDuration")}}
+                            </li>
+                            <li *ngIf="invalidPromotion">
+                                {{l("IsRequired", l("Promotion"))}}
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="row border-bottom"> 
+                        <div class="col-md-12"><label>{{l("SubdomainName")}} : {{tenant.tenancyName}}</label></div>                                                           
+                        <div class="col-md-12" style="padding-bottom: 15px;" >
+                            <div class="form-group" [ngClass]="{ 'has-danger': !tenantUpdateForm.value.name && submited }">
+                                <label for="name" class="form-control-label">
+                                    {{l("Name")}}<i class="required">*</i>
+                                </label>
+                                <input class="form-control"
+                                       type="text" name="name"
+                                       [(ngModel)]="tenant.name"
+                                       required
+                                       id="name" 
+                                       [ngClass]="{'edited':tenant.name}"
+                                       #nameInput="ngModel"
+                                       maxlength="128"
+                                       [placeholder]="l('EnterName')">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="custom-tap col-md-12">                   
+                    <span class="corarl-tap"
+                          [ngClass]="[activeTap == 1 ? 'tap-active' : '']"
+                          (click)="activeTap = 1">
+                        {{l('Account')}}
+                    </span>
+                    <span class="corarl-tap"
+                          [ngClass]="[activeTap == 2 ? 'tap-active' : '']"
+                          (click)="activeTap = 2">
+                        {{l('Subscription')}}
+                    </span>  
+                    <span class="corarl-tap"
+                                [ngClass]="[activeTap == 3 ? 'tap-active' : '']"
+                                (click)="activeTap = 3">
+                               {{l('Other')}}
+                    </span>                  
+                </div>             
+                <ng-container *ngIf="activeTap == 1">
+                    <div class="col-md-12">
+                        <div class="row">
+                            <div class="col-md-12">                                                                            
+                                    <label for="CreateTenant_UseDefaultChartAccount" class="m-checkbox">
+                                        <input id="CreateTenant_UseDefaultChartAccount" type="checkbox" name="UseDefaultChartAccount" [(ngModel)]="tenant.useDefaultAccount" />
+                                        {{l("UseDefaultChartAccount")}}
+                                        <span></span>
+                                    </label>
+                               
+                                <!-- <div class="m-checkbox-list">                                 
+                                    <label for="CreateTenant_IsActive" class="m-checkbox">
+                                        <input id="CreateTenant_IsActive" type="checkbox" name="IsActive" [(ngModel)]="tenant.isActive">
+                                        {{l("Active")}}
+                                        <span></span>
+                                    </label>
+                                </div> -->
+                            </div>
+                        </div>
+                    </div>                  
+                 <div class="clearfix"></div>
+                </ng-container>              
+                <ng-container *ngIf="activeTap == 2">
+                    <div class="col-md-12">
+                        <div class="row">
+                            <div class="col-md-12" style="padding-bottom: 5px;">
+                                <div class="from-group">
+                                    <label>{{l("Package")}}</label>
+                                    <package-combo [(selectedModel)]="tenant.subscription.packageId"
+                                                   (selectedModelChange)="onPackageChange($event)" name="package">
+                                    </package-combo>
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-12">
+                                <div class="form-group" [ngClass]="{ 'has-danger': !tenant.editionId && submited }">
+                                    <label for="edition">{{l("Edition")}}<i class="required">*</i></label>
+                                    <ng-select [items]="editions"
+                                               bindLabel="displayText"
+                                               bindValue="id"
+                                               [clearable]="false"
+                                               (change)="selectEitionChange($event)"
+                                               name="edition"
+                                               [ngClass]="{'select-error': !tenant.editionId && submited}"
+                                               [(ngModel)]="tenant.editionId">
+                                    </ng-select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <div class="from-group">
+                                    <label class="m-checkbox">
+                                        <input id="isUnlimited" type="checkbox"
+                                               name="isUnlimited"
+                                               [(ngModel)]="tenant.subscription.unlimited">
+                                        {{l("UnlimitedTimeSubscription")}}
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-12" *ngIf="!tenant.subscription.unlimited">
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-12"
+                                             [ngClass]="{ 'has-danger': !tenantUpdateForm.value.duration && !tenant.subscription.isTrail && submited}">
+                                            <label for="Subscription">
+                                                {{l("Duration")}} <i class="required">*</i>
+                                            </label>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <input id="duration" type="number" name="duration"
+                                                           class="form-control"
+                                                           (ngModelChange)="onDurationChange($event)" pattern="[0-9]+"
+                                                           required [(ngModel)]="tenant.subscription.duration" min="0">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <ng-select [items]="[{value:1, label:l('Year')},{value:2, label:l('Month')}, {value:3, label:l('Day')}]"
+                                                               bindLabel="label" bindValue="value" [clearable]="false"
+                                                               (change)="onDurationTypeChange($event)" name="subscriptiontype"
+                                                               [(ngModel)]="tenant.subscription.durationType">
+                                                    </ng-select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="row">
+                                    <div class="col-md-6" [ngClass]="{ 'has-danger': !subscriptionDate && submited }">
+                                        <label>{{l("SubscriptionDate")}}<i class="required">*</i></label>
+                                        <div class="m-input-icon  m-input-icon--right">
+                                            <corarl-date-picker [(date)]="subscriptionDate" [required]="true"
+                                                                [name]="subscriptionDate"
+                                                                (dateChange)="onSubscriptionDateChange($event)"
+                                                                [placeholder]="l('SubscriptionDate')"></corarl-date-picker>
+                                            <span class="m-input-icon__icon m-input-icon__icon--right">
+                                                <span><i class="flaticon-calendar"></i></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 " *ngIf="!tenant.subscription.unlimited"
+                                         [ngClass]="{ 'has-danger': !invoiceDate && submited }">
+                                        <label>{{l("InvoiceDate")}}<i class="required">*</i></label>
+                                        <div class="m-input-icon  m-input-icon--right">
+                                            <corarl-date-picker [(date)]="invoiceDate" [required]="true"
+                                                                [name]="invoiceDate"
+                                                                [placeholder]="l('InvoiceDate')"></corarl-date-picker>
+                                            <span class="m-input-icon__icon m-input-icon__icon--right">
+                                                <span><i class="flaticon-calendar"></i></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12" *ngIf="!tenant.subscription.unlimited">
+                                <div class="form-group">
+                                    <div class="row">
+                                        <div class="col-md-6"
+                                             [ngClass]="{ 'has-danger': !startDate && submited }">
+                                            <label>{{l("StartDate")}}<i class="required">*</i></label>
+                                            <div class="m-input-icon  m-input-icon--right">
+                                                <corarl-date-picker [(date)]="startDate"
+                                                                    [required]="true"
+                                                                    [name]="startDate"
+                                                                    (dateChange)="onStartDateChange($event)"
+                                                                    [placeholder]="l('StartDate')"></corarl-date-picker>
+                                                <span class="m-input-icon__icon m-input-icon__icon--right">
+                                                    <span><i class="flaticon-calendar"></i></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label>{{l("EndDate")}}</label>
+                                            <corarl-date-picker [(date)]="endDate" [required]="true"
+                                                                [name]="endDate" [placeholder]="l('EndDate')"></corarl-date-picker>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2" *ngIf="isPaid && !tenant.subscription.unlimited">
+                                <div class="from-group">
+                                    <div class="m-checkbox-list">
+                                        <label class="m-checkbox">
+                                            <input id="trail" type="checkbox" name="trail"
+                                                   [(ngModel)]="tenant.subscription.isTrail">
+                                            {{l("IsTrail")}}
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12" *ngIf="!isPaid && !tenant.subscription.unlimited">
+                                <div class="from-group">
+                                    <div class="m-checkbox-list">
+                                        <label class="m-checkbox">
+                                            <input id="showWarning" type="checkbox"
+                                                   name="showWarning"
+                                                   [(ngModel)]="tenant.subscription.showWarning">
+                                            {{l("ShowWarning")}}
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12" *ngIf="tenant.editionId && !tenant.subscription.unlimited">
+
+                                <div class="item-back-ground p-3">
+                                    <div class="flex justify-content-between align-items-center">
+                                        <label class="form-control-label bold">{{l("Promotions")}}</label>
+                                        <button class="btn btn-primary btn-sm"
+                                                (click)="addPromotion()" [title]="l('AddPromotion')">
+                                            <i class="icon-plus m-0"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-warning" *ngIf="!tenant.subscription.subscriptionPromotions || !tenant.subscription.subscriptionPromotions.length">
+                                    <span>{{l("NoData")}}</span>
+                                </div>
+
+                                <ng-container *ngFor="let p of tenant.subscription.subscriptionPromotions; trackBy: trackByFn ;let i = index; let first = first;">
+                                    <div class="row">
+                                        <div class="col-md-5">
+                                            <div class="from-group">
+                                                <label *ngIf="first" class="m--hidden-mobile">
+                                                    {{l('Campaign')}}
+                                                </label>
+                                                <label class="m--visible-mobile">
+                                                    {{l('Campaign')}}
+                                                </label>
+                                                <promotion-campaign-combo [(selectedModel)]="p.campaignId"
+                                                                          (selectedModelChange)="onCampaignChange(p)"
+                                                                          [date]="subscriptionUtcDate"
+                                                                          [editionId]="tenant.editionId"
+                                                                          [campaignType]="tenant.subscription.upgradeFromSubscriptionId ? undiefind: 0"
+                                                                          name="campaign_{{i}}">
+                                                </promotion-campaign-combo>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3" style="padding-bottom: 10px;">
+                                            <div class="from-group">
+                                                <label *ngIf="first" class="m--hidden-mobile">
+                                                    {{l('Promotion')}}<i class="required">*</i>
+                                                </label>
+                                                <label class="m--visible-mobile">
+                                                    {{l('Promotion')}}<i class="required">*</i>
+                                                </label>
+                                                <div class="form-control" disabled *ngIf="p.isSpecificPackage">{{p.promotionName}}</div>
+                                                <promotion-combo [(selectedModel)]="p.promotionId"
+                                                                 (selectedItemChange)="onPromotionChange(p, $event)"
+                                                                 name="promotion_{{i}}"
+                                                                 *ngIf="!p.isSpecificPackage">
+                                                </promotion-combo>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-1" style="padding-bottom: 10px;">
+                                            <div class="from-group">
+                                                <label *ngIf="first" class="m--hidden-mobile">
+                                                    {{l('IsRenewable')}}
+                                                </label>
+                                                <label class="m--visible-mobile">
+                                                    {{l('IsRenewable')}}
+                                                </label>
+                                                <div class="m-checkbox-list">
+                                                    <label class="m-checkbox">
+                                                        <input id="isRenewable_{{i}}"
+                                                               type="checkbox"
+                                                               name="isRenewable_{{i}}"
+                                                               [(ngModel)]="p.isRenewable">
+                                                        <span></span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2" style="padding-bottom: 10px;">
+                                            <div class="from-group">
+                                                <label *ngIf="first" class="m--hidden-mobile">
+                                                    {{l("IsEligibleWithOther", "")}}
+                                                </label>
+                                                <label class="m--visible-mobile">
+                                                    {{l("IsEligibleWithOther", "")}}
+                                                </label>
+                                                <div class="m-checkbox-list">
+                                                    <label class="m-checkbox">
+                                                        <input id="isEligibleWithOther_{{i}}"
+                                                               type="checkbox"
+                                                               name="isEligibleWithOther_{{i}}"
+                                                               [(ngModel)]="p.isEligibleWithOther">
+                                                        <span></span>
+                                                    </label>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                        <div class="col-md-1" style="padding-bottom: 10px;">
+                                            <div class="from-group">
+                                                <label *ngIf="first" class="m--hidden-mobile">
+                                                    {{l('Action')}}
+                                                </label>
+                                                <label class="m--visible-mobile">
+                                                    {{l("Action")}}
+                                                </label>
+                                                <div>
+                                                    <span (click)="removePromotion(i)"><i class="icon-trash red"></i></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <ng-container *ngIf="p.isSpecificPackage && p.campaignEditionPromotions && p.campaignEditionPromotions.length">
+                                        <div class="row" *ngFor="let e of p.campaignEditionPromotions; let j = index;">
+                                            <div class="col-md-5">
+                                                <div class="from-group">
+                                                    <label class="m--visible-mobile">
+                                                        {{l('Edition')}}
+                                                    </label>
+                                                    <div class="form-control" disabled>{{e.editionName}}</div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3" style="padding-bottom: 10px;">
+                                                <div class="from-group">
+                                                    <label class="m--visible-mobile">
+                                                        {{l('Promotion')}}<i class="required">*</i>
+                                                    </label>
+                                                    <promotion-combo [(selectedModel)]="e.promotionId"
+                                                                     (selectedItemChange)="onCampaingPromotionChange(p, e, $event)"
+                                                                     name="promotion_{{i}}_{{j}}">
+                                                    </promotion-combo>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-1" style="padding-bottom: 10px;">
+                                                <div class="from-group">
+                                                    <label class="m--visible-mobile">
+                                                        {{l('IsRenewable')}}
+                                                    </label>
+
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2" style="padding-bottom: 10px;">
+                                                <div class="from-group">
+                                                    <label class="m--visible-mobile">
+                                                        {{l("IsEligibleWithOther", "")}}
+                                                    </label>
+
+
+                                                </div>
+                                            </div>
+                                            <div class="col-md-1" style="padding-bottom: 10px;">
+                                                <div class="from-group">
+                                                    <label class="m--visible-mobile">
+                                                        {{l("Action")}}
+                                                    </label>
+                                                    <div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </ng-container>
+
+                                </ng-container>
+
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                </ng-container>
+                <ng-container *ngIf="activeTap == 3">
+                    <div class="col-md-12">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="m-checkbox-list">
+                                    <label class="m-checkbox">
+                                        <input id="defaultInventoryReportTemplate" type="checkbox"
+                                               name="defaultInventoryReportTemplate"                                              
+                                               [(ngModel)]="tenant.defaultInventoryReportTemplate">
+                                        {{l("DefaultInventoryReportTemplates")}}
+                                        <span></span>
+                                    </label>
+                                </div> 
+                                
+                                <div class="m-checkbox-list">
+                                    <label class="m-checkbox">
+                                        <input id="useBatchNo" type="checkbox"
+                                               name="useBatchNo"                                              
+                                               [(ngModel)]="tenant.useBatchNo">
+                                        {{l("UseBatchNo")}}
+                                        <span></span>
+                                    </label>
+                                </div> 
+                                <div class="m-checkbox-list" *ngIf="tenant != null && !tenant.id">
+                                    <label class="m-checkbox">
+                                        <input id="isAutoItemCode" type="checkbox"
+                                               name="isAutoItemCode"
+                                               [(ngModel)]="tenant.autoItemCode">
+                                        {{l("UseAutoItemCode")}}
+                                        <span></span>
+                                    </label>
+                                </div>                             
+                                <div class="form-group" *ngIf="tenant.autoItemCode && tenant != null && !tenant.id">
+                                   
+                                    <label for="Prefix">{{l("ItemCodeFormat")}}</label>
+                                    <div class="row">
+                                        <div class="col-md-6" > <input id="Prefix" type="text" name="Prefix" class="form-control"
+                                             maxlength="4"
+                                            [(ngModel)]="tenant.prifix">
+                                        </div>
+                                        <div class="col-md-6"> 
+                                            <input id="ItemCodeFormat" type="text" name="ItemCodeFormat" class="form-control"                              
+                                            [(ngModel)]="tenant.itemCode"  pattern="^\d{4,32}$">
+                                        </div>
+                                    </div>                      
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>    
+                <div class="clearfix"></div>
+                <div class="modal-footer">
+                    <button type="button" [disabled]="saving" class="btn btn-secondary" (click)="close(tenantUpdateForm)">{{l("Cancel")}}</button>
+                    <button type="button" (click)="save(tenantUpdateForm)" [buttonBusy]="saving" [busyText]="l('SavingWithThreeDot')" class="btn btn-primary"><i class="fa fa-save"></i> <span>{{l("Save")}}</span></button>               
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,38 @@
+<div bsModal #createModal="bs-modal" (onShown)="onShown()" class="modal fade" tabindex="-1" role="dialog"
+    aria-labelledby="createModal" aria-hidden="true" [config]="{backdrop: 'static'}">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" *ngIf="active">
+            <header-modal [title]="'ImportBill'" (cancel)="close()"></header-modal>
+            <div class="modal-body modal-body-overflow">
+                <div *ngIf="canExportBillTamplate" style="font-size: 16px; padding-bottom: 15px;">
+                    {{l("DownloadExcelTemplate")}} <span style="padding-right: 30px;"> * </span>
+                    <button class="btn btn-primary" (click)="exportExcel()">
+                        {{l('DownloadTemplate')}}
+                    </button>
+                </div>
+                <div class="alert alert-info">
+                    <strong>{{l("Note")}}:</strong>
+                    {{l("ImportInfo", l('Bill'))}}
+                </div>
+                <br />
+                <input type="file" name="file" ng2FileSelect [uploader]="uploader"
+                    accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="d-none"
+                    #fileUploader (change)="onFileChange($event, fileUploader, fileName)"
+                       id="fileInput"/>
+                <div class="file-upload-container">
+                    <button class="btn-upload" (click)="fileUploader.click()">
+                        <i class="icon-cloud-upload2 icons"></i>
+                    </button>
+                    <div #fileName class="text-center" href="javascript:;" id="fileName">{{l('SelectTemplate')}}</div>
+                </div>
+            </div>
+            <div class="form-actions modal-footer">
+                <button class="btn btn-primary" (click)="save()" [busyText]="l('SavingWithThreeDot')"
+                    [buttonBusy]="uploader.isUploading || saving">
+                    <i class="fa fa-upload"></i>
+                    {{l('Upload')}}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
